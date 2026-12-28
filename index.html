@@ -420,8 +420,28 @@
     padding:5px 14px; cursor:pointer; min-height:36px;
   }
   .lbRefresh:active{transform:scale(.95);}
-  .lbList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px;
-    max-height:264px; overflow-y:auto;}
+  /* Speed tabs on the full leaderboard screen: all records, or only
+     one starting speed. The start/end panels show the top 10 overall
+     and open that screen with the "כל השיאים" button below the list. */
+  .lbAllBtn{width:100%; min-height:48px; margin-top:10px; border-radius:16px;
+    cursor:pointer; background:rgba(255,120,165,.14);
+    border:2.5px solid rgba(232,62,114,.45); color:var(--pink-deep);
+    font-family:inherit; font-size:17px; font-weight:900;}
+  .lbAllBtn:active{transform:scale(.97);}
+  #lbListFull{max-height:min(56dvh,560px);}
+  .lbTabs{display:flex; gap:5px; margin-bottom:9px; padding:4px;
+    background:rgba(255,120,165,.12); border-radius:15px;}
+  .lbTab{flex:1; min-height:40px; border:0; border-radius:11px; cursor:pointer;
+    background:transparent; font-family:inherit; font-size:14.5px; font-weight:900;
+    color:var(--ink-soft); padding:4px 2px; white-space:nowrap;
+    transition:all .15s ease;}
+  .lbTab[data-lb-tab="all"]{flex:1.35;}
+  .lbTab.sel{background:linear-gradient(135deg,var(--pink),var(--pink-deep));
+    color:#fff; box-shadow:0 6px 16px rgba(232,62,114,.38);}
+  .lbTab:active{transform:scale(.96);}
+  /* Tall enough for 10 rows to be visible at once; the rest scroll. */
+  .lbList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;
+    max-height:344px; overflow-y:auto;}
   /* Three columns only: name at the right (RTL start), level in the
      middle, score at the far left (RTL end). */
   .lbCols,.lbRow{display:grid; grid-template-columns:minmax(0,1fr) 76px 58px;
@@ -640,6 +660,7 @@
           <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
+          <button class="lbAllBtn" type="button" data-lb-open="start">כל השיאים</button>
         </section>
       </div>
     </div>
@@ -688,7 +709,29 @@
           <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListEnd"></ol>
           <p class="lbEmpty" id="lbEmptyEnd">טוען לידרבורד…</p>
+          <button class="lbAllBtn" type="button" data-lb-open="end">כל השיאים</button>
         </section>
+      </div>
+    </div>
+    <!-- full leaderboard overlay -->
+    <div class="overlay hidden" id="lbOverlay">
+      <div class="card">
+        <section class="lbPanel" style="margin-top:0" aria-label="התופסים המוצלחים">
+          <div class="lbHead">
+            <span class="lbTitle">התופסים המוצלחים</span>
+            <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
+          </div>
+          <div class="lbTabs" role="tablist" aria-label="סינון שיאים לפי מהירות">
+            <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-tab="all">כל השיאים</button>
+            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="רגועה">רגוע</button>
+            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="מהירה">מהיר</button>
+            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="טורבו">טורבו</button>
+          </div>
+          <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
+          <ol class="lbList" id="lbListFull"></ol>
+          <p class="lbEmpty" id="lbEmptyFull">טוען לידרבורד…</p>
+        </section>
+        <button class="bigBtn" id="lbCloseBtn" style="margin-top:16px">סגירה</button>
       </div>
     </div>
   </main>
@@ -923,19 +966,44 @@
       };
     }).filter(function(r){ return r.name && r.score > 0; })
       .sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
-    /* Best score per name only: after sorting desc, the first row seen
-       for a name is that name's record. Keep up to 50 names. */
+    /* Keep every score the endpoint sends: each view dedupes to one
+       record per name within its own scope (overall, or one speed),
+       which needs the lower scores too — a name's best turbo score
+       may sit under its best overall score. */
+    return sorted.slice(0, 200);
+  }
+  /* Which speed tab the full leaderboard screen is showing: "all", or
+     a starting-speed label ("רגועה" / "מהירה" / "טורבו") exactly as
+     stored on each row. */
+  var lbTab = "all";
+  function lbViewRows(tab, limit){
+    var rows = (lbRows || []).filter(function(r){
+      return tab === "all" || r.speed === tab;
+    });
+    /* Always highest score first, whatever order the sheet sent, and
+       only each name's best score in this view: after sorting desc,
+       the first row seen for a name is that name's record here. */
+    rows.sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
     var seen = {}, best = [];
-    sorted.forEach(function(r){
+    rows.forEach(function(r){
       var key = lbNameKey(r.name);
       if (seen[key]) return;
       seen[key] = true;
       best.push(r);
     });
-    return best.slice(0, 50);
+    return best.slice(0, limit);
   }
   function renderLeaderboard(){
-    [["lbListStart", "lbEmptyStart"], ["lbListEnd", "lbEmptyEnd"]].forEach(function(ids){
+    document.querySelectorAll("[data-lb-tab]").forEach(function(btn){
+      var sel = btn.getAttribute("data-lb-tab") === lbTab;
+      btn.classList.toggle("sel", sel);
+      btn.setAttribute("aria-selected", sel ? "true" : "false");
+    });
+    /* Start/end panels: top 10 overall. Full screen: the selected
+       tab, up to 50. */
+    [["lbListStart", "lbEmptyStart", "all", 10],
+     ["lbListEnd", "lbEmptyEnd", "all", 10],
+     ["lbListFull", "lbEmptyFull", lbTab, 50]].forEach(function(ids){
       var list = document.getElementById(ids[0]);
       var empty = document.getElementById(ids[1]);
       list.textContent = "";
@@ -945,21 +1013,25 @@
         empty.style.display = "";
         return;
       }
-      if (!lbRows.length) {
-        empty.textContent = "עדיין אין תוצאות בלידרבורד — היו הראשונים!";
+      var view = lbViewRows(ids[2], ids[3]);
+      if (!view.length) {
+        empty.textContent = ids[2] === "all"
+          ? "עדיין אין תוצאות בלידרבורד — היו הראשונים!"
+          : "עדיין אין שיאים ב" + ids[2] + " — היו הראשונים!";
         empty.style.display = "";
         return;
       }
       empty.style.display = "none";
-      /* Always highest score first, whatever order the sheet sent. */
-      lbRows.slice().sort(function(a, b){ return b.score - a.score; })
-        .slice(0, 50).forEach(function(r, idx){
+      var meHighlighted = false;
+      view.forEach(function(r, idx){
         var li = document.createElement("li");
         li.className = "lbRow" + (idx < 3 ? " r" + (idx + 1) : "");
-        /* Highlight this player's row: their best score for their name,
+        /* Highlight this player's best row in the tab being shown,
            even when the round just played was not a new record. */
-        if (lastSubmitted && lbNameKey(r.name) === lbNameKey(lastSubmitted.name)) {
+        if (!meHighlighted && lastSubmitted &&
+            lbNameKey(r.name) === lbNameKey(lastSubmitted.name)) {
           li.className += " me";
+          meHighlighted = true;
         }
         /* Only three things are shown: name (right), level (middle),
            score (far left). The sheet keeps every other field as is. */
@@ -1012,6 +1084,28 @@
   document.querySelectorAll("[data-lb-refresh]").forEach(function(btn){
     btn.addEventListener("click", loadLeaderboard);
   });
+  document.querySelectorAll("[data-lb-tab]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      lbTab = btn.getAttribute("data-lb-tab") || "all";
+      renderLeaderboard();
+    });
+  });
+  /* "כל השיאים" opens the full leaderboard screen. From the start
+     panel it lands on the all-records tab; from the end panel it keeps
+     the tab for the speed just played (set in submitScore). */
+  var lbOverlay = document.getElementById("lbOverlay");
+  document.querySelectorAll("[data-lb-open]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (btn.getAttribute("data-lb-open") === "start") lbTab = "all";
+      renderLeaderboard();
+      lbOverlay.classList.remove("hidden");
+    });
+  });
+  function closeLeaderboard(){ lbOverlay.classList.add("hidden"); }
+  document.getElementById("lbCloseBtn").addEventListener("click", closeLeaderboard);
+  lbOverlay.addEventListener("click", function(e){
+    if (e.target === lbOverlay) closeLeaderboard();
+  });
 
   var scoreSubmitted = false;
   /* A finished round waiting for a name. Captured at endGame so an
@@ -1041,21 +1135,23 @@
         else setTimeout(loadLeaderboard, 800);
         var mine = null;
         if (rows !== null) {
+          /* Rows are sorted highest first, so the first match is this
+             name's record across all speeds. */
           rows.forEach(function(r){
-            if (lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
+            if (!mine && lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
           });
         }
-        /* The board keeps ONE row per name: that name's highest score,
-           together with the speed THAT score was set at. A round that
-           does not beat the record therefore leaves the row's speed
-           untouched (a 3029 turbo round under a 3137 "מהירה" record
-           keeps showing מהירה) — that is the board working as agreed,
-           not a failed update, so say it plainly on the end screen.
-           Also take down a "new record" banner that was judged before
-           the board record was known (empty localStorage, board not
-           loaded yet). A tie with an older row is not a new record
-           either: the raw rows still hold both, the deduped board
-           row alone cannot tell them apart. */
+        /* A name's record is its highest score, together with the speed
+           THAT score was set at. A round that does not beat the record
+           therefore leaves the record's speed untouched (a 3029 turbo
+           round under a 3137 "מהירה" record keeps מהירה as the record
+           speed, while the turbo score itself ranks in the turbo tab)
+           — say it plainly on the end screen so it does not look like
+           a failed update. Also take down a "new record" banner that
+           was judged before the board record was known (empty
+           localStorage, board not loaded yet). A tie with an older row
+           is not a new record either: the raw rows hold both, the
+           record row alone cannot tell them apart. */
         var tiedOlder = false;
         if (data && Array.isArray(data.rows)) {
           var equalRows = 0;
@@ -1081,7 +1177,8 @@
           setSyncNote("נשמר! השיא של " + payload.name + " בלוח נשאר " + mine.score +
             (mine.speed ? " ב" + mine.speed : "") + " — הסיבוב הזה (" + payload.score +
             (payload.speed ? " ב" + payload.speed : "") +
-            ") לא שבר אותו, אז הרמה בלוח לא השתנתה.", "ok");
+            ") לא שבר אותו. בטאב " + (payload.speed || "המהירות שלו") +
+            " מוצג השיא של " + payload.name + " במהירות הזו.", "ok");
         } else if (mine && mine.score === payload.score && payload.speed) {
           /* This round IS the board record now, speed included. */
           setSyncNote("נשמר בלוח! השיא של " + payload.name + ": " +
@@ -1133,6 +1230,9 @@
     pendingScore = null;
     payload.name = name;
     lastSubmitted = { name: name, score: payload.score };
+    /* Land on the tab for the speed just played, so the new score is
+       seen ranked among its own speed's records. */
+    if (payload.speed) { lbTab = payload.speed; renderLeaderboard(); }
     document.getElementById("endNameWrap").style.display = "none";
     setSyncNote("שולח את הניקוד של " + name + " ללידרבורד…", "");
     sendScore(payload, 1);
