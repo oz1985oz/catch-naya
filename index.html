@@ -69,6 +69,12 @@
   }
 
   /* ---------- HUD ---------- */
+  #versionBar{display:flex; justify-content:flex-start; margin-bottom:-4px;}
+  #versionBadge{
+    font-size:12.5px; font-weight:900; color:var(--ink-soft);
+    background:var(--card); border:1.5px solid var(--card-border);
+    border-radius:99px; padding:2px 12px; box-shadow:var(--shadow);
+  }
   #hud{display:flex; align-items:stretch; gap:8px;}
   .stat{
     background:var(--card);
@@ -184,6 +190,8 @@
   @keyframes crawlBob{from{transform:translateY(0) rotate(-2.2deg)}
                       to{transform:translateY(-4.5%) rotate(2.2deg)}}
   #naya.caught #nayaBob{animation:caughtBounce .38s ease-in-out infinite alternate;}
+  #naya.relocating{animation:relocateIn .38s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes relocateIn{from{scale:.35; opacity:.2}60%{scale:1.13; opacity:1}to{scale:1; opacity:1}}
   @keyframes caughtBounce{from{transform:translateY(0) scale(1,1)}
                           to{transform:translateY(-11%) scale(.97,1.04)}}
   #naya .face{
@@ -257,6 +265,14 @@
     animation:rippleOut .5s ease-out forwards;
   }
   @keyframes rippleOut{from{scale:.4; opacity:1}to{scale:3.4; opacity:0}}
+  .tapLockRing{
+    position:absolute; border-radius:50%;
+    border:3px dashed rgba(160,70,110,.5);
+    background:rgba(255,255,255,.10);
+    transform:translate(-50%,-50%);
+    animation:tapLockOut .5s linear forwards;
+  }
+  @keyframes tapLockOut{from{opacity:.9; scale:1}to{opacity:0; scale:.62}}
   .puff{
     position:absolute; border-radius:50%;
     background:radial-gradient(closest-side, rgba(255,255,255,.85), transparent 72%);
@@ -371,12 +387,17 @@
     animation:heroBounce .6s ease-in-out infinite alternate;
   }
   #newBest.show{display:block;}
+  .endMetaRow{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:-6px auto 14px;}
   #endStartSpeedWrap{
-    display:block; margin:-6px auto 14px; width:fit-content;
     background:rgba(74,168,224,.16); color:var(--ink);
-    font-weight:700; font-size:16.5px; padding:7px 20px; border-radius:99px;
+    font-weight:700; font-size:16px; padding:7px 16px; border-radius:99px;
   }
   #endStartSpeedWrap b{color:var(--sky); font-weight:900;}
+  #endVersionWrap{
+    background:rgba(62,198,167,.16); color:var(--ink);
+    font-weight:700; font-size:16px; padding:7px 16px; border-radius:99px;
+  }
+  #endVersionWrap b{color:#1f9478; font-weight:900;}
 
   @media (max-width:560px), (max-height:820px){
     .overlay{padding:10px;}
@@ -404,6 +425,8 @@
 </head>
 <body>
 <div id="app">
+
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">5</span></span></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -548,7 +571,7 @@
         <h1>תפסו את נאיה!</h1>
         <p class="sub">נאיה זוחלת על השטיח וצוחקת. תפסו אותה לפני שהזמן נגמר!</p>
         <ul class="howto">
-          <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>לחצו על נאיה כדי לתפוס אותה ולקבל נקודות</li>
+          <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
           <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
           <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
         </ul>
@@ -580,7 +603,10 @@
         <h1>נגמר הזמן!</h1>
         <div id="newBest">שיא חדש! כל הכבוד!</div>
         <p id="verdict"></p>
-        <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
+        <div class="endMetaRow">
+          <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion">5</b></div>
+        </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
           <div class="cell"><div class="num" id="endCatches">0</div><div class="cap">פעמים תפסתם</div></div>
@@ -630,6 +656,9 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
+  var GAME_VERSION = 5;
+  document.getElementById("versionNum").textContent = GAME_VERSION;
+  document.getElementById("endVersion").textContent = GAME_VERSION;
 
   var GIGGLES = ["חי חי חי!", "תפסתם אותי!", "עוד פעם!", "זה מדגדג!", "יופי! תפסתם!", "חי חי! שוב!"];
   var TAUNTS  = ["פספסתם!", "כמעט!", "אני מהירה מדי!", "נסו שוב!", "חה! לא תפסתם!", "אופס! פספוס!"];
@@ -652,6 +681,19 @@
   var caughtUntil = 0, dashUntil = 0, nextDashAt = 0, nextTauntOk = 0;
   var bonus = null, nextBonusAt = 0;
   var pointer = { x: -9999, y: -9999, active: false, isTouch: false };
+  /* Anti-hold: one catch per press. After a catch she escapes at once
+     (no freeze while the finger is held) and the next catch is armed
+     only once every pointer has been released. */
+  var heldPointers = {}; /* pointerId -> {x, y, t, isTouch} */
+  var catchArmed = true, nextCatchAt = 0, nextEscapeAt = 0;
+  /* Same-point lock: after every tap, that spot cannot be tapped again
+     for half a second, so rapid tapping in one place can never chain
+     catches. She herself pauses for far less than that after a catch
+     (CATCH_PAUSE_MS) and then bolts away while the spot stays locked. */
+  var TAP_LOCK_MS = 500, CATCH_PAUSE_MS = 140;
+  var tapLock = { x: -9999, y: -9999, until: 0, radius: 0 };
+  var pauseUntil = 0; /* brief movement pause right after a catch */
+  function heldCount(){ return Object.keys(heldPointers).length; }
   var particles = [];
   var rafId = null, lastTs = 0;
   var giggleIdx = 0, tauntIdx = 0;
@@ -753,6 +795,14 @@
     fx.appendChild(el);
     setTimeout(function(){ el.remove(); }, 550);
   }
+  function showTapLock(x, y, radius){
+    var el = document.createElement("div");
+    el.className = "tapLockRing";
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.style.width = radius * 2 + "px"; el.style.height = radius * 2 + "px";
+    fx.appendChild(el);
+    setTimeout(function(){ el.remove(); }, TAP_LOCK_MS + 40);
+  }
   function puff(x, y, size){
     var el = document.createElement("div");
     el.className = "puff";
@@ -825,6 +875,32 @@
     target.x = m + Math.random() * Math.max(10, matW - m * 2);
     target.y = m + Math.random() * Math.max(10, matH - m * 2);
   }
+  /* Escape target: the in-bounds point farthest from the finger, so a
+     held press can never pin her against it or a wall. */
+  function pickTargetAwayFrom(x, y){
+    var m = nayaSize * 0.55;
+    var candidates = [
+      { x: m, y: m }, { x: matW - m, y: m },
+      { x: m, y: matH - m }, { x: matW - m, y: matH - m },
+      { x: matW / 2, y: m }, { x: matW / 2, y: matH - m },
+      { x: m, y: matH / 2 }, { x: matW - m, y: matH / 2 }
+    ];
+    for (var i = 0; i < 6; i++) {
+      candidates.push({
+        x: m + Math.random() * Math.max(10, matW - m * 2),
+        y: m + Math.random() * Math.max(10, matH - m * 2)
+      });
+    }
+    var bestC = candidates[0], bestScore = -1;
+    for (var j = 0; j < candidates.length; j++) {
+      var c = candidates[j];
+      var dFinger = Math.hypot(c.x - x, c.y - y);
+      var dSelf = Math.hypot(c.x - pos.x, c.y - pos.y);
+      var scoreC = dFinger + dSelf * 0.25 + Math.random() * 30;
+      if (scoreC > bestScore) { bestScore = scoreC; bestC = c; }
+    }
+    target.x = bestC.x; target.y = bestC.y;
+  }
   function showBanner(big, small){
     bannerBig.textContent = big;
     bannerSmall.textContent = small || "";
@@ -864,11 +940,15 @@
     nextBonusAt = now + 7000 + Math.random() * 5000;
     nextDashAt = now + 2600;
     caughtUntil = 0; dashUntil = 0;
+    heldPointers = {}; pointer.active = false;
+    catchArmed = true; nextCatchAt = 0; nextEscapeAt = 0;
+    tapLock.until = 0; pauseUntil = 0;
     pos.x = matW / 2; pos.y = matH / 2;
     vel.x = 0; vel.y = 0;
     pickTarget();
     faceImg.src = FACE_BEFORE;
     nayaEl.classList.remove("caught");
+    nayaEl.classList.remove("relocating");
     updateNayaSize();
     updateHud(); updateCombo(now);
     document.getElementById("startOverlay").classList.add("hidden");
@@ -925,7 +1005,7 @@
     combo = (now - lastCatchAt < 3000) ? combo + 1 : 1;
     lastCatchAt = now;
     /* points scale with the speed she was caught at + combo bonus */
-    var points = Math.round((10 + (combo - 1) * 4) * caughtAtMult);
+    var points = Math.round((15 + (combo - 1) * 5) * caughtAtMult);
     score += points;
     /* accelerate on EVERY catch: +10% compounding, crawl animation speeds up too */
     speedMult = speedFor(catches);
@@ -935,12 +1015,28 @@
     speedToast.classList.add("show");
     clearTimeout(speedToastTimer);
     speedToastTimer = setTimeout(function(){ speedToast.classList.remove("show"); }, 1100);
-    /* less rest as she gets faster: 780ms down to 360ms */
-    caughtUntil = now + Math.max(360, 780 - catches * 30);
+    /* She pauses for only a moment (CATCH_PAUSE_MS, far less than the
+       half-second same-point lock on the tap), then bolts away from the
+       tapped spot while that spot is still locked — so holding or rapid
+       tapping there can never pin her or chain catches. The caught
+       face/arms linger a little longer as a visual while she flees, and
+       the next catch needs a full release plus a short head start. */
+    pauseUntil = now + CATCH_PAUSE_MS;
+    caughtUntil = now + 450;
+    nextCatchAt = now + 320;
+    catchArmed = false;
     faceImg.src = FACE_CAUGHT;
     nayaEl.classList.add("caught");
-    vel.x = 0; vel.y = 0;
     burst(pos.x, pos.y - nayaSize * 0.2, 30);
+    puff(pos.x, pos.y, nayaSize * 1.15);
+    dashUntil = pauseUntil + 620;
+    nextDashAt = now + 2400 + Math.random() * 1600;
+    pickTargetAwayFrom(x, y);
+    var escX = target.x - pos.x, escY = target.y - pos.y;
+    var escLen = Math.hypot(escX, escY) || 1;
+    var escSpd = currentSpeed(now) * 1.05;
+    vel.x = (escX / escLen) * escSpd;
+    vel.y = (escY / escLen) * escSpd;
     bubble(pos.x, pos.y - nayaSize * 0.62, GIGGLES[giggleIdx++ % GIGGLES.length], false);
     floatScore(x, y - 18, "+" + points, caughtAtMult >= 1.6);
     sndPop(); sndGiggle();
@@ -967,7 +1063,7 @@
     updateCombo(now);
   }
   function onBonus(x, y){
-    score += Math.round(15 * speedMult);
+    score += Math.round(20 * speedMult);
     timeLeft = Math.min(ROUND_TIME + 15, timeLeft + 3);
     burst(bonus.x, bonus.y, 34);
     floatScore(x, y - 16, "+3 שניות", true);
@@ -985,27 +1081,60 @@
   }
   mat.addEventListener("pointerdown", function(e){
     e.preventDefault();
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     ensureAudio();
     var p = matPoint(e);
+    var now = performance.now();
+    heldPointers[e.pointerId] = { x: p.x, y: p.y, t: now, isTouch: e.pointerType !== "mouse" };
     pointer.x = p.x; pointer.y = p.y; pointer.active = true;
     pointer.isTouch = e.pointerType !== "mouse";
+    try { mat.setPointerCapture(e.pointerId); } catch (err) {}
     if (state !== "playing") return;
-    var now = performance.now();
+    /* Same-point lock: for half a second after a tap, tapping that same
+       spot again does nothing (and re-arms the lock, so spamming one
+       place never gets through). Tapping somewhere else works at once.
+       The held finger still counts as a threat she flees from. */
+    if (now < tapLock.until &&
+        Math.hypot(p.x - tapLock.x, p.y - tapLock.y) <= tapLock.radius) {
+      tapLock.until = now + TAP_LOCK_MS;
+      showTapLock(tapLock.x, tapLock.y, tapLock.radius);
+      return;
+    }
+    tapLock.x = p.x; tapLock.y = p.y;
+    tapLock.radius = Math.max(105, nayaSize * 1.05);
+    tapLock.until = now + TAP_LOCK_MS;
+    showTapLock(p.x, p.y, tapLock.radius);
+    /* A hit counts once, on this press. Holding or dragging the same
+       press onto her afterwards can never catch again — that needs a
+       release and a fresh press (catchArmed, re-armed in frame()). */
     var dx = p.x - pos.x, dy = p.y - (pos.y - nayaSize * 0.08);
     var distNaya = Math.sqrt(dx * dx + dy * dy);
-    if (now >= caughtUntil && distNaya <= nayaSize * 0.62) { onCatch(p.x, p.y, now); return; }
+    if (catchArmed && now >= nextCatchAt && distNaya <= nayaSize * 0.62) { onCatch(p.x, p.y, now); return; }
     if (bonus) {
       var bx = p.x - bonus.x, by = p.y - bonus.y;
       if (Math.sqrt(bx * bx + by * by) <= 52) { onBonus(p.x, p.y); return; }
     }
-    if (now >= caughtUntil) onMiss(p.x, p.y, now);
+    if (now >= nextCatchAt && distNaya > nayaSize * 0.62) onMiss(p.x, p.y, now);
+    else ripple(p.x, p.y);
   });
   mat.addEventListener("pointermove", function(e){
     var p = matPoint(e);
     pointer.x = p.x; pointer.y = p.y;
     pointer.isTouch = e.pointerType !== "mouse";
+    var held = heldPointers[e.pointerId];
+    if (held) { held.x = p.x; held.y = p.y; }
   });
-  window.addEventListener("pointerup", function(){ pointer.active = false; });
+  function releasePointer(e){
+    delete heldPointers[e.pointerId];
+    if (heldCount() === 0) pointer.active = false;
+  }
+  mat.addEventListener("pointerup", releasePointer);
+  mat.addEventListener("pointercancel", releasePointer);
+  window.addEventListener("pointerup", releasePointer);
+  window.addEventListener("pointercancel", releasePointer);
+  window.addEventListener("blur", function(){
+    heldPointers = {}; pointer.active = false;
+  });
   mat.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 
   document.getElementById("diffRow").addEventListener("click", function(e){
@@ -1092,70 +1221,113 @@
       if (!bonus && nextBonusAt < now - 20000) nextBonusAt = now + 6000;
       if (bonus) nextBonusAt = now + 9000 + Math.random() * 6000;
 
-      /* movement */
-      if (now < caughtUntil) {
-        /* happy pause, then dash away */
-        if (caughtUntil - now < 40 && dashUntil < now) {
-          dashUntil = now + 520;
-          var ang = Math.random() * Math.PI * 2;
-          target.x = pos.x + Math.cos(ang) * matW * 0.7;
-          target.y = pos.y + Math.sin(ang) * matH * 0.7;
-          nextDashAt = now + 2400 + Math.random() * 1800;
-        }
-      } else {
-        if (nayaEl.classList.contains("caught")) {
-          nayaEl.classList.remove("caught");
-          faceImg.src = FACE_BEFORE;
-        }
-        if (now >= nextDashAt && now >= dashUntil) {
-          dashUntil = now + 480;
-          nextDashAt = now + Math.max(1100, 2600 - catches * 110) + Math.random() * 1600;
-          pickTarget();
-          if (Math.random() < 0.55 && now > nextTauntOk) {
-            nextTauntOk = now + 2200;
-            bubble(pos.x, pos.y - nayaSize * 0.62,
-              DASH_TAUNTS[Math.floor(Math.random() * DASH_TAUNTS.length)], true);
-          }
-        }
-        var dx = target.x - pos.x, dy = target.y - pos.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 46) pickTarget();
-        var spd = currentSpeed(now);
-        var wantX = dist > 1 ? (dx / dist) * spd : 0;
-        var wantY = dist > 1 ? (dy / dist) * spd : 0;
+      /* movement — a held press never pins her. After a catch she pauses
+         only briefly (pauseUntil, see onCatch), then bolts away while
+         the tapped spot is still locked for half a second. */
+      if (now >= caughtUntil && nayaEl.classList.contains("caught")) {
+        nayaEl.classList.remove("caught");
+        faceImg.src = FACE_BEFORE;
+      }
+      /* Next catch arms only after every pointer is released and her
+         short escape head start has passed. */
+      if (!catchArmed && heldCount() === 0 && now >= nextCatchAt) catchArmed = true;
 
-        /* gentle evasion from a hovering mouse or a dragging finger */
-        if (!pointer.isTouch || pointer.active) {
-          var px = pos.x - pointer.x, py = pos.y - pointer.y;
-          var pd = Math.sqrt(px * px + py * py);
-          if (pd > 1 && pd < 150) {
-            var push = (1 - pd / 150) * spd * 1.5;
-            wantX += (px / pd) * push;
-            wantY += (py / pd) * push;
+      if (now >= pauseUntil && now >= nextDashAt && now >= dashUntil) {
+        dashUntil = now + 480;
+        nextDashAt = now + Math.max(1100, 2600 - catches * 110) + Math.random() * 1600;
+        pickTarget();
+        if (Math.random() < 0.55 && now > nextTauntOk) {
+          nextTauntOk = now + 2200;
+          bubble(pos.x, pos.y - nayaSize * 0.62,
+            DASH_TAUNTS[Math.floor(Math.random() * DASH_TAUNTS.length)], true);
+        }
+      }
+      var dx = target.x - pos.x, dy = target.y - pos.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 46) pickTarget();
+      var spd = currentSpeed(now);
+      var wantX = dist > 1 ? (dx / dist) * spd : 0;
+      var wantY = dist > 1 ? (dy / dist) * spd : 0;
+
+      /* Evasion from a hovering mouse and from every held press. The
+         push has a sideways slide and the desired speed is floored, so
+         seek-vs-push can never cancel out and pin her in place. A press
+         held near her also makes her bolt away from the finger. */
+      var threats = [];
+      if (!pointer.isTouch && !pointer.active && pointer.x > -1000)
+        threats.push({ x: pointer.x, y: pointer.y, held: false, t: 0 });
+      for (var pid in heldPointers) {
+        var hp = heldPointers[pid];
+        threats.push({ x: hp.x, y: hp.y, held: true, t: hp.t });
+      }
+      var threatNear = false, nearestAwayX = 0, nearestAwayY = -1, nearestPd = Infinity;
+      for (var ti = 0; ti < threats.length; ti++) {
+        var th = threats[ti];
+        var px = pos.x - th.x, py = pos.y - th.y;
+        var pd = Math.sqrt(px * px + py * py);
+        var radius = th.held ? 190 : 150;
+        if (pd < nearestPd) {
+          nearestPd = pd;
+          if (pd > 1) { nearestAwayX = px / pd; nearestAwayY = py / pd; }
+        }
+        if (th.held && now >= pauseUntil && now - th.t > 320 && pd < 175 && now >= nextEscapeAt) {
+          nextEscapeAt = now + 750;
+          dashUntil = Math.max(dashUntil, now + 460);
+          pickTargetAwayFrom(th.x, th.y);
+          var boltSpd = currentSpeed(now) * 0.95;
+          var boltX = pd > 1 ? px / pd : (target.x - pos.x);
+          var boltY = pd > 1 ? py / pd : (target.y - pos.y);
+          var boltLen = Math.hypot(boltX, boltY) || 1;
+          vel.x = (boltX / boltLen) * boltSpd;
+          vel.y = (boltY / boltLen) * boltSpd;
+          spd = currentSpeed(now);
+        }
+        if (pd > 1 && pd < radius) {
+          threatNear = true;
+          var push = (1 - pd / radius) * spd * (th.held ? 2.3 : 1.5);
+          var awayX = px / pd, awayY = py / pd;
+          /* slide sideways around the finger, toward her target side */
+          var tanX = -awayY, tanY = awayX;
+          if (tanX * wantX + tanY * wantY < 0) { tanX = -tanX; tanY = -tanY; }
+          wantX += awayX * push + tanX * push * 0.55;
+          wantY += awayY * push + tanY * push * 0.55;
+        }
+      }
+      if (threatNear) {
+        var wantLen = Math.hypot(wantX, wantY);
+        if (wantLen < spd * 1.05) {
+          if (wantLen > 1) {
+            wantX = wantX / wantLen * spd * 1.15;
+            wantY = wantY / wantLen * spd * 1.15;
+          } else {
+            wantX = nearestAwayX * spd * 1.3;
+            wantY = nearestAwayY * spd * 1.3;
           }
         }
-        var steer = Math.min(1, dt * 3.4);
-        vel.x += (wantX - vel.x) * steer;
-        vel.y += (wantY - vel.y) * steer;
+      }
+      var steer = Math.min(1, dt * (threatNear ? 7 : 3.4));
+      vel.x += (wantX - vel.x) * steer;
+      vel.y += (wantY - vel.y) * steer;
+      if (now >= pauseUntil) {
         pos.x += vel.x * dt;
         pos.y += vel.y * dt;
+      }
 
-        var margin = nayaSize * 0.46;
-        if (pos.x < margin) { pos.x = margin; vel.x = Math.abs(vel.x); pickTarget(); }
-        if (pos.x > matW - margin) { pos.x = matW - margin; vel.x = -Math.abs(vel.x); pickTarget(); }
-        if (pos.y < margin * 0.92) { pos.y = margin * 0.92; vel.y = Math.abs(vel.y); pickTarget(); }
-        if (pos.y > matH - margin * 0.92) { pos.y = matH - margin * 0.92; vel.y = -Math.abs(vel.y); pickTarget(); }
+      var margin = nayaSize * 0.46;
+      if (pos.x < margin) { pos.x = margin; vel.x = Math.abs(vel.x); pickTarget(); }
+      if (pos.x > matW - margin) { pos.x = matW - margin; vel.x = -Math.abs(vel.x); pickTarget(); }
+      if (pos.y < margin * 0.92) { pos.y = margin * 0.92; vel.y = Math.abs(vel.y); pickTarget(); }
+      if (pos.y > matH - margin * 0.92) { pos.y = matH - margin * 0.92; vel.y = -Math.abs(vel.y); pickTarget(); }
 
-        if (Math.abs(vel.x) > 26) facing = vel.x > 0 ? 1 : -1;
-        var wantTilt = Math.max(-9, Math.min(9, vel.y * 0.022));
-        tilt += (wantTilt - tilt) * Math.min(1, dt * 6);
+      if (Math.abs(vel.x) > 26) facing = vel.x > 0 ? 1 : -1;
+      var wantTilt = Math.max(-9, Math.min(9, vel.y * 0.022));
+      tilt += (wantTilt - tilt) * Math.min(1, dt * 6);
 
-        /* dust puffs while dashing */
-        puffTimer -= dt;
-        if (now < dashUntil && puffTimer <= 0) {
-          puffTimer = 0.09;
-          puff(pos.x - facing * nayaSize * 0.34, pos.y + nayaSize * 0.4, 34 + Math.random() * 22);
-        }
+      /* dust puffs while dashing */
+      puffTimer -= dt;
+      if (now >= pauseUntil && now < dashUntil && puffTimer <= 0) {
+        puffTimer = 0.09;
+        puff(pos.x - facing * nayaSize * 0.34, pos.y + nayaSize * 0.4, 34 + Math.random() * 22);
       }
       updateCombo(now);
       updateHud();
@@ -1186,7 +1358,11 @@
     pos: function(){ return { x: pos.x, y: pos.y, size: nayaSize }; },
     score: function(){ return score; },
     speedMult: function(){ return speedMult; },
-    catches: function(){ return catches; }
+    catches: function(){ return catches; },
+    held: function(){ return heldCount(); },
+    catchArmed: function(){ return catchArmed; },
+    version: function(){ return GAME_VERSION; },
+    tapLockUntil: function(){ return tapLock.until; }
   };
 })();
 </script>
