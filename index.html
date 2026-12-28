@@ -468,7 +468,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">6</span></span></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">7</span></span></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -724,16 +724,17 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = 6;
+  var GAME_VERSION = 7;
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
-  /* ---------- Leaderboard (shared Google Sheet, like Sofia) ----------
-     Reads come from the public sheet's CSV export. Writes go through an
-     Apps Script web-app endpoint (JSONP, so it works cross-origin from
-     any host). Until LEADERBOARD_ENDPOINT is filled in, scores are not
-     sent and the end screen says the sync is still pending. */
-  var LEADERBOARD_CSV = "https://docs.google.com/spreadsheets/d/1fLPYQzOGS_DKBjfogMLeSeAAIFkU_JuHoXz48DLAyM4/export?format=csv";
+  /* ---------- Leaderboard (private sheet, like Sofia) ----------
+     The sheet itself is private and its id never appears in the game.
+     Both reads (action=list) and writes (action=add) go only through
+     the Apps Script web-app endpoint below, which holds the sheet
+     details server-side. JSONP so it works cross-origin from any host.
+     Until LEADERBOARD_ENDPOINT is filled in, the leaderboard shows a
+     "connecting soon" note and scores are not sent. */
   var LEADERBOARD_ENDPOINT = ""; /* Apps Script /exec URL goes here */
   var nameInput = document.getElementById("nameInput");
   var endNameInput = document.getElementById("endNameInput");
@@ -753,27 +754,40 @@
 
   var lbRows = null; /* null = not loaded yet */
   var lbError = false;
+  var lbNotConnected = false; /* endpoint not filled in yet */
   var lastSubmitted = null; /* {name, score} of this session's latest send */
-  function parseCsv(text){
-    var rows = [], row = [], cell = "", quoted = false, i, ch;
-    for (i = 0; i < text.length; i++) {
-      ch = text[i];
-      if (quoted) {
-        if (ch === '"') {
-          if (text[i + 1] === '"') { cell += '"'; i++; }
-          else quoted = false;
-        } else cell += ch;
-      } else if (ch === '"') quoted = true;
-      else if (ch === ",") { row.push(cell); cell = ""; }
-      else if (ch === "\n" || ch === "\r") {
-        if (ch === "\r" && text[i + 1] === "\n") i++;
-        row.push(cell); cell = "";
-        if (row.length > 1 || row[0] !== "") rows.push(row);
-        row = [];
-      } else cell += ch;
+  var lbCbSeq = 0;
+  function leaderboardJsonp(query, onOk, onErr){
+    var cb = "__nayaLbCb" + Date.now() + "_" + (++lbCbSeq);
+    var script = document.createElement("script");
+    var done = false;
+    function finish(ok, data){
+      if (done) return;
+      done = true;
+      delete window[cb];
+      script.remove();
+      if (ok) onOk(data); else onErr();
     }
-    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-    return rows;
+    window[cb] = function(data){ finish(true, data); };
+    script.onerror = function(){ finish(false); };
+    setTimeout(function(){ finish(false); }, 12000);
+    script.src = LEADERBOARD_ENDPOINT + "?" + query +
+      "&_=" + Date.now() + "&callback=" + cb;
+    document.head.appendChild(script);
+  }
+  function normalizeLbRows(rows){
+    if (!Array.isArray(rows)) return null;
+    return rows.map(function(r){
+      r = r || {};
+      return {
+        name: String(r.name || "").trim(),
+        score: parseInt(r.score, 10) || 0,
+        catches: parseInt(r.catches, 10) || 0,
+        speed: String(r.speed || "").trim(),
+        finalSpeed: String(r.final_speed != null ? r.final_speed : (r.finalSpeed || "")).trim()
+      };
+    }).filter(function(r){ return r.name && r.score > 0; })
+      .sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
   }
   function renderLeaderboard(){
     [["lbListStart", "lbEmptyStart"], ["lbListEnd", "lbEmptyEnd"]].forEach(function(ids){
@@ -781,7 +795,8 @@
       var empty = document.getElementById(ids[1]);
       list.textContent = "";
       if (lbRows === null) {
-        empty.textContent = lbError ? "לא הצלחנו לטעון את הלידרבורד כרגע. נסו רענון." : "טוען לידרבורד…";
+        empty.textContent = lbNotConnected ? "הלידרבורד יחובר בקרוב — התוצאות יופיעו כאן."
+          : lbError ? "לא הצלחנו לטעון את הלידרבורד כרגע. נסו רענון." : "טוען לידרבורד…";
         empty.style.display = "";
         return;
       }
@@ -817,29 +832,28 @@
       });
     });
   }
+  var lbLoadSeq = 0;
   function loadLeaderboard(){
+    if (!LEADERBOARD_ENDPOINT) {
+      lbRows = null; lbError = false; lbNotConnected = true;
+      renderLeaderboard();
+      return;
+    }
+    lbNotConnected = false;
     lbError = false;
     renderLeaderboard();
-    fetch(LEADERBOARD_CSV + "&_=" + Date.now())
-      .then(function(res){ if (!res.ok) throw new Error(res.status); return res.text(); })
-      .then(function(text){
-        var rows = parseCsv(text);
-        var head = (rows.shift() || []).map(function(h){ return h.trim().toLowerCase(); });
-        var col = {};
-        head.forEach(function(h, i){ col[h] = i; });
-        lbRows = rows.map(function(r){
-          return {
-            name: (r[col.name] || "").trim(),
-            score: parseInt(r[col.score], 10) || 0,
-            catches: parseInt(r[col.catches], 10) || 0,
-            speed: (r[col.speed] || "").trim(),
-            finalSpeed: (r[col.final_speed] || "").trim()
-          };
-        }).filter(function(r){ return r.name && r.score > 0; })
-          .sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
-        renderLeaderboard();
-      })
-      .catch(function(){ lbError = true; renderLeaderboard(); });
+    var seq = ++lbLoadSeq;
+    leaderboardJsonp("action=list", function(data){
+      if (seq !== lbLoadSeq) return; /* a newer load superseded this one */
+      var rows = normalizeLbRows(data && data.rows);
+      if (rows === null) { lbError = true; renderLeaderboard(); return; }
+      lbRows = rows;
+      renderLeaderboard();
+    }, function(){
+      if (seq !== lbLoadSeq) return;
+      lbError = true;
+      renderLeaderboard();
+    });
   }
   document.querySelectorAll("[data-lb-refresh]").forEach(function(btn){
     btn.addEventListener("click", loadLeaderboard);
@@ -861,43 +875,35 @@
     }
     if (!LEADERBOARD_ENDPOINT) {
       document.getElementById("endNameWrap").style.display = "none";
-      setSyncNote("הסנכרון ללידרבורד עדיין לא חובר, אז הניקוד של " + name + " לא נשלח לגיליון הפעם.", "warn");
+      setSyncNote("הסנכרון ללידרבורד עדיין לא חובר, אז הניקוד של " + name + " לא נשלח ללידרבורד הפעם.", "warn");
       return;
     }
     scoreSubmitted = true;
     lastSubmitted = { name: name, score: score };
     document.getElementById("endNameWrap").style.display = "none";
     setSyncNote("שולח את הניקוד של " + name + " ללידרבורד…", "");
-    var cb = "__nayaLbCb" + Date.now();
-    var script = document.createElement("script");
-    var done = false;
-    function finish(ok){
-      if (done) return;
-      done = true;
-      delete window[cb];
-      script.remove();
-      if (ok) {
-        setSyncNote("הניקוד של " + name + " נשמר בלידרבורד!", "ok");
-        setTimeout(loadLeaderboard, 1200);
-      } else {
-        scoreSubmitted = false;
-        setSyncNote("שליחת הניקוד ללידרבורד נכשלה. נסו שוב מהכפתור למטה.", "warn");
-        document.getElementById("endNameWrap").style.display = "";
-      }
-    }
-    window[cb] = function(){ finish(true); };
-    script.onerror = function(){ finish(false); };
-    setTimeout(function(){ finish(false); }, 12000);
-    script.src = LEADERBOARD_ENDPOINT +
-      "?action=add" +
+    leaderboardJsonp(
+      "action=add" +
       "&name=" + encodeURIComponent(name) +
       "&score=" + encodeURIComponent(score) +
       "&catches=" + encodeURIComponent(catches) +
       "&speed=" + encodeURIComponent(startDiffLabel) +
       "&final_speed=" + encodeURIComponent(speedMult.toFixed(2)) +
-      "&version=" + encodeURIComponent(GAME_VERSION) +
-      "&callback=" + cb;
-    document.head.appendChild(script);
+      "&version=" + encodeURIComponent(GAME_VERSION),
+      function(data){
+        setSyncNote("הניקוד של " + name + " נשמר בלידרבורד!", "ok");
+        /* The endpoint returns the fresh top rows with the add response;
+           fall back to a list reload if it ever stops doing so. */
+        var rows = normalizeLbRows(data && data.rows);
+        if (rows !== null) { lbRows = rows; lbError = false; renderLeaderboard(); }
+        else setTimeout(loadLeaderboard, 800);
+      },
+      function(){
+        scoreSubmitted = false;
+        setSyncNote("שליחת הניקוד ללידרבורד נכשלה. נסו שוב מהכפתור למטה.", "warn");
+        document.getElementById("endNameWrap").style.display = "";
+      }
+    );
   }
   document.getElementById("submitScoreBtn").addEventListener("click", submitScore);
 
