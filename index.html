@@ -1045,8 +1045,47 @@
             if (lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
           });
         }
-        if (mine && mine.score > payload.score) {
-          setSyncNote("נשמר! השיא של " + payload.name + " בלידרבורד: " + mine.score, "ok");
+        /* The board keeps ONE row per name: that name's highest score,
+           together with the speed THAT score was set at. A round that
+           does not beat the record therefore leaves the row's speed
+           untouched (a 3029 turbo round under a 3137 "מהירה" record
+           keeps showing מהירה) — that is the board working as agreed,
+           not a failed update, so say it plainly on the end screen.
+           Also take down a "new record" banner that was judged before
+           the board record was known (empty localStorage, board not
+           loaded yet). A tie with an older row is not a new record
+           either: the raw rows still hold both, the deduped board
+           row alone cannot tell them apart. */
+        var tiedOlder = false;
+        if (data && Array.isArray(data.rows)) {
+          var equalRows = 0;
+          data.rows.forEach(function(r){
+            if (r && lbNameKey(r.name) === lbNameKey(payload.name) &&
+                (parseInt(r.score, 10) || 0) === payload.score) equalRows++;
+          });
+          tiedOlder = equalRows > 1;
+        }
+        var recordStands = mine && (mine.score > payload.score ||
+          (mine.score === payload.score && (tiedOlder ||
+            (mine.speed && payload.speed && mine.speed !== payload.speed))));
+        if (recordStands) {
+          rememberBest(payload.name, mine.score);
+          if (lbNameKey(payload.name) === lbNameKey(playerName)) {
+            best = Math.max(best, mine.score);
+            bestNum.textContent = best;
+            if (state === "over") {
+              document.getElementById("endBest").textContent = best;
+              document.getElementById("newBest").classList.remove("show");
+            }
+          }
+          setSyncNote("נשמר! השיא של " + payload.name + " בלוח נשאר " + mine.score +
+            (mine.speed ? " ב" + mine.speed : "") + " — הסיבוב הזה (" + payload.score +
+            (payload.speed ? " ב" + payload.speed : "") +
+            ") לא שבר אותו, אז הרמה בלוח לא השתנתה.", "ok");
+        } else if (mine && mine.score === payload.score && payload.speed) {
+          /* This round IS the board record now, speed included. */
+          setSyncNote("נשמר בלוח! השיא של " + payload.name + ": " +
+            mine.score + " ב" + payload.speed + ".", "ok");
         } else {
           setSyncNote("הניקוד של " + payload.name + " נשמר בלידרבורד!", "ok");
         }
@@ -1395,6 +1434,11 @@
     scoreSubmitted = false;
     roundNameKey = lbNameKey(playerName);
     best = knownBestFor(playerName);
+    /* If the board has not loaded yet (or its load failed), fetch it
+       now so this name's board record seeds `best` during the round
+       and the end screen never calls a non-record a new record just
+       because localStorage was empty on this device. */
+    if (lbRows === null || lbError) { lbLoadAttempt = 0; loadLeaderboard(); }
     score = 0; catches = 0; level = 1; combo = 0; speedMult = 1;
     nayaEl.style.setProperty("--crawl-dur", "0.34s");
     speedToast.classList.remove("show");
