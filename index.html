@@ -438,6 +438,11 @@
     transition:transform .12s ease;
   }
   .bigBtn:active{transform:scale(.96);}
+  /* No name, no game: the start buttons stay dimmed and disabled
+     until a non-empty name is written. */
+  .bigBtn:disabled{opacity:.42; filter:saturate(.3); cursor:not-allowed;
+    box-shadow:none;}
+  .bigBtn:disabled:active{transform:none;}
   .ghostBtn{
     width:100%; min-height:52px; margin-top:10px; border-radius:18px; cursor:pointer;
     background:transparent; border:2.5px solid rgba(200,120,155,.45);
@@ -481,6 +486,18 @@
   @media (prefers-color-scheme: dark){ .nameInput{background:rgba(255,255,255,.08);} }
   .nameInput:focus{border-color:var(--pink); box-shadow:0 0 0 4px rgba(255,93,143,.18);}
   .nameInput::placeholder{color:var(--ink-soft); font-weight:500;}
+  .nameHint{display:none; margin:-8px 0 12px; text-align:start;
+    font-size:14.5px; font-weight:900; color:var(--pink-deep);}
+  .nameHint.show{display:block;}
+  .nameInput.needName{border-color:var(--pink-deep);
+    box-shadow:0 0 0 4px rgba(232,62,114,.22);
+    animation:nameShake .4s ease;}
+  @keyframes nameShake{0%,100%{transform:translateX(0)}
+    25%{transform:translateX(6px)} 50%{transform:translateX(-6px)}
+    75%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion: reduce){
+    .nameInput.needName{animation:none;}
+  }
   .lbPanel{margin-top:16px; text-align:start;}
   .lbHead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
   .lbTitle{font-family:"Secular One",sans-serif; font-size:22px; color:var(--pink-deep);}
@@ -744,15 +761,17 @@
           <button class="howtoBtn" type="button" id="howtoOpenBtn" aria-haspopup="dialog" aria-label="הוראות המשחק"><span class="q" aria-hidden="true">?</span>הוראות</button>
         </div>
         <div class="nameLabel">השם שלכם</div>
-        <input class="nameInput" id="nameInput" type="text" maxlength="20"
+        <input class="nameInput" id="nameInput" type="text" maxlength="20" required
+               aria-describedby="nameHint"
                placeholder="כתבו שם… (עד 20 תווים)" autocomplete="name" enterkeyhint="done" />
+        <p class="nameHint" id="nameHint" role="status">כתבו שם כדי להתחיל לשחק</p>
         <div class="diffLabel">באיזו מהירות נאיה זוחלת?</div>
         <div class="diffRow" id="diffRow">
           <button class="diffBtn" data-diff="calm">רגועה<small>למתחילים</small></button>
           <button class="diffBtn sel" data-diff="fast">מהירה<small>הכי כיף</small></button>
           <button class="diffBtn" data-diff="turbo">טורבו<small>לגיבורים</small></button>
         </div>
-        <button class="bigBtn" id="startBtn">יאללה, מתחילים!</button>
+        <button class="bigBtn" id="startBtn" disabled>יאללה, מתחילים!</button>
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
             <span class="lbTitle">התופסים המוצלחים</span>
@@ -796,10 +815,10 @@
         <p id="syncNote" role="status"></p>
         <div id="endNameWrap" style="display:none">
           <div class="nameLabel">כתבו שם (עד 20 תווים) והניקוד ייכנס אוטומטית ללידרבורד:</div>
-          <input class="nameInput" id="endNameInput" type="text" maxlength="20"
+          <input class="nameInput" id="endNameInput" type="text" maxlength="20" required
                  placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
         </div>
-        <button class="bigBtn" id="againBtn">עוד סיבוב!</button>
+        <button class="bigBtn" id="againBtn" disabled>עוד סיבוב!</button>
         <button class="ghostBtn" id="changeDiffBtn">שינוי מהירות</button>
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
@@ -953,6 +972,9 @@
   var LEADERBOARD_ENDPOINT = "https://script.google.com/macros/s/AKfycbyoFUYSXM7Gi_A5dxe_8gO7A3IxUnxB34gbKAZeqtgXbQYtufOO_qYMoDEg3UILvpP8pA/exec";
   var nameInput = document.getElementById("nameInput");
   var endNameInput = document.getElementById("endNameInput");
+  var startBtn = document.getElementById("startBtn");
+  var againBtn = document.getElementById("againBtn");
+  var nameHint = document.getElementById("nameHint");
   /* A person's name, capped from the start: 20 characters is plenty
      for a first and last name and keeps the leaderboard readable.
      A longer name already on the board is shown with an ellipsis,
@@ -1034,6 +1056,22 @@
     }
   }
   var playerName = "";
+  /* A name is required to play: while it is empty (or only spaces,
+     which cleanPlayerName strips) both start buttons stay disabled
+     and the hint under the name field shows. Runs on every saveName,
+     so typing the first letter enables starting at once. */
+  function syncNameGate(){
+    var hasName = !!playerName;
+    startBtn.disabled = !hasName;
+    againBtn.disabled = !hasName;
+    nameHint.classList.toggle("show", !hasName);
+    nameInput.setAttribute("aria-invalid", hasName ? "false" : "true");
+    endNameInput.setAttribute("aria-invalid", hasName ? "false" : "true");
+    if (hasName) {
+      nameInput.classList.remove("needName");
+      endNameInput.classList.remove("needName");
+    }
+  }
   function saveName(v, sourceInput){
     playerName = cleanPlayerName(v);
     try { localStorage.setItem("catchNayaName", playerName); } catch (e) {}
@@ -1045,6 +1083,7 @@
     }
     if (sourceInput !== nameInput && nameInput.value !== playerName) nameInput.value = playerName;
     if (sourceInput !== endNameInput && endNameInput.value !== playerName) endNameInput.value = playerName;
+    syncNameGate();
     syncBestForCurrentName();
     return playerName;
   }
@@ -1695,9 +1734,35 @@
     }
   }
 
-  function startGame(){
-    ensureAudio();
+  /* Belt and braces behind the disabled buttons: Space/Enter and the
+     pause-screen restart also land here, and none of them may start
+     a round without a name. Sends the player to the name field of
+     whichever screen is showing instead. */
+  function requireName(){
     saveName(nameInput.value || endNameInput.value);
+    if (playerName) return true;
+    var endVisible = !document.getElementById("endOverlay").classList.contains("hidden");
+    var startVisible = !document.getElementById("startOverlay").classList.contains("hidden");
+    if (!endVisible && !startVisible) {
+      document.getElementById("pauseOverlay").classList.add("hidden");
+      document.getElementById("startOverlay").classList.remove("hidden");
+      state = "menu";
+      startVisible = true;
+    }
+    var input = endVisible ? endNameInput : nameInput;
+    if (endVisible) {
+      document.getElementById("endNameWrap").style.display = "";
+      setSyncNote("כתבו שם כדי להתחיל סיבוב חדש.", "warn");
+    }
+    input.classList.remove("needName");
+    void input.offsetWidth; /* restart the shake */
+    input.classList.add("needName");
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    return false;
+  }
+  function startGame(){
+    if (!requireName()) return;
+    ensureAudio();
     /* A name typed for the finished round sends it automatically,
        even if the next round starts right away. */
     flushAutoSubmit();
