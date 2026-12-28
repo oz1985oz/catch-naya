@@ -451,35 +451,23 @@
   .lbPanel{margin-top:16px; text-align:start;}
   .lbHead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
   .lbTitle{font-family:"Secular One",sans-serif; font-size:22px; color:var(--pink-deep);}
-  .lbRefresh{
-    border:2px solid rgba(200,120,155,.45); background:transparent; color:var(--ink);
-    font-family:inherit; font-weight:900; font-size:14px; border-radius:99px;
-    padding:5px 14px; cursor:pointer; min-height:36px;
+  /* Small icon buttons in the leaderboard header row: a gold trophy
+     opens all records, a refresh icon reloads. No big full width
+     button, so the table itself starts right under the title. */
+  .lbHeadActions{display:flex; align-items:center; gap:8px; flex:none;}
+  .lbIconBtn{
+    width:42px; height:42px; border-radius:50%; cursor:pointer; padding:0;
+    display:flex; align-items:center; justify-content:center; flex:none;
   }
-  .lbRefresh:active{transform:scale(.95);}
-  /* Speed tabs on the full leaderboard screen: all records, or only
-     one starting speed. The start/end panels show the top 10 overall;
-     the "כל השיאים" button sits right above that table (not below it,
-     where it scrolled out of sight) in a bold gold style so it reads
-     as the way into the full list at a glance. */
-  .lbAllBtn{width:100%; min-height:54px; margin:2px 0 10px; border-radius:16px;
-    cursor:pointer; border:0; color:#fff;
+  .lbIconBtn svg{width:21px; height:21px;}
+  .lbIconBtn:active{transform:scale(.92);}
+  .lbTrophyBtn{border:0; color:#fff;
     background:linear-gradient(135deg,#f5a623,#ea6a0a);
-    box-shadow:0 10px 24px rgba(234,106,10,.42), inset 0 -3px 0 rgba(0,0,0,.14);
-    font-family:inherit; font-size:20px; font-weight:900;
-    display:flex; align-items:center; justify-content:center; gap:9px;
-    text-shadow:0 1px 2px rgba(120,50,0,.35);}
-  .lbAllBtn svg{width:23px; height:23px; flex:none;}
-  .lbAllBtn:active{transform:scale(.97);}
-  /* Tap badge: a click icon in a white disc so the button reads as
-     pressable at a glance; gentle pulse draws the eye to it. */
-  .lbAllBtn .tapBadge{width:36px; height:36px; border-radius:50%; flex:none;
-    background:rgba(255,255,255,.95); color:#ea6a0a;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 3px 10px rgba(120,50,0,.35);
-    animation:tapPulse 1.6s ease-in-out infinite;}
-  .lbAllBtn .tapBadge svg{width:21px; height:21px;}
-  @keyframes tapPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.13);}}
+    box-shadow:0 6px 16px rgba(234,106,10,.42), inset 0 -2px 0 rgba(0,0,0,.14);}
+  .lbRefreshBtn{border:2px solid rgba(200,120,155,.45);
+    background:transparent; color:var(--ink);}
+  .lbRefreshBtn svg{transition:transform .35s ease;}
+  .lbRefreshBtn:active svg{transform:rotate(180deg);}
   #lbListFull{max-height:min(56dvh,560px);}
   .lbTabs{display:flex; gap:5px; margin-bottom:9px; padding:4px;
     background:rgba(255,120,165,.12); border-radius:15px;}
@@ -558,7 +546,6 @@
     #startOverlay .lbPanel{margin-top:10px;}
     #startOverlay .lbHead{margin-bottom:5px;}
     #startOverlay .lbTitle{font-size:20px;}
-    .lbAllBtn{min-height:48px; font-size:18px; margin-bottom:8px;}
     .diffLabel{margin-bottom:6px; font-size:14px;}
     .diffRow{margin-bottom:14px;}
     .diffBtn{min-height:48px; font-size:16.5px;}
@@ -570,7 +557,7 @@
     #verdict{font-size:17px; margin-bottom:13px;}
   }
   @media (prefers-reduced-motion: reduce){
-    .toy, .card .heroFace, #nayaBob, .limb, .lbAllBtn .tapBadge{animation:none !important;}
+    .toy, .card .heroFace, #nayaBob, .limb{animation:none !important;}
   }
 </style>
 </head>
@@ -736,9 +723,8 @@
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
             <span class="lbTitle">התופסים המוצלחים</span>
-            <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
+            <span class="lbHeadActions"><button class="lbIconBtn lbTrophyBtn" type="button" data-lb-open="start" aria-label="לכל השיאים" title="לכל השיאים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button><button class="lbIconBtn lbRefreshBtn" type="button" data-lb-refresh aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></span>
           </div>
-          <button class="lbAllBtn" type="button" data-lb-open="start"><span class="tapBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l5 12 1.8-5.2L21 14Z" fill="currentColor" stroke="none"/><path d="M7.2 2.2 8 5.1"/><path d="M5.1 8l-2.9-.8"/><path d="M14 4.1 12 6"/><path d="M6 12l-1.9 2"/></svg></span>לכל השיאים</button>
           <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
@@ -785,9 +771,8 @@
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
             <span class="lbTitle">התופסים המוצלחים</span>
-            <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
+            <span class="lbHeadActions"><button class="lbIconBtn lbTrophyBtn" type="button" data-lb-open="end" aria-label="לכל השיאים" title="לכל השיאים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button><button class="lbIconBtn lbRefreshBtn" type="button" data-lb-refresh aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></span>
           </div>
-          <button class="lbAllBtn" type="button" data-lb-open="end"><span class="tapBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l5 12 1.8-5.2L21 14Z" fill="currentColor" stroke="none"/><path d="M7.2 2.2 8 5.1"/><path d="M5.1 8l-2.9-.8"/><path d="M14 4.1 12 6"/><path d="M6 12l-1.9 2"/></svg></span>לכל השיאים</button>
           <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListEnd"></ol>
           <p class="lbEmpty" id="lbEmptyEnd">טוען לידרבורד…</p>
@@ -800,7 +785,7 @@
         <section class="lbPanel" style="margin-top:0" aria-label="התופסים המוצלחים">
           <div class="lbHead">
             <span class="lbTitle">התופסים המוצלחים</span>
-            <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
+            <button class="lbIconBtn lbRefreshBtn" type="button" data-lb-refresh aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
           </div>
           <div class="lbTabs" role="tablist" aria-label="סינון שיאים לפי מהירות">
             <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-tab="all">כל השיאים</button>
