@@ -622,8 +622,8 @@
           <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
           <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
         </ul>
-        <div class="nameLabel">מה השם שלכם? הניקוד ייכנס אוטומטית ללידרבורד</div>
-        <input class="nameInput" id="nameInput" type="text" maxlength="24"
+        <div class="nameLabel">מה השם שלכם? (עד 20 תווים) הניקוד ייכנס אוטומטית ללידרבורד</div>
+        <input class="nameInput" id="nameInput" type="text" maxlength="20"
                placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
         <div class="diffLabel">באיזו מהירות נאיה זוחלת?</div>
         <div class="diffRow" id="diffRow">
@@ -674,8 +674,8 @@
         </div>
         <p id="syncNote" role="status"></p>
         <div id="endNameWrap" style="display:none">
-          <div class="nameLabel">כתבו שם והניקוד ייכנס אוטומטית ללידרבורד:</div>
-          <input class="nameInput" id="endNameInput" type="text" maxlength="24"
+          <div class="nameLabel">כתבו שם (עד 20 תווים) והניקוד ייכנס אוטומטית ללידרבורד:</div>
+          <input class="nameInput" id="endNameInput" type="text" maxlength="20"
                  placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
         </div>
         <button class="bigBtn" id="againBtn">עוד סיבוב!</button>
@@ -751,19 +751,33 @@
   var LEADERBOARD_ENDPOINT = "https://script.google.com/macros/s/AKfycbyoFUYSXM7Gi_A5dxe_8gO7A3IxUnxB34gbKAZeqtgXbQYtufOO_qYMoDEg3UILvpP8pA/exec";
   var nameInput = document.getElementById("nameInput");
   var endNameInput = document.getElementById("endNameInput");
+  /* A person's name, capped from the start: 20 characters is plenty
+     for a first and last name and keeps the leaderboard readable.
+     A longer name already on the board is shown with an ellipsis,
+     with the full name in its title tooltip (see renderLeaderboard). */
+  var MAX_NAME_LENGTH = 20;
+  function cleanPlayerName(v){
+    return String(v || "").replace(/\s+/g, " ").trim()
+      .slice(0, MAX_NAME_LENGTH).trim();
+  }
   var playerName = "";
-  try { playerName = localStorage.getItem("catchNayaName") || ""; } catch (e) {}
-  nameInput.value = playerName;
-  endNameInput.value = playerName;
-  function saveName(v){
-    playerName = (v || "").trim().slice(0, 24);
+  function saveName(v, sourceInput){
+    playerName = cleanPlayerName(v);
     try { localStorage.setItem("catchNayaName", playerName); } catch (e) {}
-    if (nameInput.value !== playerName) nameInput.value = playerName;
-    if (endNameInput.value !== playerName) endNameInput.value = playerName;
+    /* Don't rewrite the field being typed in, or the space between
+       first and last name would be eaten as it is typed; only cap
+       its length. The other field follows the cleaned name. */
+    if (sourceInput && sourceInput.value.length > MAX_NAME_LENGTH) {
+      sourceInput.value = sourceInput.value.slice(0, MAX_NAME_LENGTH);
+    }
+    if (sourceInput !== nameInput && nameInput.value !== playerName) nameInput.value = playerName;
+    if (sourceInput !== endNameInput && endNameInput.value !== playerName) endNameInput.value = playerName;
     return playerName;
   }
-  nameInput.addEventListener("input", function(){ saveName(nameInput.value); });
-  endNameInput.addEventListener("input", function(){ saveName(endNameInput.value); });
+  try { playerName = localStorage.getItem("catchNayaName") || ""; } catch (e) {}
+  saveName(playerName); /* also caps a longer name saved by an older version */
+  nameInput.addEventListener("input", function(){ saveName(nameInput.value, nameInput); });
+  endNameInput.addEventListener("input", function(){ saveName(endNameInput.value, endNameInput); });
 
   var lbRows = null; /* null = not loaded yet */
   var lbError = false;
@@ -879,6 +893,10 @@
            score (far left). The sheet keeps every other field as is. */
         var nm = document.createElement("span");
         nm.className = "lbName"; nm.textContent = r.name;
+        /* A name too long for its column is cut with an ellipsis by
+           CSS; the full name stays in the title tooltip. */
+        nm.title = r.name;
+        nm.dir = "auto";
         var lvl = document.createElement("span");
         lvl.className = "lbLevel"; lvl.textContent = r.speed || "—";
         var sc = document.createElement("span");
