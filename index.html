@@ -482,7 +482,8 @@
   .lbEmpty{margin:0; padding:12px; text-align:center; color:var(--ink-soft);
     font-weight:700; font-size:15px; background:rgba(255,120,165,.08); border-radius:13px;}
   #syncNote{margin:0 0 14px; font-weight:700; font-size:15px; color:var(--ink-soft);}
-  #syncNote.ok{color:#1f9478;}
+  #syncNote.ok{color:#1f9478; font-size:17px; font-weight:900;}
+  @media (prefers-color-scheme: dark){ #syncNote.ok{color:#4fe3bb;} }
   #syncNote.warn{color:#c46a00;}
 
   @media (max-width:560px), (max-height:820px){
@@ -1273,17 +1274,12 @@
               document.getElementById("newBest").classList.remove("show");
             }
           }
-          setSyncNote("נשמר! השיא של " + payload.name + " בלוח נשאר " + mine.score +
-            (mine.speed ? " ב" + mine.speed : "") + " — הסיבוב הזה (" + payload.score +
-            (payload.speed ? " ב" + payload.speed : "") +
-            ") לא שבר אותו. בטאב " + (payload.speed || "המהירות שלו") +
-            " מוצג השיא של " + payload.name + " במהירות הזו.", "ok");
+          setSyncNote("נשמר! השיא שלך נשאר " + mine.score + ".", "ok");
         } else if (mine && mine.score === payload.score && payload.speed) {
           /* This round IS the board record now, speed included. */
-          setSyncNote("נשמר בלוח! השיא של " + payload.name + ": " +
-            mine.score + " ב" + payload.speed + ".", "ok");
+          setSyncNote("שיא חדש! " + mine.score, "ok");
         } else {
-          setSyncNote("הניקוד של " + payload.name + " נשמר בלידרבורד!", "ok");
+          setSyncNote("נשמר! הניקוד שלך: " + payload.score + ".", "ok");
         }
       },
       function(){
