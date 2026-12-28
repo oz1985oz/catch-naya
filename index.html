@@ -467,17 +467,28 @@
   /* Tall enough for 10 rows to be visible at once; the rest scroll. */
   .lbList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;
     max-height:344px; overflow-y:auto;}
-  /* Three columns only: name at the right (RTL start), level in the
-     middle, score at the far left (RTL end). */
-  .lbCols,.lbRow{display:grid; grid-template-columns:minmax(0,1fr) 76px 58px;
-    align-items:center; column-gap:10px; padding:6px 12px;}
+  /* Four columns: rank at the right (RTL start), then name, level in
+     the middle, score at the far left (RTL end). */
+  .lbCols,.lbRow{display:grid; grid-template-columns:36px minmax(0,1fr) 76px 58px;
+    align-items:center; column-gap:8px; padding:6px 10px;}
   .lbCols{padding-top:0; padding-bottom:2px; font-size:12.5px; font-weight:900;
     color:var(--ink-soft);}
+  .lbCols .cRank{text-align:center;}
   .lbCols .cLevel{text-align:center;}
   .lbCols .cScore{text-align:left;}
+  .lbRank{text-align:center; font-weight:900; font-size:15px;
+    color:var(--ink-soft); font-variant-numeric:tabular-nums;
+    width:28px; height:28px; line-height:28px; border-radius:50%;
+    justify-self:center; background:rgba(255,120,165,.14);}
+  .lbRow.r1 .lbRank{background:linear-gradient(135deg,#ffd166,#f5a623); color:#fff;
+    box-shadow:0 3px 10px rgba(245,166,35,.45);}
+  .lbRow.r2 .lbRank{background:linear-gradient(135deg,#d7dde6,#9fb0c3); color:#fff;}
+  .lbRow.r3 .lbRank{background:linear-gradient(135deg,#e8a87c,#c97b4a); color:#fff;}
   .lbRow{border-radius:13px;
     background:rgba(255,120,165,.10); font-weight:700; font-size:15.5px;}
-  .lbRow.r1{background:rgba(255,209,102,.35);}
+  .lbRow.r1{background:rgba(255,209,102,.38);}
+  .lbRow.r2{background:rgba(180,195,212,.32);}
+  .lbRow.r3{background:rgba(222,152,102,.30);}
   .lbRow.me{background:rgba(255,179,64,.28); outline:2px solid rgba(255,150,50,.55);}
   .lbName{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     text-align:right;}
@@ -703,7 +714,7 @@
             <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
           </div>
           <button class="lbAllBtn" type="button" data-lb-open="start"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2h3v4a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 17.92V20h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 14H7a5 5 0 0 1-5-5V5h3V3zm0 4H4v2a3 3 0 0 0 3 3V7zm14 0v5a3 3 0 0 0 3-3V7h-3z"/></svg>כל השיאים</button>
-          <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
+          <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
         </section>
@@ -752,7 +763,7 @@
             <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
           </div>
           <button class="lbAllBtn" type="button" data-lb-open="end"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2h3v4a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 17.92V20h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 14H7a5 5 0 0 1-5-5V5h3V3zm0 4H4v2a3 3 0 0 0 3 3V7zm14 0v5a3 3 0 0 0 3-3V7h-3z"/></svg>כל השיאים</button>
-          <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
+          <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListEnd"></ol>
           <p class="lbEmpty" id="lbEmptyEnd">טוען לידרבורד…</p>
         </section>
@@ -772,7 +783,7 @@
             <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="מהירה">מהיר</button>
             <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="טורבו">טורבו</button>
           </div>
-          <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
+          <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListFull"></ol>
           <p class="lbEmpty" id="lbEmptyFull">טוען לידרבורד…</p>
         </section>
@@ -1126,8 +1137,11 @@
           li.className += " me";
           meHighlighted = true;
         }
-        /* Only three things are shown: name (right), level (middle),
-           score (far left). The sheet keeps every other field as is. */
+        /* Rank (right), name, level (middle), score (far left).
+           The sheet keeps every other field as is. */
+        var rk = document.createElement("span");
+        rk.className = "lbRank"; rk.textContent = idx + 1;
+        rk.setAttribute("aria-label", "מקום " + (idx + 1));
         var nm = document.createElement("span");
         nm.className = "lbName"; nm.textContent = r.name;
         /* A name too long for its column is cut with an ellipsis by
@@ -1138,7 +1152,7 @@
         lvl.className = "lbLevel"; lvl.textContent = r.speed || "—";
         var sc = document.createElement("span");
         sc.className = "lbScore"; sc.textContent = r.score;
-        li.appendChild(nm); li.appendChild(lvl); li.appendChild(sc);
+        li.appendChild(rk); li.appendChild(nm); li.appendChild(lvl); li.appendChild(sc);
         list.appendChild(li);
       });
     });
