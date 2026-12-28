@@ -438,11 +438,10 @@
     transition:transform .12s ease;
   }
   .bigBtn:active{transform:scale(.96);}
-  /* No name, no game: the start buttons stay dimmed and disabled
-     until a non-empty name is written. */
-  .bigBtn:disabled{opacity:.42; filter:saturate(.3); cursor:not-allowed;
-    box-shadow:none;}
-  .bigBtn:disabled:active{transform:none;}
+  /* No name, no game: the start buttons stay dimmed until a
+     non-empty name is written, but they remain tappable so the
+     attempt itself can reveal the hint under the name field. */
+  .bigBtn.noName{opacity:.42; filter:saturate(.3); box-shadow:none;}
   .ghostBtn{
     width:100%; min-height:52px; margin-top:10px; border-radius:18px; cursor:pointer;
     background:transparent; border:2.5px solid rgba(200,120,155,.45);
@@ -771,7 +770,7 @@
           <button class="diffBtn sel" data-diff="fast">מהירה<small>הכי כיף</small></button>
           <button class="diffBtn" data-diff="turbo">טורבו<small>לגיבורים</small></button>
         </div>
-        <button class="bigBtn" id="startBtn" disabled>יאללה, מתחילים!</button>
+        <button class="bigBtn" id="startBtn">יאללה, מתחילים!</button>
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
             <span class="lbTitle">התופסים המוצלחים</span>
@@ -818,7 +817,7 @@
           <input class="nameInput" id="endNameInput" type="text" maxlength="20" required
                  placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
         </div>
-        <button class="bigBtn" id="againBtn" disabled>עוד סיבוב!</button>
+        <button class="bigBtn" id="againBtn">עוד סיבוב!</button>
         <button class="ghostBtn" id="changeDiffBtn">שינוי מהירות</button>
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
@@ -1057,20 +1056,23 @@
   }
   var playerName = "";
   /* A name is required to play: while it is empty (or only spaces,
-     which cleanPlayerName strips) both start buttons stay disabled
-     and the hint under the name field shows. Runs on every saveName,
-     so typing the first letter enables starting at once. */
+     which cleanPlayerName strips) both start buttons stay dimmed.
+     The hint under the name field is NOT shown up front; only a
+     failed start attempt reveals it (see requireName). Runs on
+     every saveName, so typing the first letter undims the buttons
+     and hides the hint at once. */
   function syncNameGate(){
     var hasName = !!playerName;
-    startBtn.disabled = !hasName;
-    againBtn.disabled = !hasName;
-    nameHint.classList.toggle("show", !hasName);
-    nameInput.setAttribute("aria-invalid", hasName ? "false" : "true");
-    endNameInput.setAttribute("aria-invalid", hasName ? "false" : "true");
+    startBtn.classList.toggle("noName", !hasName);
+    againBtn.classList.toggle("noName", !hasName);
     if (hasName) {
+      nameHint.classList.remove("show");
       nameInput.classList.remove("needName");
       endNameInput.classList.remove("needName");
     }
+    var hintShown = !hasName && nameHint.classList.contains("show");
+    nameInput.setAttribute("aria-invalid", hintShown ? "true" : "false");
+    endNameInput.setAttribute("aria-invalid", hintShown ? "true" : "false");
   }
   function saveName(v, sourceInput){
     playerName = cleanPlayerName(v);
@@ -1734,13 +1736,17 @@
     }
   }
 
-  /* Belt and braces behind the disabled buttons: Space/Enter and the
-     pause-screen restart also land here, and none of them may start
-     a round without a name. Sends the player to the name field of
-     whichever screen is showing instead. */
+  /* Every start attempt lands here (start buttons, Space/Enter,
+     pause-screen restart), and none of them may start a round
+     without a name. A failed attempt is what reveals the hint
+     text; until then it stays hidden. Sends the player to the
+     name field of whichever screen is showing instead. */
   function requireName(){
     saveName(nameInput.value || endNameInput.value);
     if (playerName) return true;
+    nameHint.classList.add("show");
+    nameInput.setAttribute("aria-invalid", "true");
+    endNameInput.setAttribute("aria-invalid", "true");
     var endVisible = !document.getElementById("endOverlay").classList.contains("hidden");
     var startVisible = !document.getElementById("startOverlay").classList.contains("hidden");
     if (!endVisible && !startVisible) {
