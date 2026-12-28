@@ -371,6 +371,12 @@
     animation:heroBounce .6s ease-in-out infinite alternate;
   }
   #newBest.show{display:block;}
+  #endStartSpeedWrap{
+    display:block; margin:-6px auto 14px; width:fit-content;
+    background:rgba(74,168,224,.16); color:var(--ink);
+    font-weight:700; font-size:16.5px; padding:7px 20px; border-radius:99px;
+  }
+  #endStartSpeedWrap b{color:var(--sky); font-weight:900;}
 
   @media (max-width:560px), (max-height:820px){
     .overlay{padding:10px;}
@@ -407,7 +413,7 @@
     <div id="timerWrap">
       <div id="timerTop">
         <span class="label">זמן שנשאר</span>
-        <span id="timerNum">60</span>
+        <span id="timerNum">45</span>
       </div>
       <div id="timerBar"><div id="timerFill"></div></div>
     </div>
@@ -574,6 +580,7 @@
         <h1>נגמר הזמן!</h1>
         <div id="newBest">שיא חדש! כל הכבוד!</div>
         <p id="verdict"></p>
+        <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
           <div class="cell"><div class="num" id="endCatches">0</div><div class="cap">פעמים תפסתם</div></div>
@@ -636,7 +643,9 @@
   function speedFor(c){ return Math.min(SPEED_CAP, Math.pow(SPEED_STEP, c)); }
   function fmtSpeed(m){ return "\u00D7" + m.toFixed(m < 2 ? 2 : 1).replace(/0$/, ""); }
   var combo = 0, lastCatchAt = 0;
-  var timeLeft = 60, lastWholeSec = 60;
+  var ROUND_TIME = 45;
+  var timeLeft = ROUND_TIME, lastWholeSec = ROUND_TIME;
+  var startDiffLabel = DIFFS[diff].label;
   var matW = 300, matH = 400, nayaSize = 128;
   var pos = { x: 150, y: 200 }, vel = { x: 0, y: 0 }, target = { x: 150, y: 200 };
   var facing = 1, tilt = 0;
@@ -830,7 +839,7 @@
     bestNum.textContent = Math.max(best, score);
     var whole = Math.ceil(timeLeft);
     timerNum.textContent = whole;
-    timerFill.style.width = Math.min(100, (timeLeft / 60) * 100) + "%";
+    timerFill.style.width = Math.min(100, (timeLeft / ROUND_TIME) * 100) + "%";
     timerWrap.classList.toggle("low", timeLeft <= 10 && state === "playing");
   }
   function updateCombo(now){
@@ -847,7 +856,8 @@
     score = 0; catches = 0; level = 1; combo = 0; speedMult = 1;
     nayaEl.style.setProperty("--crawl-dur", "0.34s");
     speedToast.classList.remove("show");
-    timeLeft = 60; lastWholeSec = 60;
+    timeLeft = ROUND_TIME; lastWholeSec = ROUND_TIME;
+    startDiffLabel = DIFFS[diff].label;
     particles = [];
     bonus = null; bonusEl.classList.remove("show");
     var now = performance.now();
@@ -889,6 +899,7 @@
     document.getElementById("verdict").textContent = verdict;
     document.getElementById("endScore").textContent = score;
     document.getElementById("endCatches").textContent = catches;
+    document.getElementById("endStartSpeed").textContent = startDiffLabel;
     document.getElementById("endLevel").textContent = fmtSpeed(speedMult);
     document.getElementById("endBest").textContent = best;
     updateHud();
@@ -957,7 +968,7 @@
   }
   function onBonus(x, y){
     score += Math.round(15 * speedMult);
-    timeLeft = Math.min(75, timeLeft + 3);
+    timeLeft = Math.min(ROUND_TIME + 15, timeLeft + 3);
     burst(bonus.x, bonus.y, 34);
     floatScore(x, y - 16, "+3 שניות", true);
     bubble(bonus.x, bonus.y - 44, "עוד זמן! יופי!", false);
