@@ -323,6 +323,17 @@
   @media (prefers-color-scheme: dark){
     .overlay{background:radial-gradient(90% 90% at 50% 30%, rgba(60,30,58,.6), rgba(36,18,36,.85));}
   }
+  /* True popups (scores, instructions, pause) sit over the game: a dark
+     dimmed backdrop with the game faintly visible behind, so the card
+     reads as a floating window rather than a new page. */
+  #lbOverlay, #howtoOverlay, #pauseOverlay{
+    background:radial-gradient(95% 95% at 50% 42%, rgba(46,13,40,.48), rgba(24,5,22,.82));
+    backdrop-filter:blur(3px) saturate(.85);
+    -webkit-backdrop-filter:blur(3px) saturate(.85);
+  }
+  #lbOverlay .card, #howtoOverlay .card, #pauseOverlay .card{
+    box-shadow:0 34px 90px rgba(18,0,14,.62), 0 0 0 1px rgba(255,255,255,.35);
+  }
   .overlay.hidden{display:none;}
   .card{
     background:var(--card); border:2px solid var(--card-border);
@@ -453,6 +464,15 @@
     text-shadow:0 1px 2px rgba(120,50,0,.35);}
   .lbAllBtn svg{width:23px; height:23px; flex:none;}
   .lbAllBtn:active{transform:scale(.97);}
+  /* Tap badge: a click icon in a white disc so the button reads as
+     pressable at a glance; gentle pulse draws the eye to it. */
+  .lbAllBtn .tapBadge{width:36px; height:36px; border-radius:50%; flex:none;
+    background:rgba(255,255,255,.95); color:#ea6a0a;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 10px rgba(120,50,0,.35);
+    animation:tapPulse 1.6s ease-in-out infinite;}
+  .lbAllBtn .tapBadge svg{width:21px; height:21px;}
+  @keyframes tapPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.13);}}
   #lbListFull{max-height:min(56dvh,560px);}
   .lbTabs{display:flex; gap:5px; margin-bottom:9px; padding:4px;
     background:rgba(255,120,165,.12); border-radius:15px;}
@@ -546,7 +566,7 @@
     #verdict{font-size:17px; margin-bottom:13px;}
   }
   @media (prefers-reduced-motion: reduce){
-    .toy, .card .heroFace, #nayaBob, .limb{animation:none !important;}
+    .toy, .card .heroFace, #nayaBob, .limb, .lbAllBtn .tapBadge{animation:none !important;}
   }
 </style>
 </head>
@@ -713,7 +733,7 @@
             <span class="lbTitle">התופסים המוצלחים</span>
             <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
           </div>
-          <button class="lbAllBtn" type="button" data-lb-open="start"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2h3v4a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 17.92V20h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 14H7a5 5 0 0 1-5-5V5h3V3zm0 4H4v2a3 3 0 0 0 3 3V7zm14 0v5a3 3 0 0 0 3-3V7h-3z"/></svg>כל השיאים</button>
+          <button class="lbAllBtn" type="button" data-lb-open="start"><span class="tapBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l5 12 1.8-5.2L21 14Z" fill="currentColor" stroke="none"/><path d="M7.2 2.2 8 5.1"/><path d="M5.1 8l-2.9-.8"/><path d="M14 4.1 12 6"/><path d="M6 12l-1.9 2"/></svg></span>לכל השיאים</button>
           <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
@@ -762,7 +782,7 @@
             <span class="lbTitle">התופסים המוצלחים</span>
             <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
           </div>
-          <button class="lbAllBtn" type="button" data-lb-open="end"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2h3v4a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 17.92V20h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 14H7a5 5 0 0 1-5-5V5h3V3zm0 4H4v2a3 3 0 0 0 3 3V7zm14 0v5a3 3 0 0 0 3-3V7h-3z"/></svg>כל השיאים</button>
+          <button class="lbAllBtn" type="button" data-lb-open="end"><span class="tapBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l5 12 1.8-5.2L21 14Z" fill="currentColor" stroke="none"/><path d="M7.2 2.2 8 5.1"/><path d="M5.1 8l-2.9-.8"/><path d="M14 4.1 12 6"/><path d="M6 12l-1.9 2"/></svg></span>לכל השיאים</button>
           <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListEnd"></ol>
           <p class="lbEmpty" id="lbEmptyEnd">טוען לידרבורד…</p>
