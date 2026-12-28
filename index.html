@@ -422,18 +422,23 @@
   .lbRefresh:active{transform:scale(.95);}
   .lbList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px;
     max-height:264px; overflow-y:auto;}
-  .lbRow{display:flex; align-items:center; gap:9px; padding:6px 10px; border-radius:13px;
+  /* Three columns only: name at the right (RTL start), level in the
+     middle, score at the far left (RTL end). */
+  .lbCols,.lbRow{display:grid; grid-template-columns:minmax(0,1fr) 76px 58px;
+    align-items:center; column-gap:10px; padding:6px 12px;}
+  .lbCols{padding-top:0; padding-bottom:2px; font-size:12.5px; font-weight:900;
+    color:var(--ink-soft);}
+  .lbCols .cLevel{text-align:center;}
+  .lbCols .cScore{text-align:left;}
+  .lbRow{border-radius:13px;
     background:rgba(255,120,165,.10); font-weight:700; font-size:15.5px;}
+  .lbRow.r1{background:rgba(255,209,102,.35);}
   .lbRow.me{background:rgba(255,179,64,.28); outline:2px solid rgba(255,150,50,.55);}
-  .lbRank{flex:none; width:27px; height:27px; border-radius:50%; display:flex;
-    align-items:center; justify-content:center; font-weight:900; font-size:14px;
-    background:rgba(200,120,155,.25); color:var(--ink);}
-  .lbRow.r1 .lbRank{background:linear-gradient(135deg,#ffd166,#ffb340); color:#7a4a00;}
-  .lbRow.r2 .lbRank{background:linear-gradient(135deg,#e8edf2,#c3ccd6); color:#4a5560;}
-  .lbRow.r3 .lbRank{background:linear-gradient(135deg,#f0b48a,#d98a54); color:#6b3a14;}
-  .lbName{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .lbMeta{flex:none; font-size:12.5px; color:var(--ink-soft); font-weight:700;}
-  .lbScore{flex:none; font-weight:900; font-size:17px; color:var(--pink-deep);
+  .lbName{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    text-align:right;}
+  .lbLevel{text-align:center; font-size:13.5px; color:var(--ink-soft); font-weight:800;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .lbScore{text-align:left; font-weight:900; font-size:17px; color:var(--pink-deep);
     font-variant-numeric:tabular-nums;}
   .lbEmpty{margin:0; padding:12px; text-align:center; color:var(--ink-soft);
     font-weight:700; font-size:15px; background:rgba(255,120,165,.08); border-radius:13px;}
@@ -627,11 +632,12 @@
           <button class="diffBtn" data-diff="turbo">טורבו<small>לגיבורים</small></button>
         </div>
         <button class="bigBtn" id="startBtn">יאללה, מתחילים!</button>
-        <section class="lbPanel" aria-label="לידרבורד">
+        <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
-            <span class="lbTitle">הלידרבורד</span>
+            <span class="lbTitle">התופסים המוצלחים</span>
             <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
           </div>
+          <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
         </section>
@@ -674,11 +680,12 @@
         </div>
         <button class="bigBtn" id="againBtn">עוד סיבוב!</button>
         <button class="ghostBtn" id="changeDiffBtn">שינוי מהירות</button>
-        <section class="lbPanel" aria-label="לידרבורד">
+        <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
-            <span class="lbTitle">הלידרבורד</span>
+            <span class="lbTitle">התופסים המוצלחים</span>
             <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
           </div>
+          <div class="lbCols" aria-hidden="true"><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListEnd"></ol>
           <p class="lbEmpty" id="lbEmptyEnd">טוען לידרבורד…</p>
         </section>
@@ -858,7 +865,9 @@
         return;
       }
       empty.style.display = "none";
-      lbRows.slice(0, 50).forEach(function(r, idx){
+      /* Always highest score first, whatever order the sheet sent. */
+      lbRows.slice().sort(function(a, b){ return b.score - a.score; })
+        .slice(0, 50).forEach(function(r, idx){
         var li = document.createElement("li");
         li.className = "lbRow" + (idx < 3 ? " r" + (idx + 1) : "");
         /* Highlight this player's row: their best score for their name,
@@ -866,22 +875,15 @@
         if (lastSubmitted && lbNameKey(r.name) === lbNameKey(lastSubmitted.name)) {
           li.className += " me";
         }
-        var rank = document.createElement("span");
-        rank.className = "lbRank"; rank.textContent = idx + 1;
+        /* Only three things are shown: name (right), level (middle),
+           score (far left). The sheet keeps every other field as is. */
         var nm = document.createElement("span");
         nm.className = "lbName"; nm.textContent = r.name;
-        var meta = document.createElement("span");
-        meta.className = "lbMeta";
-        var bits = [];
-        if (r.catches) bits.push(r.catches + " תפיסות");
-        if (r.speed) bits.push(r.speed);
-        if (r.finalSpeed) bits.push("סיום ×" + r.finalSpeed);
-        meta.textContent = bits.join(" · ");
+        var lvl = document.createElement("span");
+        lvl.className = "lbLevel"; lvl.textContent = r.speed || "—";
         var sc = document.createElement("span");
         sc.className = "lbScore"; sc.textContent = r.score;
-        li.appendChild(rank); li.appendChild(nm);
-        if (bits.length) li.appendChild(meta);
-        li.appendChild(sc);
+        li.appendChild(nm); li.appendChild(lvl); li.appendChild(sc);
         list.appendChild(li);
       });
     });
