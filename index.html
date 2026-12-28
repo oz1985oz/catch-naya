@@ -468,7 +468,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">7</span></span></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">8</span></span></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -658,7 +658,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion">6</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion">8</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -724,7 +724,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = 7;
+  var GAME_VERSION = 8;
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -733,9 +733,8 @@
      Both reads (action=list) and writes (action=add) go only through
      the Apps Script web-app endpoint below, which holds the sheet
      details server-side. JSONP so it works cross-origin from any host.
-     Until LEADERBOARD_ENDPOINT is filled in, the leaderboard shows a
-     "connecting soon" note and scores are not sent. */
-  var LEADERBOARD_ENDPOINT = ""; /* Apps Script /exec URL goes here */
+     Connected in version 8; scores sync through this endpoint only. */
+  var LEADERBOARD_ENDPOINT = "https://script.google.com/macros/s/AKfycbyoFUYSXM7Gi_A5dxe_8gO7A3IxUnxB34gbKAZeqtgXbQYtufOO_qYMoDEg3UILvpP8pA/exec";
   var nameInput = document.getElementById("nameInput");
   var endNameInput = document.getElementById("endNameInput");
   var playerName = "";
