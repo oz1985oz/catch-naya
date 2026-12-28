@@ -399,6 +399,48 @@
   }
   #endVersionWrap b{color:#1f9478; font-weight:900;}
 
+  /* ---------- Name + leaderboard ---------- */
+  .nameLabel{font-weight:900; font-size:15px; color:var(--ink-soft); margin-bottom:8px;}
+  .nameInput{
+    width:100%; min-height:54px; border-radius:16px; margin-bottom:16px;
+    border:2.5px solid rgba(200,120,155,.45); background:rgba(255,255,255,.55);
+    font-family:inherit; font-size:19px; font-weight:700; color:var(--ink);
+    text-align:center; padding:8px 14px; outline:none;
+    user-select:text; -webkit-user-select:text;
+  }
+  @media (prefers-color-scheme: dark){ .nameInput{background:rgba(255,255,255,.08);} }
+  .nameInput:focus{border-color:var(--pink); box-shadow:0 0 0 4px rgba(255,93,143,.18);}
+  .nameInput::placeholder{color:var(--ink-soft); font-weight:500;}
+  .lbPanel{margin-top:16px; text-align:start;}
+  .lbHead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
+  .lbTitle{font-family:"Secular One",sans-serif; font-size:22px; color:var(--pink-deep);}
+  .lbRefresh{
+    border:2px solid rgba(200,120,155,.45); background:transparent; color:var(--ink);
+    font-family:inherit; font-weight:900; font-size:14px; border-radius:99px;
+    padding:5px 14px; cursor:pointer; min-height:36px;
+  }
+  .lbRefresh:active{transform:scale(.95);}
+  .lbList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px;
+    max-height:264px; overflow-y:auto;}
+  .lbRow{display:flex; align-items:center; gap:9px; padding:6px 10px; border-radius:13px;
+    background:rgba(255,120,165,.10); font-weight:700; font-size:15.5px;}
+  .lbRow.me{background:rgba(255,179,64,.28); outline:2px solid rgba(255,150,50,.55);}
+  .lbRank{flex:none; width:27px; height:27px; border-radius:50%; display:flex;
+    align-items:center; justify-content:center; font-weight:900; font-size:14px;
+    background:rgba(200,120,155,.25); color:var(--ink);}
+  .lbRow.r1 .lbRank{background:linear-gradient(135deg,#ffd166,#ffb340); color:#7a4a00;}
+  .lbRow.r2 .lbRank{background:linear-gradient(135deg,#e8edf2,#c3ccd6); color:#4a5560;}
+  .lbRow.r3 .lbRank{background:linear-gradient(135deg,#f0b48a,#d98a54); color:#6b3a14;}
+  .lbName{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lbMeta{flex:none; font-size:12.5px; color:var(--ink-soft); font-weight:700;}
+  .lbScore{flex:none; font-weight:900; font-size:17px; color:var(--pink-deep);
+    font-variant-numeric:tabular-nums;}
+  .lbEmpty{margin:0; padding:12px; text-align:center; color:var(--ink-soft);
+    font-weight:700; font-size:15px; background:rgba(255,120,165,.08); border-radius:13px;}
+  #syncNote{margin:0 0 14px; font-weight:700; font-size:15px; color:var(--ink-soft);}
+  #syncNote.ok{color:#1f9478;}
+  #syncNote.warn{color:#c46a00;}
+
   @media (max-width:560px), (max-height:820px){
     .overlay{padding:10px;}
     .card{padding:16px 18px 16px; border-radius:26px;}
@@ -426,7 +468,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">5</span></span></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">6</span></span></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -575,6 +617,9 @@
           <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
           <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
         </ul>
+        <div class="nameLabel">מה השם שלכם? (ללידרבורד)</div>
+        <input class="nameInput" id="nameInput" type="text" maxlength="24"
+               placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
         <div class="diffLabel">באיזו מהירות נאיה זוחלת?</div>
         <div class="diffRow" id="diffRow">
           <button class="diffBtn" data-diff="calm">רגועה<small>למתחילים</small></button>
@@ -582,6 +627,14 @@
           <button class="diffBtn" data-diff="turbo">טורבו<small>לגיבורים</small></button>
         </div>
         <button class="bigBtn" id="startBtn">יאללה, מתחילים!</button>
+        <section class="lbPanel" aria-label="לידרבורד">
+          <div class="lbHead">
+            <span class="lbTitle">הלידרבורד</span>
+            <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
+          </div>
+          <ol class="lbList" id="lbListStart"></ol>
+          <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
+        </section>
       </div>
     </div>
 
@@ -605,7 +658,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion">5</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion">6</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -613,8 +666,23 @@
           <div class="cell"><div class="num" id="endLevel">1</div><div class="cap">מהירות סופית</div></div>
           <div class="cell"><div class="num" id="endBest">0</div><div class="cap">השיא שלכם</div></div>
         </div>
+        <p id="syncNote" role="status"></p>
+        <div id="endNameWrap" style="display:none">
+          <div class="nameLabel">רוצים להיכנס ללידרבורד? כתבו שם:</div>
+          <input class="nameInput" id="endNameInput" type="text" maxlength="24"
+                 placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
+          <button class="ghostBtn" id="submitScoreBtn" style="margin:0 0 14px">שליחת הניקוד ללידרבורד</button>
+        </div>
         <button class="bigBtn" id="againBtn">עוד סיבוב!</button>
         <button class="ghostBtn" id="changeDiffBtn">שינוי מהירות</button>
+        <section class="lbPanel" aria-label="לידרבורד">
+          <div class="lbHead">
+            <span class="lbTitle">הלידרבורד</span>
+            <button class="lbRefresh" type="button" data-lb-refresh>רענון</button>
+          </div>
+          <ol class="lbList" id="lbListEnd"></ol>
+          <p class="lbEmpty" id="lbEmptyEnd">טוען לידרבורד…</p>
+        </section>
       </div>
     </div>
   </main>
@@ -656,9 +724,182 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = 5;
+  var GAME_VERSION = 6;
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
+
+  /* ---------- Leaderboard (shared Google Sheet, like Sofia) ----------
+     Reads come from the public sheet's CSV export. Writes go through an
+     Apps Script web-app endpoint (JSONP, so it works cross-origin from
+     any host). Until LEADERBOARD_ENDPOINT is filled in, scores are not
+     sent and the end screen says the sync is still pending. */
+  var LEADERBOARD_CSV = "https://docs.google.com/spreadsheets/d/1fLPYQzOGS_DKBjfogMLeSeAAIFkU_JuHoXz48DLAyM4/export?format=csv";
+  var LEADERBOARD_ENDPOINT = ""; /* Apps Script /exec URL goes here */
+  var nameInput = document.getElementById("nameInput");
+  var endNameInput = document.getElementById("endNameInput");
+  var playerName = "";
+  try { playerName = localStorage.getItem("catchNayaName") || ""; } catch (e) {}
+  nameInput.value = playerName;
+  endNameInput.value = playerName;
+  function saveName(v){
+    playerName = (v || "").trim().slice(0, 24);
+    try { localStorage.setItem("catchNayaName", playerName); } catch (e) {}
+    if (nameInput.value !== playerName) nameInput.value = playerName;
+    if (endNameInput.value !== playerName) endNameInput.value = playerName;
+    return playerName;
+  }
+  nameInput.addEventListener("input", function(){ saveName(nameInput.value); });
+  endNameInput.addEventListener("input", function(){ saveName(endNameInput.value); });
+
+  var lbRows = null; /* null = not loaded yet */
+  var lbError = false;
+  var lastSubmitted = null; /* {name, score} of this session's latest send */
+  function parseCsv(text){
+    var rows = [], row = [], cell = "", quoted = false, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; }
+          else quoted = false;
+        } else cell += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function renderLeaderboard(){
+    [["lbListStart", "lbEmptyStart"], ["lbListEnd", "lbEmptyEnd"]].forEach(function(ids){
+      var list = document.getElementById(ids[0]);
+      var empty = document.getElementById(ids[1]);
+      list.textContent = "";
+      if (lbRows === null) {
+        empty.textContent = lbError ? "לא הצלחנו לטעון את הלידרבורד כרגע. נסו רענון." : "טוען לידרבורד…";
+        empty.style.display = "";
+        return;
+      }
+      if (!lbRows.length) {
+        empty.textContent = "עדיין אין תוצאות בלידרבורד — היו הראשונים!";
+        empty.style.display = "";
+        return;
+      }
+      empty.style.display = "none";
+      lbRows.slice(0, 20).forEach(function(r, idx){
+        var li = document.createElement("li");
+        li.className = "lbRow" + (idx < 3 ? " r" + (idx + 1) : "");
+        if (lastSubmitted && r.name === lastSubmitted.name && r.score === lastSubmitted.score) {
+          li.className += " me";
+        }
+        var rank = document.createElement("span");
+        rank.className = "lbRank"; rank.textContent = idx + 1;
+        var nm = document.createElement("span");
+        nm.className = "lbName"; nm.textContent = r.name;
+        var meta = document.createElement("span");
+        meta.className = "lbMeta";
+        var bits = [];
+        if (r.catches) bits.push(r.catches + " תפיסות");
+        if (r.speed) bits.push(r.speed);
+        if (r.finalSpeed) bits.push("סיום ×" + r.finalSpeed);
+        meta.textContent = bits.join(" · ");
+        var sc = document.createElement("span");
+        sc.className = "lbScore"; sc.textContent = r.score;
+        li.appendChild(rank); li.appendChild(nm);
+        if (bits.length) li.appendChild(meta);
+        li.appendChild(sc);
+        list.appendChild(li);
+      });
+    });
+  }
+  function loadLeaderboard(){
+    lbError = false;
+    renderLeaderboard();
+    fetch(LEADERBOARD_CSV + "&_=" + Date.now())
+      .then(function(res){ if (!res.ok) throw new Error(res.status); return res.text(); })
+      .then(function(text){
+        var rows = parseCsv(text);
+        var head = (rows.shift() || []).map(function(h){ return h.trim().toLowerCase(); });
+        var col = {};
+        head.forEach(function(h, i){ col[h] = i; });
+        lbRows = rows.map(function(r){
+          return {
+            name: (r[col.name] || "").trim(),
+            score: parseInt(r[col.score], 10) || 0,
+            catches: parseInt(r[col.catches], 10) || 0,
+            speed: (r[col.speed] || "").trim(),
+            finalSpeed: (r[col.final_speed] || "").trim()
+          };
+        }).filter(function(r){ return r.name && r.score > 0; })
+          .sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
+        renderLeaderboard();
+      })
+      .catch(function(){ lbError = true; renderLeaderboard(); });
+  }
+  document.querySelectorAll("[data-lb-refresh]").forEach(function(btn){
+    btn.addEventListener("click", loadLeaderboard);
+  });
+
+  var scoreSubmitted = false;
+  function setSyncNote(text, cls){
+    var note = document.getElementById("syncNote");
+    note.textContent = text;
+    note.className = cls || "";
+  }
+  function submitScore(){
+    if (scoreSubmitted) return;
+    var name = saveName(endNameInput.value || nameInput.value);
+    if (!name) {
+      document.getElementById("endNameWrap").style.display = "";
+      setSyncNote("הניקוד עדיין לא נשלח ללידרבורד — כתבו שם כדי להיכנס.", "warn");
+      return;
+    }
+    if (!LEADERBOARD_ENDPOINT) {
+      document.getElementById("endNameWrap").style.display = "none";
+      setSyncNote("הסנכרון ללידרבורד עדיין לא חובר, אז הניקוד של " + name + " לא נשלח לגיליון הפעם.", "warn");
+      return;
+    }
+    scoreSubmitted = true;
+    lastSubmitted = { name: name, score: score };
+    document.getElementById("endNameWrap").style.display = "none";
+    setSyncNote("שולח את הניקוד של " + name + " ללידרבורד…", "");
+    var cb = "__nayaLbCb" + Date.now();
+    var script = document.createElement("script");
+    var done = false;
+    function finish(ok){
+      if (done) return;
+      done = true;
+      delete window[cb];
+      script.remove();
+      if (ok) {
+        setSyncNote("הניקוד של " + name + " נשמר בלידרבורד!", "ok");
+        setTimeout(loadLeaderboard, 1200);
+      } else {
+        scoreSubmitted = false;
+        setSyncNote("שליחת הניקוד ללידרבורד נכשלה. נסו שוב מהכפתור למטה.", "warn");
+        document.getElementById("endNameWrap").style.display = "";
+      }
+    }
+    window[cb] = function(){ finish(true); };
+    script.onerror = function(){ finish(false); };
+    setTimeout(function(){ finish(false); }, 12000);
+    script.src = LEADERBOARD_ENDPOINT +
+      "?action=add" +
+      "&name=" + encodeURIComponent(name) +
+      "&score=" + encodeURIComponent(score) +
+      "&catches=" + encodeURIComponent(catches) +
+      "&speed=" + encodeURIComponent(startDiffLabel) +
+      "&final_speed=" + encodeURIComponent(speedMult.toFixed(2)) +
+      "&version=" + encodeURIComponent(GAME_VERSION) +
+      "&callback=" + cb;
+    document.head.appendChild(script);
+  }
+  document.getElementById("submitScoreBtn").addEventListener("click", submitScore);
 
   var GIGGLES = ["חי חי חי!", "תפסתם אותי!", "עוד פעם!", "זה מדגדג!", "יופי! תפסתם!", "חי חי! שוב!"];
   var TAUNTS  = ["פספסתם!", "כמעט!", "אני מהירה מדי!", "נסו שוב!", "חה! לא תפסתם!", "אופס! פספוס!"];
@@ -929,6 +1170,8 @@
 
   function startGame(){
     ensureAudio();
+    saveName(nameInput.value || endNameInput.value);
+    scoreSubmitted = false;
     score = 0; catches = 0; level = 1; combo = 0; speedMult = 1;
     nayaEl.style.setProperty("--crawl-dur", "0.34s");
     speedToast.classList.remove("show");
@@ -982,6 +1225,8 @@
     document.getElementById("endStartSpeed").textContent = startDiffLabel;
     document.getElementById("endLevel").textContent = fmtSpeed(speedMult);
     document.getElementById("endBest").textContent = best;
+    submitScore();
+    loadLeaderboard();
     updateHud();
     setTimeout(function(){
       if (state === "over") document.getElementById("endOverlay").classList.remove("hidden");
@@ -1155,6 +1400,7 @@
     state = "menu";
     faceImg.src = FACE_BEFORE;
     nayaEl.classList.remove("caught");
+    loadLeaderboard();
   });
   document.getElementById("pauseBtn").addEventListener("click", function(){
     if (state === "playing") pauseGame();
@@ -1171,6 +1417,10 @@
     if (document.hidden) pauseGame();
   });
   window.addEventListener("keydown", function(e){
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+      if (e.code === "Enter") e.target.blur();
+      return;
+    }
     if (e.code === "Space" || e.code === "Enter") {
       if (state === "menu" || state === "over") { e.preventDefault(); startGame(); }
       else if (state === "paused") { e.preventDefault(); resumeGame(); }
@@ -1350,6 +1600,7 @@
   pos.x = matW / 2; pos.y = matH * 0.62;
   pickTarget();
   updateHud();
+  loadLeaderboard();
   rafId = requestAnimationFrame(frame);
   /* expose a tiny hook so the page can be smoke tested */
   window.__nayaGame = {
