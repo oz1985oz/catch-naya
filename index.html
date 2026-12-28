@@ -760,6 +760,77 @@
     return String(v || "").replace(/\s+/g, " ").trim()
       .slice(0, MAX_NAME_LENGTH).trim();
   }
+  /* ---------- Personal best (localStorage, per name) ----------
+     The "new record" banner used to compare against a best that reset
+     to 0 on every page load, so the first round of every visit was
+     always a "new record". The best is now kept in localStorage per
+     player name ("" for anonymous play on this device), and is also
+     seeded from the leaderboard row for that name, so a player who
+     already has a record on the board does not get a false "new
+     record" on their first visit after this change either. A tie is
+     not a new record. */
+  var BEST_STORAGE_KEY = "catchNayaBestByName";
+  var bestReady = false; /* true once the game-state vars exist */
+  var roundNameKey = ""; /* name key the current/last round was played under */
+  function bestMap(){
+    try {
+      var m = JSON.parse(localStorage.getItem(BEST_STORAGE_KEY) || "{}");
+      return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+    } catch (e) { return {}; }
+  }
+  function storedBestFor(name){
+    var v = parseInt(bestMap()[lbNameKey(name)], 10);
+    return v > 0 ? v : 0;
+  }
+  function leaderboardBestFor(name){
+    var key = lbNameKey(name), found = 0;
+    if (Array.isArray(lbRows)) lbRows.forEach(function(r){
+      if (lbNameKey(r.name) === key && r.score > found) found = r.score;
+    });
+    return found;
+  }
+  function knownBestFor(name){
+    return Math.max(storedBestFor(name), leaderboardBestFor(name));
+  }
+  function rememberBest(name, value){
+    value = parseInt(value, 10) || 0;
+    if (value <= 0) return storedBestFor(name);
+    var map = bestMap(), key = lbNameKey(name);
+    if (value > (parseInt(map[key], 10) || 0)) {
+      map[key] = value;
+      try { localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    return Math.max(value, storedBestFor(name));
+  }
+  /* Point the HUD/end-screen best at the current name's real record.
+     Never mid-round: the round's identity is fixed at startGame. */
+  function syncBestForCurrentName(){
+    if (!bestReady || state === "playing" || state === "paused") return;
+    best = knownBestFor(playerName);
+    if (state === "over") best = Math.max(best, score);
+    bestNum.textContent = best;
+  }
+  /* Leaderboard rows arrived: persist this name's board record locally
+     and fold it into the best being judged against. If the board shows
+     a higher earlier record than a just-finished round, that round was
+     not a new record after all, so the banner comes down. */
+  function seedBestFromLeaderboard(){
+    if (!playerName) return;
+    var rowBest = leaderboardBestFor(playerName);
+    if (rowBest > 0) rememberBest(playerName, rowBest);
+    if (!bestReady) return;
+    if (state === "menu") {
+      best = Math.max(best, knownBestFor(playerName));
+      bestNum.textContent = best;
+    } else if (state === "playing" || state === "paused") {
+      if (lbNameKey(playerName) === roundNameKey) best = Math.max(best, rowBest);
+    } else if (state === "over" && rowBest > best) {
+      best = rowBest;
+      document.getElementById("endBest").textContent = best;
+      if (score <= best) document.getElementById("newBest").classList.remove("show");
+      bestNum.textContent = best;
+    }
+  }
   var playerName = "";
   function saveName(v, sourceInput){
     playerName = cleanPlayerName(v);
@@ -772,6 +843,7 @@
     }
     if (sourceInput !== nameInput && nameInput.value !== playerName) nameInput.value = playerName;
     if (sourceInput !== endNameInput && endNameInput.value !== playerName) endNameInput.value = playerName;
+    syncBestForCurrentName();
     return playerName;
   }
   try { playerName = localStorage.getItem("catchNayaName") || ""; } catch (e) {}
@@ -925,6 +997,7 @@
       lbLoadAttempt = 0;
       lbRows = rows;
       renderLeaderboard();
+      seedBestFromLeaderboard();
     }, function(){
       if (seq !== lbLoadSeq) return;
       lbError = true;
@@ -964,7 +1037,7 @@
         /* The endpoint returns the fresh rows with the add response;
            fall back to a list reload if it ever stops doing so. */
         var rows = normalizeLbRows(data && data.rows);
-        if (rows !== null) { lbRows = rows; lbError = false; renderLeaderboard(); }
+        if (rows !== null) { lbRows = rows; lbError = false; renderLeaderboard(); seedBestFromLeaderboard(); }
         else setTimeout(loadLeaderboard, 800);
         var mine = null;
         if (rows !== null) {
@@ -1000,6 +1073,16 @@
       document.getElementById("endNameWrap").style.display = "";
       setSyncNote("כתבו שם והניקוד ייכנס אוטומטית ללידרבורד.", "");
       return false;
+    }
+    if (lbNameKey(name) !== roundNameKey && pendingScore) {
+      var priorBest = knownBestFor(name);
+      best = Math.max(priorBest, pendingScore.score);
+      rememberBest(name, best);
+      document.getElementById("newBest").classList.toggle(
+        "show", pendingScore.score > priorBest && pendingScore.score > 0);
+      document.getElementById("endBest").textContent = best;
+      bestNum.textContent = best;
+      roundNameKey = lbNameKey(name);
     }
     if (!LEADERBOARD_ENDPOINT) {
       document.getElementById("endNameWrap").style.display = "none";
@@ -1041,6 +1124,7 @@
 
   var state = "menu"; /* menu | playing | paused | over */
   var score = 0, best = 0, catches = 0, level = 1;
+  bestReady = true;
   var speedMult = 1, speedToastTimer = null;
   var SPEED_STEP = 1.10, SPEED_CAP = 3.2; /* +10% on EVERY catch */
   function speedFor(c){ return Math.min(SPEED_CAP, Math.pow(SPEED_STEP, c)); }
@@ -1309,6 +1393,8 @@
     flushAutoSubmit();
     pendingScore = null;
     scoreSubmitted = false;
+    roundNameKey = lbNameKey(playerName);
+    best = knownBestFor(playerName);
     score = 0; catches = 0; level = 1; combo = 0; speedMult = 1;
     nayaEl.style.setProperty("--crawl-dur", "0.34s");
     speedToast.classList.remove("show");
@@ -1348,9 +1434,11 @@
     burst(matW * 0.25, matH * 0.3, 40);
     burst(matW * 0.75, matH * 0.3, 40);
     sndEnd(); sndGiggle();
-    var isBest = score > best;
-    if (isBest) best = score;
-    document.getElementById("newBest").classList.toggle("show", isBest && score > 0);
+    var priorBest = Math.max(best, knownBestFor(playerName));
+    var isBest = score > priorBest && score > 0;
+    best = Math.max(priorBest, score);
+    rememberBest(playerName, best);
+    document.getElementById("newBest").classList.toggle("show", isBest);
     var verdict;
     if (catches >= 23) verdict = "אגדה! תפסתם את נאיה כמו אלופים אמיתיים!";
     else if (catches >= 15) verdict = "וואו! אתם מהירים כמעט כמו נאיה!";
@@ -1746,6 +1834,7 @@
   measure();
   pos.x = matW / 2; pos.y = matH * 0.62;
   pickTarget();
+  syncBestForCurrentName();
   updateHud();
   loadLeaderboard();
   rafId = requestAnimationFrame(frame);
@@ -1755,6 +1844,7 @@
     state: function(){ return state; },
     pos: function(){ return { x: pos.x, y: pos.y, size: nayaSize }; },
     score: function(){ return score; },
+    best: function(){ return best; },
     speedMult: function(){ return speedMult; },
     catches: function(){ return catches; },
     held: function(){ return heldCount(); },
