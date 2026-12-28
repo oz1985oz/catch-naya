@@ -468,7 +468,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">9</span></span></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">10</span></span></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -658,7 +658,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion">9</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion">10</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -723,7 +723,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = 9;
+  var GAME_VERSION = 10;
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -731,8 +731,16 @@
      The sheet itself is private and its id never appears in the game.
      Both reads (action=list) and writes (action=add) go only through
      the Apps Script web-app endpoint below, which holds the sheet
-     details server-side. JSONP so it works cross-origin from any host.
-     Connected in version 8; scores sync through this endpoint only. */
+     details server-side. Connected in version 8; scores sync through
+     this endpoint only.
+     Transport (fixed in version 10): fetch() WITHOUT cookies first.
+     The endpoint answers Access-Control-Allow-Origin: *, so a plain
+     cross-origin GET returns JSON from any host. The old JSONP-only
+     transport loaded the endpoint as a <script>, which carries the
+     browser's Google cookies — Apps Script then routes by the signed-in
+     account and can return a sign-in/error page instead of JSON, so
+     the callback never fired and neither reads nor writes landed.
+     JSONP stays only as a fallback if fetch itself fails. */
   var LEADERBOARD_ENDPOINT = "https://script.google.com/macros/s/AKfycbyoFUYSXM7Gi_A5dxe_8gO7A3IxUnxB34gbKAZeqtgXbQYtufOO_qYMoDEg3UILvpP8pA/exec";
   var nameInput = document.getElementById("nameInput");
   var endNameInput = document.getElementById("endNameInput");
@@ -772,6 +780,39 @@
     script.src = LEADERBOARD_ENDPOINT + "?" + query +
       "&_=" + Date.now() + "&callback=" + cb;
     document.head.appendChild(script);
+  }
+  /* Primary transport: fetch with credentials omitted, so the request
+     reaches Apps Script anonymously (its "Anyone" access) instead of
+     being routed by whatever Google account the browser is signed
+     into. Falls back to JSONP only if fetch is unavailable or fails. */
+  function leaderboardRequest(query, onOk, onErr){
+    if (!window.fetch) { leaderboardJsonp(query, onOk, onErr); return; }
+    var settled = false;
+    var timer = setTimeout(function(){
+      if (settled) return;
+      settled = true;
+      leaderboardJsonp(query, onOk, onErr);
+    }, 12000);
+    fetch(LEADERBOARD_ENDPOINT + "?" + query + "&_=" + Date.now(), {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "follow"
+    }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data){
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (data && data.ok !== false) onOk(data);
+      else onErr();
+    }).catch(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      leaderboardJsonp(query, onOk, onErr);
+    });
   }
   function lbNameKey(name){
     return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -846,6 +887,7 @@
     });
   }
   var lbLoadSeq = 0;
+  var lbLoadAttempt = 0;
   function loadLeaderboard(){
     if (!LEADERBOARD_ENDPOINT) {
       lbRows = null; lbError = false; lbNotConnected = true;
@@ -856,16 +898,22 @@
     lbError = false;
     renderLeaderboard();
     var seq = ++lbLoadSeq;
-    leaderboardJsonp("action=list", function(data){
+    leaderboardRequest("action=list", function(data){
       if (seq !== lbLoadSeq) return; /* a newer load superseded this one */
       var rows = normalizeLbRows(data && data.rows);
       if (rows === null) { lbError = true; renderLeaderboard(); return; }
+      lbLoadAttempt = 0;
       lbRows = rows;
       renderLeaderboard();
     }, function(){
       if (seq !== lbLoadSeq) return;
       lbError = true;
       renderLeaderboard();
+      /* One quiet retry so a transient failure heals on its own. */
+      if (lbLoadAttempt < 2) {
+        lbLoadAttempt++;
+        setTimeout(function(){ if (seq === lbLoadSeq) loadLeaderboard(); }, 3000);
+      }
     });
   }
   document.querySelectorAll("[data-lb-refresh]").forEach(function(btn){
@@ -884,7 +932,7 @@
     note.className = cls || "";
   }
   function sendScore(payload, attempt){
-    leaderboardJsonp(
+    leaderboardRequest(
       "action=add" +
       "&name=" + encodeURIComponent(payload.name) +
       "&score=" + encodeURIComponent(payload.score) +
