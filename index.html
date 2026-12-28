@@ -468,7 +468,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">8</span></span></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum">9</span></span></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -617,7 +617,7 @@
           <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
           <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
         </ul>
-        <div class="nameLabel">מה השם שלכם? (ללידרבורד)</div>
+        <div class="nameLabel">מה השם שלכם? הניקוד ייכנס אוטומטית ללידרבורד</div>
         <input class="nameInput" id="nameInput" type="text" maxlength="24"
                placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
         <div class="diffLabel">באיזו מהירות נאיה זוחלת?</div>
@@ -658,7 +658,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion">8</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion">9</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -668,10 +668,9 @@
         </div>
         <p id="syncNote" role="status"></p>
         <div id="endNameWrap" style="display:none">
-          <div class="nameLabel">רוצים להיכנס ללידרבורד? כתבו שם:</div>
+          <div class="nameLabel">כתבו שם והניקוד ייכנס אוטומטית ללידרבורד:</div>
           <input class="nameInput" id="endNameInput" type="text" maxlength="24"
                  placeholder="כתבו שם…" autocomplete="name" enterkeyhint="done" />
-          <button class="ghostBtn" id="submitScoreBtn" style="margin:0 0 14px">שליחת הניקוד ללידרבורד</button>
         </div>
         <button class="bigBtn" id="againBtn">עוד סיבוב!</button>
         <button class="ghostBtn" id="changeDiffBtn">שינוי מהירות</button>
@@ -724,7 +723,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = 8;
+  var GAME_VERSION = 9;
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -774,12 +773,15 @@
       "&_=" + Date.now() + "&callback=" + cb;
     document.head.appendChild(script);
   }
+  function lbNameKey(name){
+    return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
   function normalizeLbRows(rows){
     if (!Array.isArray(rows)) return null;
-    return rows.map(function(r){
+    var sorted = rows.map(function(r){
       r = r || {};
       return {
-        name: String(r.name || "").trim(),
+        name: String(r.name || "").trim().replace(/\s+/g, " "),
         score: parseInt(r.score, 10) || 0,
         catches: parseInt(r.catches, 10) || 0,
         speed: String(r.speed || "").trim(),
@@ -787,6 +789,16 @@
       };
     }).filter(function(r){ return r.name && r.score > 0; })
       .sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
+    /* Best score per name only: after sorting desc, the first row seen
+       for a name is that name's record. Keep up to 50 names. */
+    var seen = {}, best = [];
+    sorted.forEach(function(r){
+      var key = lbNameKey(r.name);
+      if (seen[key]) return;
+      seen[key] = true;
+      best.push(r);
+    });
+    return best.slice(0, 50);
   }
   function renderLeaderboard(){
     [["lbListStart", "lbEmptyStart"], ["lbListEnd", "lbEmptyEnd"]].forEach(function(ids){
@@ -805,10 +817,12 @@
         return;
       }
       empty.style.display = "none";
-      lbRows.slice(0, 20).forEach(function(r, idx){
+      lbRows.slice(0, 50).forEach(function(r, idx){
         var li = document.createElement("li");
         li.className = "lbRow" + (idx < 3 ? " r" + (idx + 1) : "");
-        if (lastSubmitted && r.name === lastSubmitted.name && r.score === lastSubmitted.score) {
+        /* Highlight this player's row: their best score for their name,
+           even when the round just played was not a new record. */
+        if (lastSubmitted && lbNameKey(r.name) === lbNameKey(lastSubmitted.name)) {
           li.className += " me";
         }
         var rank = document.createElement("span");
@@ -859,52 +873,98 @@
   });
 
   var scoreSubmitted = false;
+  /* A finished round waiting for a name. Captured at endGame so an
+     automatic send (or retry) always carries that round's numbers,
+     even if a new round has already started. */
+  var pendingScore = null;
+  var autoSubmitTimer = null;
   function setSyncNote(text, cls){
     var note = document.getElementById("syncNote");
     note.textContent = text;
     note.className = cls || "";
   }
-  function submitScore(){
-    if (scoreSubmitted) return;
-    var name = saveName(endNameInput.value || nameInput.value);
-    if (!name) {
-      document.getElementById("endNameWrap").style.display = "";
-      setSyncNote("הניקוד עדיין לא נשלח ללידרבורד — כתבו שם כדי להיכנס.", "warn");
-      return;
-    }
-    if (!LEADERBOARD_ENDPOINT) {
-      document.getElementById("endNameWrap").style.display = "none";
-      setSyncNote("הסנכרון ללידרבורד עדיין לא חובר, אז הניקוד של " + name + " לא נשלח ללידרבורד הפעם.", "warn");
-      return;
-    }
-    scoreSubmitted = true;
-    lastSubmitted = { name: name, score: score };
-    document.getElementById("endNameWrap").style.display = "none";
-    setSyncNote("שולח את הניקוד של " + name + " ללידרבורד…", "");
+  function sendScore(payload, attempt){
     leaderboardJsonp(
       "action=add" +
-      "&name=" + encodeURIComponent(name) +
-      "&score=" + encodeURIComponent(score) +
-      "&catches=" + encodeURIComponent(catches) +
-      "&speed=" + encodeURIComponent(startDiffLabel) +
-      "&final_speed=" + encodeURIComponent(speedMult.toFixed(2)) +
+      "&name=" + encodeURIComponent(payload.name) +
+      "&score=" + encodeURIComponent(payload.score) +
+      "&catches=" + encodeURIComponent(payload.catches) +
+      "&speed=" + encodeURIComponent(payload.speed) +
+      "&final_speed=" + encodeURIComponent(payload.finalSpeed) +
       "&version=" + encodeURIComponent(GAME_VERSION),
       function(data){
-        setSyncNote("הניקוד של " + name + " נשמר בלידרבורד!", "ok");
-        /* The endpoint returns the fresh top rows with the add response;
+        /* The endpoint returns the fresh rows with the add response;
            fall back to a list reload if it ever stops doing so. */
         var rows = normalizeLbRows(data && data.rows);
         if (rows !== null) { lbRows = rows; lbError = false; renderLeaderboard(); }
         else setTimeout(loadLeaderboard, 800);
+        var mine = null;
+        if (rows !== null) {
+          rows.forEach(function(r){
+            if (lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
+          });
+        }
+        if (mine && mine.score > payload.score) {
+          setSyncNote("נשמר! השיא של " + payload.name + " בלידרבורד: " + mine.score, "ok");
+        } else {
+          setSyncNote("הניקוד של " + payload.name + " נשמר בלידרבורד!", "ok");
+        }
       },
       function(){
+        if (attempt < 3) {
+          setSyncNote("שליחת הניקוד ללידרבורד נכשלה — מנסה שוב אוטומטית…", "warn");
+          setTimeout(function(){ sendScore(payload, attempt + 1); }, 2500);
+          return;
+        }
         scoreSubmitted = false;
-        setSyncNote("שליחת הניקוד ללידרבורד נכשלה. נסו שוב מהכפתור למטה.", "warn");
+        if (!pendingScore) pendingScore = payload;
+        setSyncNote("שליחת הניקוד ללידרבורד נכשלה. נגיעה בשם תנסה שוב אוטומטית.", "warn");
         document.getElementById("endNameWrap").style.display = "";
       }
     );
   }
-  document.getElementById("submitScoreBtn").addEventListener("click", submitScore);
+  /* No ask, no confirm button: a name entered for a finished round
+     goes to the leaderboard automatically. */
+  function submitScore(){
+    if (scoreSubmitted || !pendingScore) return false;
+    var name = saveName(endNameInput.value || nameInput.value);
+    if (!name) {
+      document.getElementById("endNameWrap").style.display = "";
+      setSyncNote("כתבו שם והניקוד ייכנס אוטומטית ללידרבורד.", "");
+      return false;
+    }
+    if (!LEADERBOARD_ENDPOINT) {
+      document.getElementById("endNameWrap").style.display = "none";
+      setSyncNote("הסנכרון ללידרבורד עדיין לא חובר, אז הניקוד של " + name + " לא נשלח ללידרבורד הפעם.", "warn");
+      return false;
+    }
+    scoreSubmitted = true;
+    var payload = pendingScore;
+    pendingScore = null;
+    payload.name = name;
+    lastSubmitted = { name: name, score: payload.score };
+    document.getElementById("endNameWrap").style.display = "none";
+    setSyncNote("שולח את הניקוד של " + name + " ללידרבורד…", "");
+    sendScore(payload, 1);
+    return true;
+  }
+  function scheduleAutoSubmit(){
+    if (scoreSubmitted || !pendingScore) return;
+    if (!(endNameInput.value || nameInput.value).trim()) return;
+    clearTimeout(autoSubmitTimer);
+    autoSubmitTimer = setTimeout(submitScore, 1000);
+  }
+  function flushAutoSubmit(){
+    clearTimeout(autoSubmitTimer);
+    submitScore();
+  }
+  /* Typing a name sends the score on its own (short pause so a partial
+     name is not sent); leaving the field or pressing Enter sends now. */
+  [nameInput, endNameInput].forEach(function(input){
+    input.addEventListener("input", scheduleAutoSubmit);
+    input.addEventListener("blur", flushAutoSubmit);
+    input.addEventListener("change", flushAutoSubmit);
+  });
 
   var GIGGLES = ["חי חי חי!", "תפסתם אותי!", "עוד פעם!", "זה מדגדג!", "יופי! תפסתם!", "חי חי! שוב!"];
   var TAUNTS  = ["פספסתם!", "כמעט!", "אני מהירה מדי!", "נסו שוב!", "חה! לא תפסתם!", "אופס! פספוס!"];
@@ -1176,6 +1236,10 @@
   function startGame(){
     ensureAudio();
     saveName(nameInput.value || endNameInput.value);
+    /* A name typed for the finished round sends it automatically,
+       even if the next round starts right away. */
+    flushAutoSubmit();
+    pendingScore = null;
     scoreSubmitted = false;
     score = 0; catches = 0; level = 1; combo = 0; speedMult = 1;
     nayaEl.style.setProperty("--crawl-dur", "0.34s");
@@ -1230,8 +1294,18 @@
     document.getElementById("endStartSpeed").textContent = startDiffLabel;
     document.getElementById("endLevel").textContent = fmtSpeed(speedMult);
     document.getElementById("endBest").textContent = best;
-    submitScore();
-    loadLeaderboard();
+    scoreSubmitted = false;
+    pendingScore = {
+      name: "",
+      score: score,
+      catches: catches,
+      speed: startDiffLabel,
+      finalSpeed: speedMult.toFixed(2)
+    };
+    /* Name already known: straight to the board, no asking. The add
+       response refreshes the board; only load separately when we are
+       still waiting for a name to be typed. */
+    if (!submitScore()) loadLeaderboard();
     updateHud();
     setTimeout(function(){
       if (state === "over") document.getElementById("endOverlay").classList.remove("hidden");
