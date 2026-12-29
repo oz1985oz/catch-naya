@@ -1373,7 +1373,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.10</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.11</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1564,7 +1564,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.10</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.11</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1730,7 +1730,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.10";
+  var GAME_VERSION = "3.11";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3840,7 +3840,7 @@
     var prompt = document.getElementById("simonPrompt");
     var padEls = Array.prototype.slice.call(
       tripStageEl.querySelectorAll(".simonPad"));
-    var timer = startTripTimer(23 - d, function(){
+    var timer = startTripTimer(16 - d * 0.75, function(){
       stageFail("המנגינה של הצעצועים התבלבלה. נאיה מזמזמת ומנסים שוב.");
     });
     setTripGoal("חזרו על רצף של " + len + " צעצועים");
@@ -5384,7 +5384,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.10) ----------
+  /* ---------- PWA (single file, version 3.11) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
