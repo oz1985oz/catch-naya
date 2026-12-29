@@ -1373,7 +1373,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.9</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.10</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1564,7 +1564,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.9</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.10</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1730,7 +1730,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.9";
+  var GAME_VERSION = "3.10";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3541,7 +3541,7 @@
       lock = false;
       setTripGoal("מצאו את כל הזוגות: 0 מתוך " + pairs +
         " · טעות שנייה ומפסידים!");
-      timer = startTripTimer(7 + pairs * 2 - Math.ceil(d / 2), function(){
+      timer = startTripTimer(3 + pairs * 2 - Math.ceil(d / 2), function(){
         stageFail("הזמן נגמר והצעצועים עדיין מעורבבים. נאיה מסדרת אותם מחדש ומנסים שוב.");
       });
     });
@@ -5278,7 +5278,7 @@
       desc: function(d){
         var pairs = d <= 2 ? 3 : d <= 5 ? 4 : 6;
         return "בהתחלה כל הקלפים פתוחים לרגע, אז זכרו טוב! מצאו <b>" + pairs +
-          " זוגות</b> ב<b>" + (7 + pairs * 2 - Math.ceil(d / 2)) +
+          " זוגות</b> ב<b>" + (3 + pairs * 2 - Math.ceil(d / 2)) +
           " שניות</b> בלבד. טעות שנייה ומפסידים.";
       }, play: playMemory },
     { id: "whack", icon: "hammer", title: "פטיש העכברים",
@@ -5384,7 +5384,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.9) ----------
+  /* ---------- PWA (single file, version 3.10) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
