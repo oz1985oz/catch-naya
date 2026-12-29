@@ -1391,7 +1391,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.17</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.18</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1582,7 +1582,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.17</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.18</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1748,7 +1748,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.17";
+  var GAME_VERSION = "3.18";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -4636,7 +4636,7 @@
     var meter = document.getElementById("bottleMeter");
     var marks = document.querySelectorAll("#bottleMarks .reactMark");
     var fill = document.getElementById("bottleFill");
-    var timer = startTripTimer(13 - d * 0.5, function(){
+    var timer = startTripTimer(10 - d * 0.45, function(){
       stageFail("הבקבוק עדיין לא מלא ונאיה רעבה. הצלחתם " + successes +
         " פעמים מתוך 3.");
     });
@@ -5568,8 +5568,9 @@
           "מוקדם מדי זו טעות, ומאוחר מדי היא מתעוררת ומפסידים.";
       }, play: playSleep },
     { id: "bottle", icon: "bottle", title: "ממלאים בקבוק",
-      desc: function(){
-        return "המחט רצה מצד לצד. עצרו אותה <b>באזור הירוק 3 פעמים</b>. " +
+      desc: function(d){
+        return "המחט רצה מצד לצד. עצרו אותה <b>באזור הירוק 3 פעמים</b> ב<b>" +
+          (10 - d * 0.45).toFixed(1).replace(/\.0$/, "") + " שניות</b> בלבד. " +
           "בכל הצלחה הירוק <b>קטן בהרבה</b> והמחט רצה מהר יותר. " +
           "שתי החטאות והחלב נשפך!";
       }, play: playBottle },
@@ -5629,7 +5630,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.17) ----------
+  /* ---------- PWA (single file, version 3.18) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
