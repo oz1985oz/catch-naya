@@ -608,12 +608,517 @@
   @media (prefers-reduced-motion: reduce){
     .toy, .card .heroFace, #nayaBob, .limb{animation:none !important;}
   }
+
+  /* ---------- Trip mode ("בוא נצא לטיול") ----------
+     A separate layer over the classic game: the mat, HUD and
+     leaderboard underneath are untouched while a trip runs. */
+  #tripBtn{
+    width:100%; min-height:58px; margin-top:10px; border:0; border-radius:20px;
+    cursor:pointer; color:#fff; font-family:"Secular One",sans-serif;
+    font-size:26px; line-height:1.05; padding:7px 12px 8px;
+    background:linear-gradient(135deg,#35b6d9,#3ec6a7 58%,#ffb340);
+    box-shadow:0 14px 32px rgba(46,160,170,.42), inset 0 -4px 0 rgba(0,0,0,.14);
+    transition:transform .12s ease, opacity .15s ease, filter .15s ease;
+  }
+  #tripBtn small{display:block; font-family:"Rubik",sans-serif; font-size:13.5px;
+    font-weight:900; color:rgba(255,255,255,.92); margin-top:2px;}
+  #tripBtn:active{transform:scale(.96);}
+  #tripBtn.noName{opacity:.42; filter:saturate(.3); box-shadow:none;}
+  @media (max-width:560px), (max-height:820px){
+    #tripBtn{min-height:50px; font-size:23px; margin-top:8px;}
+    #tripBtn small{font-size:12.5px;}
+  }
+  #tripOverlay{
+    position:fixed; inset:0; z-index:80;
+    padding:12px 12px calc(12px + var(--bottom-pad));
+    background:
+      radial-gradient(110% 80% at 88% 0%, rgba(255,179,64,.34), transparent 55%),
+      radial-gradient(110% 85% at 8% 100%, rgba(62,198,167,.30), transparent 55%),
+      linear-gradient(160deg, var(--bg2), var(--bg) 55%, var(--bg2));
+  }
+  #tripOverlay.hidden{display:none;}
+  .tripShell{
+    height:100%; max-width:760px; margin:0 auto;
+    display:flex; flex-direction:column; gap:9px; min-height:0;
+  }
+  .tripHead{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .tripPill{
+    background:var(--card); border:1.5px solid var(--card-border);
+    border-radius:99px; box-shadow:var(--shadow);
+    padding:7px 15px; font-weight:900; font-size:16px; white-space:nowrap;
+    backdrop-filter:blur(8px);
+  }
+  #tripStagePill{color:var(--pink-deep); font-family:"Secular One",sans-serif;
+    font-size:19px; font-weight:400;}
+  #tripScorePill b{color:var(--pink-deep); font-variant-numeric:tabular-nums;}
+  .tripLives{
+    display:flex; align-items:center; gap:3px;
+    background:var(--card); border:1.5px solid var(--card-border);
+    border-radius:99px; box-shadow:var(--shadow); padding:6px 12px;
+    backdrop-filter:blur(8px);
+  }
+  .tripLives .lifeHeart{width:24px; height:24px; display:block;}
+  .tripLives .lifeHeart.lost{opacity:.22; filter:grayscale(1);}
+  .tripLives .livesCap{font-size:12.5px; font-weight:900; color:var(--ink-soft);
+    margin-inline-start:3px;}
+  #tripQuitBtn{
+    margin-inline-start:auto; min-height:42px; border-radius:99px; cursor:pointer;
+    border:2.5px solid rgba(200,120,155,.5); background:var(--card);
+    color:var(--ink); font-family:inherit; font-size:15.5px; font-weight:900;
+    padding:6px 16px; box-shadow:var(--shadow);
+  }
+  #tripQuitBtn:active{transform:scale(.94);}
+  .tripProgress{display:flex; gap:6px; padding:0 2px;}
+  .tripDot{flex:1; height:10px; border-radius:99px;
+    background:rgba(150,90,120,.20); position:relative; overflow:hidden;}
+  .tripDot.done{background:linear-gradient(90deg,var(--mint),#7be0c3);}
+  .tripDot.now{background:linear-gradient(90deg,var(--sun),var(--pink));
+    animation:tripDotPulse .7s ease-in-out infinite alternate;}
+  @keyframes tripDotPulse{from{filter:brightness(1)}to{filter:brightness(1.28)}}
+  .tripTimerRow{display:flex; align-items:baseline; justify-content:space-between;
+    gap:10px; padding:0 4px; min-height:26px;}
+  #tripGoal{font-weight:900; font-size:17px; color:var(--ink); min-width:0;}
+  #tripTimerNum{font-weight:900; font-size:22px; font-variant-numeric:tabular-nums;
+    color:var(--sky); white-space:nowrap;}
+  #tripTimerNum.low{color:#e83e3e; animation:pulse .5s ease-in-out infinite alternate;}
+  .tripTimerBar{height:11px; border-radius:99px; background:rgba(128,90,110,.18);
+    overflow:hidden; flex:none;}
+  #tripTimerFill{height:100%; width:100%; border-radius:99px;
+    background:linear-gradient(90deg,var(--sky),var(--mint));
+    transition:width .12s linear;}
+  #tripTimerFill.low{background:linear-gradient(90deg,#ff5d5d,#ff9a5d);}
+  #tripStage{
+    flex:1; min-height:0; position:relative; overflow-y:auto; overflow-x:hidden;
+    background:var(--card); border:2px solid var(--card-border);
+    border-radius:30px; box-shadow:var(--shadow);
+    padding:18px; backdrop-filter:blur(8px);
+    display:flex; flex-direction:column;
+  }
+  .tripCenter{margin:auto; text-align:center; width:100%; max-width:520px;
+    animation:cardIn .45s cubic-bezier(.2,1.5,.4,1);}
+  .tripHero{width:118px; height:118px; border-radius:50%; object-fit:cover;
+    border:5px solid #fff; box-shadow:0 14px 34px rgba(190,60,110,.4);
+    animation:heroBounce 1.15s ease-in-out infinite alternate;}
+  .tripTitle{font-family:"Secular One",sans-serif; font-weight:400;
+    font-size:clamp(32px,8vw,46px); line-height:1.12; margin:12px 0 6px;
+    color:var(--pink-deep);}
+  .tripDesc{font-size:17.5px; font-weight:600; color:var(--ink-soft);
+    margin:0 auto 18px; max-width:440px; line-height:1.45;}
+  .tripDesc b{color:var(--ink);}
+  .tripMetaRow{display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+    margin:0 auto 18px;}
+  .tripMeta{background:rgba(255,120,165,.13); border-radius:99px;
+    padding:7px 16px; font-weight:900; font-size:15.5px;}
+  .tripMeta b{color:var(--pink-deep);}
+  .tripBigBtn{max-width:420px; margin-inline:auto; display:block;}
+  .tripGhostBtn{max-width:420px; margin-inline:auto; display:block;}
+  .tripFeedbackIcon{width:92px; height:92px; margin:0 auto 4px; display:block;}
+  .tripShake{animation:tripShake .38s ease;}
+  @keyframes tripShake{0%,100%{transform:translateX(0)}
+    25%{transform:translateX(7px)}50%{transform:translateX(-7px)}
+    75%{transform:translateX(4px)}}
+  .tripPop{animation:tripPop .32s cubic-bezier(.2,1.7,.4,1);}
+  @keyframes tripPop{from{transform:scale(.55)}to{transform:scale(1)}}
+
+  /* shared mini-game pieces */
+  .tripGrid{display:grid; gap:10px; margin:auto; width:100%;}
+  .tripCellBtn{
+    border:0; cursor:pointer; border-radius:20px; padding:8px;
+    font-family:inherit; color:var(--ink); position:relative;
+    display:flex; align-items:center; justify-content:center;
+    min-height:64px; transition:transform .1s ease;
+    box-shadow:inset 0 -5px 12px rgba(0,0,0,.06), inset 0 3px 8px rgba(255,255,255,.4);
+  }
+  .tripCellBtn:active{transform:scale(.93);}
+  .tripCellBtn svg{width:82%; height:82%; max-width:84px; max-height:84px; display:block;}
+  .tripCellBtn .cellFace{width:88%; aspect-ratio:1; border-radius:50%;
+    object-fit:cover; border:3.5px solid #fff;
+    box-shadow:0 6px 16px rgba(120,40,80,.3); display:block;}
+  .tc0{background:var(--tile0);} .tc1{background:var(--tile1);}
+  .tc2{background:var(--tile2);} .tc3{background:var(--tile3);}
+  .tripPrompt{
+    text-align:center; font-family:"Secular One",sans-serif; font-weight:400;
+    font-size:clamp(24px,6vw,34px); color:var(--pink-deep);
+    margin:2px 0 12px; line-height:1.2;
+  }
+  .tripPrompt small{display:block; font-family:"Rubik",sans-serif;
+    font-size:15px; font-weight:800; color:var(--ink-soft); margin-top:3px;}
+
+  /* memory */
+  .memGrid{grid-template-columns:repeat(4,1fr); max-width:560px;}
+  .memGrid.pairs3{grid-template-columns:repeat(3,1fr); max-width:440px;}
+  .memCard{aspect-ratio:.86; perspective:600px; border:0; background:none;
+    padding:0; cursor:pointer; font-family:inherit;}
+  .memInner{position:relative; width:100%; height:100%;
+    transform-style:preserve-3d; transition:transform .38s cubic-bezier(.3,1.3,.4,1);}
+  .memCard.flipped .memInner{transform:rotateY(180deg);}
+  .memFace{position:absolute; inset:0; border-radius:18px;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    display:flex; align-items:center; justify-content:center; padding:9px;
+    box-shadow:inset 0 -5px 12px rgba(0,0,0,.06), 0 6px 16px rgba(150,60,100,.14);}
+  .memBack{background:linear-gradient(145deg,#ff8fab,var(--pink-deep)); color:#fff;
+    font-family:"Secular One",sans-serif; font-size:clamp(26px,7vw,40px);}
+  .memBack::after{content:""; position:absolute; inset:7px; border-radius:13px;
+    border:2.5px dashed rgba(255,255,255,.55);}
+  .memFront{transform:rotateY(180deg);}
+  .memFront svg{width:88%; height:88%; display:block;}
+  .memCard.matched{pointer-events:none;}
+  .memCard.matched .memFront{outline:3.5px solid var(--mint);
+    outline-offset:-3.5px; animation:tripPop .35s cubic-bezier(.2,1.7,.4,1);}
+
+  /* whack-a-mouse */
+  .whackWrap{margin:auto; width:min(100%,520px); position:relative;}
+  .whackGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:11px;}
+  .whackHole{
+    aspect-ratio:1; border:0; border-radius:24px; cursor:pointer; padding:6px;
+    position:relative; overflow:hidden; font-family:inherit;
+    background:radial-gradient(90% 70% at 50% 88%, rgba(90,45,30,.35) 0 34%, transparent 36%),
+      linear-gradient(170deg, var(--tile1), var(--tile2));
+    box-shadow:inset 0 -7px 14px rgba(0,0,0,.09), inset 0 4px 10px rgba(255,255,255,.45);
+  }
+  .whackHole .holeDark{position:absolute; left:14%; right:14%; bottom:7%;
+    height:26%; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(60,32,24,.72), rgba(60,32,24,.12) 78%, transparent);}
+  .whackCritter{position:absolute; inset:5% 7% 12%; display:flex;
+    align-items:flex-end; justify-content:center; pointer-events:none;
+    transform:translateY(112%); transition:transform .16s cubic-bezier(.2,1.5,.4,1);}
+  .whackHole.up .whackCritter{transform:translateY(0);}
+  .whackHole.bonked .whackCritter{transform:translateY(38%) scale(.86) rotate(-7deg);}
+  .whackCritter svg{width:96%; height:96%; display:block;
+    filter:drop-shadow(0 6px 8px rgba(90,40,70,.25));}
+  .whackCritter .cellFace{width:92%; aspect-ratio:1; border-radius:50%;
+    object-fit:cover; border:4px solid #fff;
+    box-shadow:0 8px 20px rgba(120,40,80,.35); display:block;}
+  .whackStars{position:absolute; inset:0; display:flex; align-items:center;
+    justify-content:center; font-size:30px; font-weight:900; color:var(--sun);
+    text-shadow:0 2px 0 #fff; opacity:0; pointer-events:none;}
+  .whackHole.bonked .whackStars{opacity:1;}
+  #tripHammer{position:absolute; width:74px; height:74px; z-index:6;
+    pointer-events:none; opacity:0; transform:translate(-18%,-78%) rotate(24deg);
+    transform-origin:22% 88%; filter:drop-shadow(0 8px 12px rgba(90,40,70,.35));}
+  #tripHammer.swing{animation:hammerSwing .24s ease-out;}
+  @keyframes hammerSwing{
+    0%{opacity:1; transform:translate(-18%,-78%) rotate(38deg);}
+    55%{opacity:1; transform:translate(-18%,-78%) rotate(-34deg);}
+    100%{opacity:0; transform:translate(-18%,-78%) rotate(-18deg);}
+  }
+
+  /* bubbles + falling toys arenas */
+  .tripArena{position:relative; flex:1; min-height:300px; border-radius:24px;
+    overflow:hidden; touch-action:none;
+    background:
+      radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.5), transparent 60%),
+      linear-gradient(180deg, var(--tile2), var(--tile0));}
+  .tripBubble{position:absolute; border-radius:50%; cursor:pointer; padding:0;
+    border:2.5px solid rgba(255,255,255,.85);
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(255,255,255,.18) 42%, rgba(140,200,245,.34) 78%);
+    box-shadow:inset 0 0 18px rgba(255,255,255,.55), 0 8px 18px rgba(80,140,200,.22);
+    display:flex; align-items:center; justify-content:center;
+    transform:translate(-50%,-50%);}
+  .tripBubble svg{width:56%; height:56%; display:block; pointer-events:none;}
+  .tripBubble.popped{transition:transform .16s ease, opacity .16s ease;
+    transform:translate(-50%,-50%) scale(1.55); opacity:0;}
+  .fallItem{position:absolute; width:58px; height:58px; pointer-events:none;
+    transform:translate(-50%,-50%); filter:drop-shadow(0 6px 8px rgba(90,40,70,.25));}
+  .fallItem svg{width:100%; height:100%; display:block;}
+  .tripBasket{position:absolute; bottom:10px; width:118px; height:64px;
+    transform:translateX(-50%); pointer-events:none;
+    filter:drop-shadow(0 8px 14px rgba(90,40,70,.3));}
+  .tripBasket svg{width:100%; height:100%; display:block;}
+  .arenaHint{position:absolute; left:0; right:0; bottom:8px; text-align:center;
+    font-weight:900; font-size:14.5px; color:var(--ink-soft); pointer-events:none;
+    text-shadow:0 1px 0 rgba(255,255,255,.6);}
+
+  /* simon sequence */
+  .simonGrid{grid-template-columns:repeat(2,1fr); max-width:430px;}
+  .simonPad{aspect-ratio:1.25; border-radius:26px;}
+  .simonPad svg{max-width:96px; max-height:96px;}
+  .simonPad.lit{filter:brightness(1.32) saturate(1.35);
+    transform:scale(1.05); outline:4px solid #fff; outline-offset:-4px;
+    box-shadow:0 0 0 5px rgba(255,179,64,.55), 0 14px 30px rgba(240,150,50,.4);}
+  .simonPad:disabled{cursor:default; opacity:.92;}
+
+  /* reaction stop */
+  .reactTrack{position:relative; height:128px; border-radius:26px; margin:14px 0 8px;
+    background:linear-gradient(90deg,var(--tile2),var(--tile1),var(--tile3),var(--tile0));
+    box-shadow:inset 0 -7px 14px rgba(0,0,0,.07), inset 0 4px 10px rgba(255,255,255,.45);
+    overflow:hidden;}
+  .reactZone{position:absolute; top:0; bottom:0;
+    background:rgba(62,198,167,.42);
+    border-inline:3.5px dashed #1f9478;}
+  .reactNaya{position:absolute; top:50%; width:92px; height:92px; border-radius:50%;
+    object-fit:cover; border:4.5px solid #fff;
+    box-shadow:0 10px 24px rgba(120,40,80,.35);
+    transform:translate(-50%,-50%);}
+  .reactMarks{display:flex; gap:8px; justify-content:center; margin:12px 0 16px;}
+  .reactMark{width:34px; height:34px; border-radius:50%;
+    background:rgba(150,90,120,.16); display:flex; align-items:center;
+    justify-content:center; font-weight:900; font-size:18px; color:#fff;}
+  .reactMark.ok{background:var(--mint);}
+  .reactMark.no{background:#ff6b6b;}
+
+  /* diaper change */
+  .diaperScene{position:relative; border-radius:26px; padding:16px 12px 12px;
+    margin-bottom:12px; overflow:hidden; text-align:center;
+    background:
+      radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.55), transparent 62%),
+      linear-gradient(170deg, var(--tile3), var(--tile0));
+    box-shadow:inset 0 -7px 14px rgba(0,0,0,.06), inset 0 4px 10px rgba(255,255,255,.45);}
+  .diaperNaya{position:relative; width:158px; margin:0 auto;
+    transition:transform .18s ease;}
+  .diaperNaya img{width:118px; height:118px; border-radius:50%; object-fit:cover;
+    border:5px solid #fff; box-shadow:0 12px 28px rgba(120,40,80,.35);
+    display:block; margin:0 auto; position:relative; z-index:2;}
+  .diaperBody{width:150px; height:74px; margin:-26px auto 0; position:relative; z-index:1;}
+  .diaperBody svg{width:100%; height:100%; display:block;}
+  .diaperScene.wiggle .diaperNaya{animation:diaperWiggle .42s ease-in-out infinite alternate;}
+  @keyframes diaperWiggle{from{transform:translateX(-7px) rotate(-3deg)}
+    to{transform:translateX(7px) rotate(3deg)}}
+  .escapeRow{display:flex; align-items:center; gap:9px; margin-top:8px;
+    font-weight:900; font-size:14px; color:var(--ink-soft);}
+  .escapeBar{flex:1; height:13px; border-radius:99px; overflow:hidden;
+    background:rgba(128,90,110,.2);}
+  #escapeFill{height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,var(--sun),#ff6b6b);
+    transition:width .3s ease;}
+  .diaperSteps{display:flex; gap:5px; justify-content:center; margin:0 0 12px;
+    flex-wrap:wrap;}
+  .diaperStepDot{width:30px; height:30px; border-radius:50%;
+    background:rgba(150,90,120,.16); color:var(--ink-soft);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:14.5px;}
+  .diaperStepDot.done{background:var(--mint); color:#fff;}
+  .diaperStepDot.now{background:var(--pink); color:#fff;
+    animation:tripDotPulse .6s ease-in-out infinite alternate;}
+  .diaperItems{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+    max-width:560px; margin:0 auto; width:100%;}
+  .diaperItem{flex-direction:column; gap:4px; min-height:104px; padding:10px 6px;}
+  .diaperItem svg{width:56px; height:56px;}
+  .diaperItem span{font-weight:900; font-size:15px; line-height:1.15;}
+  .diaperItem.rightPick{outline:4px solid var(--mint); outline-offset:-4px;}
+
+  @media (max-width:560px){
+    #tripOverlay{padding:9px 9px calc(9px + var(--bottom-pad));}
+    .tripShell{gap:7px;}
+    .tripPill{padding:6px 11px; font-size:14.5px;}
+    #tripStagePill{font-size:17px;}
+    .tripLives{padding:5px 9px;}
+    .tripLives .lifeHeart{width:20px; height:20px;}
+    .tripLives .livesCap{display:none;}
+    #tripQuitBtn{min-height:38px; font-size:14px; padding:5px 12px;}
+    #tripGoal{font-size:15px;}
+    #tripTimerNum{font-size:19px;}
+    #tripStage{padding:13px; border-radius:25px;}
+    .tripHero{width:92px; height:92px;}
+    .tripDesc{font-size:16px;}
+    .tripGrid{gap:8px;}
+    .diaperItems{gap:8px;}
+    .diaperItem{min-height:92px;}
+    .diaperItem svg{width:46px; height:46px;}
+    .diaperItem span{font-size:13.5px;}
+    .diaperNaya{width:132px;}
+    .diaperNaya img{width:96px; height:96px;}
+    .diaperBody{width:128px; height:62px;}
+    .reactTrack{height:108px;}
+    .reactNaya{width:78px; height:78px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tripDot.now, .diaperStepDot.now, .diaperScene.wiggle .diaperNaya,
+    .tripHero{animation:none !important;}
+  }
+
+  /* sleep stage */
+  .sleepScene{position:relative; margin:auto; width:min(100%,560px);
+    border-radius:28px; padding:22px 18px 16px; text-align:center; cursor:pointer;
+    color:#fff; overflow:hidden; touch-action:manipulation;
+    background:
+      radial-gradient(70% 55% at 82% 8%, rgba(255,209,102,.28), transparent 55%),
+      linear-gradient(175deg,#2c2a5e,#4a2c5e 58%,#6b3560);
+    box-shadow:inset 0 -8px 18px rgba(0,0,0,.25), 0 16px 36px rgba(60,30,90,.35);}
+  .sleepStars span{position:absolute; color:#ffe9a8; opacity:.85;
+    font-size:17px; animation:tripDotPulse 1.1s ease-in-out infinite alternate;}
+  .sleepStars span:nth-child(1){left:8%; top:9%;}
+  .sleepStars span:nth-child(2){left:22%; top:20%; font-size:12px;}
+  .sleepStars span:nth-child(3){right:24%; top:12%; font-size:13px;}
+  .sleepStars span:nth-child(4){right:9%; top:30%; font-size:12px;}
+  .sleepStars span:nth-child(5){left:12%; top:38%; font-size:12px;}
+  .sleepMoon{position:absolute; right:16px; top:12px; width:58px; height:58px;
+    filter:drop-shadow(0 0 14px rgba(255,209,102,.65));}
+  .sleepMoon svg{width:100%; height:100%; display:block;}
+  .sleepBed{position:relative; width:min(78%,330px); margin:8px auto 4px;
+    padding-top:6px;}
+  .sleepPillow{position:absolute; left:50%; top:2px; width:74%; height:62px;
+    transform:translateX(-50%); border-radius:32px;
+    background:linear-gradient(180deg,#fff,#ffe3ec);
+    box-shadow:0 8px 18px rgba(0,0,0,.22);}
+  .sleepFace{position:relative; z-index:2; width:132px; height:132px;
+    border-radius:50%; object-fit:cover; border:5px solid #fff;
+    box-shadow:0 12px 28px rgba(0,0,0,.35); display:block; margin:0 auto;
+    object-position:50% 32%;
+    transition:filter .4s ease;}
+  .sleepScene.sleepy .sleepFace{filter:brightness(.82) saturate(.85);}
+  .sleepBlanket{position:relative; z-index:3; height:86px; margin:-34px auto 0;
+    width:96%; border-radius:44px 44px 26px 26px;
+    background:
+      radial-gradient(circle at 24% 34%, rgba(255,255,255,.5) 0 9px, transparent 10px),
+      radial-gradient(circle at 68% 58%, rgba(255,255,255,.45) 0 8px, transparent 9px),
+      radial-gradient(circle at 84% 26%, rgba(255,255,255,.4) 0 7px, transparent 8px),
+      linear-gradient(165deg,#ff8fab,#e83e72);
+    box-shadow:0 -6px 18px rgba(0,0,0,.18), inset 0 5px 10px rgba(255,255,255,.35);
+    transform:translateY(26%); transition:transform .45s ease;}
+  .sleepZzz{position:absolute; z-index:4; right:12%; top:16%;
+    font-family:"Secular One",sans-serif; font-size:30px; color:#cfe6ff;
+    opacity:0; transition:opacity .4s ease; text-shadow:0 3px 12px rgba(0,0,0,.4);}
+  .sleepDots{display:flex; gap:9px; justify-content:center; margin:30px 0 8px;}
+  .sleepDots span{width:22px; height:22px; border-radius:50%;
+    background:rgba(255,255,255,.18); border:2.5px solid rgba(255,255,255,.45);
+    transition:all .25s ease;}
+  .sleepDots span.done{background:#ffd166; border-color:#fff;
+    box-shadow:0 0 14px rgba(255,209,102,.8); transform:scale(1.14);}
+  .sleepPrompt{font-weight:900; font-size:17.5px; margin:4px 0 13px;
+    min-height:26px; text-shadow:0 2px 8px rgba(0,0,0,.35);}
+  .rhythmBar{position:relative; height:20px; border-radius:99px;
+    background:rgba(255,255,255,.16); overflow:hidden;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.3);}
+  .rhythmZone{position:absolute; top:0; bottom:0;
+    background:rgba(62,198,167,.75);
+    border-inline:2.5px solid #b8f4e2;}
+  .rhythmFill{position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg,rgba(255,209,102,.55),rgba(255,107,107,.75));}
+  .rhythmMark{position:absolute; top:-2px; bottom:-2px; width:5px; left:0%;
+    border-radius:99px; background:#fff;
+    box-shadow:0 0 10px rgba(255,255,255,.9); transform:translateX(-50%);}
+  .rhythmCap{display:flex; justify-content:space-between; margin-top:6px;
+    font-size:12.5px; font-weight:800; color:rgba(255,255,255,.78);}
+  @media (max-width:560px){
+    .sleepScene{padding:16px 13px 13px;}
+    .sleepFace{width:108px; height:108px;}
+    .sleepBlanket{height:72px;}
+    .sleepMoon{width:44px; height:44px;}
+    .sleepPrompt{font-size:15.5px;}
+  }
+
+  /* maze stage */
+  .mazeWrap{margin:auto; width:min(100%,580px); text-align:center;}
+  .mazeBoard{position:relative; display:grid; direction:ltr;
+    border-radius:22px; overflow:hidden; touch-action:none;
+    background:linear-gradient(160deg,var(--tile1),var(--tile3));
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),
+      inset 0 -8px 18px rgba(90,50,30,.12), 0 14px 32px rgba(120,70,40,.18);}
+  .mazeCell{position:relative; min-height:0;}
+  .mazeCell.wn{box-shadow:inset 0 5px 0 #7fb069;}
+  .mazeCell.ws{box-shadow:inset 0 -5px 0 #7fb069;}
+  .mazeCell.we{box-shadow:inset -5px 0 0 #7fb069;}
+  .mazeCell.ww{box-shadow:inset 5px 0 0 #7fb069;}
+  .mazeCell.wn.we{box-shadow:inset 0 5px 0 #7fb069, inset -5px 0 0 #7fb069;}
+  .mazeCell.wn.ww{box-shadow:inset 0 5px 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeCell.ws.we{box-shadow:inset 0 -5px 0 #7fb069, inset -5px 0 0 #7fb069;}
+  .mazeCell.ws.ww{box-shadow:inset 0 -5px 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeCell.wn.ws{box-shadow:inset 0 5px 0 #7fb069, inset 0 -5px 0 #7fb069;}
+  .mazeCell.we.ww{box-shadow:inset -5px 0 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeCell.wn.ws.we{box-shadow:inset 0 5px 0 #7fb069, inset 0 -5px 0 #7fb069, inset -5px 0 0 #7fb069;}
+  .mazeCell.wn.ws.ww{box-shadow:inset 0 5px 0 #7fb069, inset 0 -5px 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeCell.wn.we.ww{box-shadow:inset 0 5px 0 #7fb069, inset -5px 0 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeCell.ws.we.ww{box-shadow:inset 0 -5px 0 #7fb069, inset -5px 0 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeCell.wn.ws.we.ww{box-shadow:inset 0 5px 0 #7fb069, inset 0 -5px 0 #7fb069, inset -5px 0 0 #7fb069, inset 5px 0 0 #7fb069;}
+  .mazeToken{position:absolute; z-index:3; aspect-ratio:1;
+    transform:translate(-50%,-50%); pointer-events:none;
+    transition:left .18s ease, top .18s ease;
+    display:flex; align-items:center; justify-content:center;}
+  .mazeToken svg{width:92%; height:92%; display:block;
+    filter:drop-shadow(0 4px 6px rgba(90,40,70,.3));}
+  .mazeNaya img{width:96%; aspect-ratio:1; border-radius:50%; object-fit:cover;
+    border:3px solid #fff; box-shadow:0 6px 14px rgba(120,40,80,.4);
+    display:block; animation:heroBounce .55s ease-in-out infinite alternate;}
+  .mazeExit{background:radial-gradient(closest-side, rgba(255,209,102,.85), transparent 72%);
+    border-radius:50%;}
+  .mazePad{display:grid; grid-template-columns:repeat(3,58px); gap:7px;
+    justify-content:center; margin:13px auto 4px; direction:ltr;}
+  .mazePad button{width:58px; height:52px; border:0; border-radius:16px;
+    cursor:pointer; font-size:21px; color:#fff;
+    background:linear-gradient(145deg,#ff8fab,var(--pink-deep));
+    box-shadow:0 8px 18px rgba(232,62,114,.38), inset 0 -3px 0 rgba(0,0,0,.15);
+    font-family:inherit;}
+  .mazePad button:active{transform:scale(.92);}
+  .mazeHint{margin:4px 0 0; font-weight:800; font-size:14px;
+    color:var(--ink-soft);}
+  @media (max-width:560px){
+    .mazePad{grid-template-columns:repeat(3,54px);}
+    .mazePad button{width:54px; height:48px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .mazeNaya img{animation:none !important;}
+    .mazeToken{transition:none;}
+  }
+
+  /* bottle timing */
+  .bottleFillWrap{display:flex; align-items:center; gap:14px;
+    justify-content:center; margin-bottom:6px;}
+  .bottleFillIcon{width:74px; height:82px;}
+  .bottleFillIcon svg{width:100%; height:100%; display:block;}
+  .bottleFillBar{width:min(46vw,220px); height:22px; border-radius:99px;
+    background:rgba(128,90,110,.18); overflow:hidden;}
+  #bottleFill{height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,#ffe9b8,#ffb340);
+    transition:width .4s cubic-bezier(.2,1.4,.4,1);}
+  .bottleMeter{position:relative; height:44px; border-radius:99px; margin:8px 0 4px;
+    background:linear-gradient(90deg,#ffd9e4,#fff0cf,#d9ecfb);
+    box-shadow:inset 0 3px 8px rgba(120,60,90,.18); cursor:pointer;
+    touch-action:manipulation;}
+  .bottleZone{position:absolute; top:0; bottom:0; border-radius:8px;
+    background:rgba(62,198,167,.72);
+    border-inline:3.5px solid #1f9478;
+    box-shadow:0 0 18px rgba(62,198,167,.55);}
+  .bottleNeedle{position:absolute; top:-7px; bottom:-7px; width:7px; left:0%;
+    border-radius:99px; background:var(--pink-deep);
+    box-shadow:0 0 12px rgba(232,62,114,.7); transform:translateX(-50%);
+    pointer-events:none;}
+  /* pink / blue bubbles */
+  .tripBubble.bubblePink{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(255,183,205,.35) 45%, rgba(255,93,143,.5) 82%);
+    border-color:rgba(255,93,143,.75);}
+  .tripBubble.bubbleBlue{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(174,216,250,.35) 45%, rgba(74,168,224,.52) 82%);
+    border-color:rgba(74,168,224,.8);}
+  /* sort toys */
+  .sortWrap{margin:auto; width:min(100%,560px); text-align:center;}
+  .sortToy{width:132px; height:132px; margin:4px auto 18px;
+    background:var(--card); border:2.5px dashed rgba(200,120,155,.55);
+    border-radius:30px; padding:14px;
+    box-shadow:0 12px 28px rgba(160,60,110,.16);}
+  .sortToy svg{width:100%; height:100%; display:block;}
+  .sortBoxes{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  .sortBox{border:3.5px solid; border-radius:20px; cursor:pointer;
+    min-height:104px; padding:0 4px 10px; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:9px;
+    font-weight:900; font-size:17px; color:var(--ink);
+    transition:transform .1s ease;}
+  .sortBox:active{transform:scale(.94);}
+  .sortBoxLid{display:block; width:calc(100% + 8px); height:20px;
+    border-radius:14px 14px 6px 6px; margin-top:-3px;}
+  @media (max-width:560px){
+    .sortBoxes{gap:7px;}
+    .sortBox{min-height:88px; font-size:15px;}
+    .sortToy{width:112px; height:112px;}
+  }
+  /* peekaboo */
+  .peekGrid{grid-template-columns:repeat(3,1fr); max-width:520px;}
+  .peekSpot{aspect-ratio:1;}
+  .peekSpot.giggling{animation:peekGiggle .16s ease-in-out infinite alternate;
+    outline:3.5px solid rgba(255,179,64,.85); outline-offset:-3.5px;}
+  @keyframes peekGiggle{from{transform:rotate(-2.4deg) translateY(0)}
+    to{transform:rotate(2.4deg) translateY(-4px)}}
+  @media (prefers-reduced-motion: reduce){
+    .peekSpot.giggling{animation:none;}
+  }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">2.1</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.0</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -771,6 +1276,7 @@
           <button class="diffBtn" data-diff="turbo">טורבו<small>לגיבורים</small></button>
         </div>
         <button class="bigBtn" id="startBtn">יאללה, מתחילים!</button>
+        <button id="tripBtn" type="button">בוא נצא לטיול<small>8 שלבים קצרים · 3 פסילות · סדר רנדומלי</small></button>
         <section class="lbPanel" aria-label="התופסים המוצלחים">
           <div class="lbHead">
             <span class="lbTitle">התופסים המוצלחים</span>
@@ -803,7 +1309,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">2.1</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.0</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -873,10 +1379,29 @@
             <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
             <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
             <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
+            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש 3 פסילות לכל הטיול</li>
           </ul>
       </div>
     </div>
   </main>
+    <!-- trip mode overlay ("בוא נצא לטיול") -->
+    <div id="tripOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="בוא נצא לטיול">
+      <div class="tripShell">
+        <header class="tripHead">
+          <span class="tripPill" id="tripStagePill">שלב 1 מתוך 8</span>
+          <span class="tripLives" id="tripLives" aria-label="נשארו 3 פסילות"></span>
+          <span class="tripPill" id="tripScorePill">נקודות <b id="tripScore">0</b></span>
+          <button id="tripQuitBtn" type="button">לתפריט</button>
+        </header>
+        <div class="tripProgress" id="tripProgress" aria-hidden="true"></div>
+        <div class="tripTimerRow">
+          <span id="tripGoal" role="status"></span>
+          <span id="tripTimerNum"></span>
+        </div>
+        <div class="tripTimerBar"><div id="tripTimerFill"></div></div>
+        <main id="tripStage"></main>
+      </div>
+    </div>
 </div>
 
 <script>
@@ -950,7 +1475,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "2.2";
+  var GAME_VERSION = "3.0";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -972,6 +1497,7 @@
   var nameInput = document.getElementById("nameInput");
   var endNameInput = document.getElementById("endNameInput");
   var startBtn = document.getElementById("startBtn");
+  var tripBtn = document.getElementById("tripBtn");
   var againBtn = document.getElementById("againBtn");
   var nameHint = document.getElementById("nameHint");
   /* A person's name, capped from the start: 20 characters is plenty
@@ -1064,6 +1590,7 @@
   function syncNameGate(){
     var hasName = !!playerName;
     startBtn.classList.toggle("noName", !hasName);
+    tripBtn.classList.toggle("noName", !hasName);
     againBtn.classList.toggle("noName", !hasName);
     if (hasName) {
       nameHint.classList.remove("show");
@@ -1828,6 +2355,8 @@
     document.getElementById("startOverlay").classList.add("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
     document.getElementById("pauseOverlay").classList.add("hidden");
+    clearTripTimers(); trip = null;
+    tripOverlay.classList.add("hidden");
     state = "playing";
     trackRoundStart(playerName);
     showBanner("תפסו את נאיה!", "היא כבר זוחלת...");
@@ -2248,7 +2777,1496 @@
   loadLeaderboard();
   rafId = requestAnimationFrame(frame);
 
-  /* ---------- PWA (single file, version 2.1) ----------
+
+  /* ---------- Trip mode: "בוא נצא לטיול" ----------
+     Eight short stages drawn without repeats from the mini-game
+     pool, three lives for the whole trip. Every mini-game has
+     8 difficulty levels, and the level is chosen by the game's
+     position in the trip: the first stage is always level 1 of
+     whichever game was drawn, the last stage level 8. Each
+     play(d) below receives that level (1-8) and scales its
+     targets, speeds, counts and timers from it. A failed
+     stage costs one life and is retried; losing the last life ends
+     the trip. This layer is fully separate from the classic game:
+     it never touches the classic score, timer, leaderboard rows or
+     start tracking, and closing it returns to the start screen
+     exactly as it was. The name gate still applies. */
+  var tripOverlay = document.getElementById("tripOverlay");
+  var tripStageEl = document.getElementById("tripStage");
+  var tripGoalEl = document.getElementById("tripGoal");
+  var tripTimerNum = document.getElementById("tripTimerNum");
+  var tripTimerFill = document.getElementById("tripTimerFill");
+  var trip = null; /* active trip state, or null */
+  var tripTimers = []; /* every interval/timeout/raf of the live stage */
+
+  function tripEvery(ms, fn){
+    var id = setInterval(function(){
+      if (!trip || document.hidden) return; /* hidden tab = paused */
+      fn();
+    }, ms);
+    tripTimers.push({ kind: "interval", id: id });
+    return id;
+  }
+  function tripAfter(ms, fn){
+    var rec = { kind: "timeout", id: 0 };
+    function arm(delay){
+      rec.id = setTimeout(function(){
+        if (!trip) return;
+        if (document.hidden) { arm(250); return; }
+        fn();
+      }, delay);
+    }
+    arm(ms);
+    tripTimers.push(rec);
+    return rec;
+  }
+  function tripRaf(fn){
+    var rec = { kind: "raf", id: 0 };
+    rec.id = requestAnimationFrame(function(ts){
+      if (trip) fn(ts, rec);
+    });
+    tripTimers.push(rec);
+    return rec;
+  }
+  function clearTripTimers(){
+    tripTimers.forEach(function(t){
+      if (t.kind === "interval") clearInterval(t.id);
+      else if (t.kind === "timeout") clearTimeout(t.id);
+      else cancelAnimationFrame(t.id);
+    });
+    tripTimers = [];
+  }
+  function shuffleArr(a){
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function heartSvg(cls){
+    return '<svg class="' + cls + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M50 88 C18 62 6 44 6 29 C6 14 17 5 30 5 C40 5 47 11 50 18 ' +
+      'C53 11 60 5 70 5 C83 5 94 14 94 29 C94 44 82 62 50 88Z" ' +
+      'fill="#ff5d8f" stroke="#fff" stroke-width="5"/></svg>';
+  }
+  /* Naya's toys, drawn like the ones on the classic mat. */
+  function toySvg(kind){
+    switch (kind) {
+      case "ball": return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ff8fab"/><path d="M8 38 Q50 62 92 38 L92 58 Q50 82 8 58 Z" fill="#fff"/><path d="M50 6 Q66 50 50 94 Q34 50 50 6Z" fill="#ffd166" opacity=".9"/><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(160,50,90,.25)" stroke-width="3"/></svg>';
+      case "duck": return '<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="56" cy="68" rx="44" ry="27" fill="#ffd93d"/><path d="M14 60 Q2 44 16 40 Q26 52 30 62Z" fill="#f4c531"/><circle cx="86" cy="36" r="24" fill="#ffd93d"/><ellipse cx="110" cy="42" rx="13" ry="8" fill="#ff9a3d"/><circle cx="92" cy="30" r="4.5" fill="#4a2438"/><ellipse cx="52" cy="70" rx="24" ry="14" fill="#f4c531"/></svg>';
+      case "bear": return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="26" cy="24" r="14" fill="#c98d5e"/><circle cx="74" cy="24" r="14" fill="#c98d5e"/><circle cx="26" cy="24" r="7" fill="#f2d5b8"/><circle cx="74" cy="24" r="7" fill="#f2d5b8"/><ellipse cx="50" cy="74" rx="27" ry="23" fill="#c98d5e"/><ellipse cx="50" cy="78" rx="16" ry="14" fill="#f2d5b8"/><circle cx="50" cy="42" r="27" fill="#c98d5e"/><ellipse cx="50" cy="52" rx="13" ry="10" fill="#f2d5b8"/><circle cx="41" cy="38" r="3.6" fill="#4a2438"/><circle cx="59" cy="38" r="3.6" fill="#4a2438"/><ellipse cx="50" cy="48" rx="5" ry="4" fill="#8a5a3a"/></svg>';
+      case "block": return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="8" width="84" height="84" rx="16" fill="#4aa8e0"/><rect x="20" y="20" width="60" height="60" rx="10" fill="#eaf5fd"/><text x="50" y="68" text-anchor="middle" font-size="46" font-weight="900" fill="#2b7bb5" font-family="Rubik,sans-serif">א</text></svg>';
+      case "block2": return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="8" width="84" height="84" rx="16" fill="#3ec6a7"/><rect x="20" y="20" width="60" height="60" rx="10" fill="#e9faf4"/><text x="50" y="68" text-anchor="middle" font-size="46" font-weight="900" fill="#1f9478" font-family="Rubik,sans-serif">ב</text></svg>';
+      case "rattle": return '<svg viewBox="0 0 100 110" aria-hidden="true"><rect x="43" y="52" width="14" height="50" rx="7" fill="#ffb340"/><circle cx="50" cy="36" r="32" fill="#ff8fab"/><circle cx="38" cy="26" r="6" fill="#fff"/><circle cx="60" cy="20" r="5" fill="#fff"/><circle cx="64" cy="42" r="6" fill="#fff"/><circle cx="40" cy="48" r="5" fill="#fff"/><circle cx="50" cy="36" r="32" fill="none" stroke="rgba(160,50,90,.25)" stroke-width="3"/></svg>';
+      case "star": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 38 L96 39 L69 60 L79 93 L50 74 L21 93 L31 60 L4 39 L38 38Z" fill="#ffb340" stroke="#e08a00" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="50" r="3.6" fill="#7a4a00"/><circle cx="58" cy="50" r="3.6" fill="#7a4a00"/><path d="M42 60 Q50 67 58 60" fill="none" stroke="#7a4a00" stroke-width="3.4" stroke-linecap="round"/></svg>';
+      case "car": return '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M18 66 Q16 44 38 40 L50 22 Q54 16 64 16 L82 16 Q92 16 98 28 L106 42 Q114 46 112 66 L110 74 L20 74Z" fill="#ff6b6b"/><rect x="52" y="24" width="20" height="16" rx="4" fill="#dff2fd"/><rect x="76" y="24" width="18" height="16" rx="4" fill="#dff2fd"/><circle cx="38" cy="76" r="13" fill="#4a2438"/><circle cx="38" cy="76" r="6" fill="#fff"/><circle cx="90" cy="76" r="13" fill="#4a2438"/><circle cx="90" cy="76" r="6" fill="#fff"/></svg>';
+      case "bottle": return '<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M42 22 Q50 4 58 22 L58 30 L42 30Z" fill="#ffb340"/><rect x="36" y="30" width="28" height="10" rx="4" fill="#4aa8e0"/><path d="M36 40 Q28 50 28 62 L28 92 Q28 104 40 104 L60 104 Q72 104 72 92 L72 62 Q72 50 64 40Z" fill="#eaf5fd" stroke="#b9d9ef" stroke-width="3"/><path d="M28 66 L72 66 L72 92 Q72 104 60 104 L40 104 Q28 104 28 92Z" fill="#fff3d6"/></svg>';
+      case "heart": return heartSvg("");
+      case "mouse": return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#9aa7b8"/><circle cx="76" cy="26" r="17" fill="#9aa7b8"/><circle cx="24" cy="26" r="9" fill="#ffc9d6"/><circle cx="76" cy="26" r="9" fill="#ffc9d6"/><ellipse cx="50" cy="58" rx="34" ry="32" fill="#b7c2d1"/><ellipse cx="50" cy="72" rx="17" ry="13" fill="#e8eef5"/><circle cx="38" cy="52" r="4.6" fill="#333d4d"/><circle cx="62" cy="52" r="4.6" fill="#333d4d"/><ellipse cx="50" cy="66" rx="6" ry="4.6" fill="#ff8fab"/><path d="M14 62 L34 66 M15 74 L34 71 M86 62 L66 66 M85 74 L66 71" stroke="#7d8b9e" stroke-width="2.6" stroke-linecap="round"/><path d="M42 80 Q50 86 58 80" fill="none" stroke="#7d8b9e" stroke-width="2.8" stroke-linecap="round"/></svg>';
+      case "hammer": return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="44" y="38" width="13" height="54" rx="6" fill="#c98d5e" transform="rotate(18 50 65)"/><rect x="14" y="10" width="62" height="34" rx="12" fill="#ff5d8f"/><rect x="14" y="10" width="16" height="34" rx="8" fill="#e83e72"/><rect x="60" y="10" width="16" height="34" rx="8" fill="#e83e72"/><circle cx="45" cy="27" r="6" fill="#ffd9e4"/></svg>';
+      case "hand": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 88 L34 46 Q34 38 40 38 Q46 38 46 46 L46 30 Q46 22 52 22 Q58 22 58 30 L58 28 Q58 20 64 20 Q70 20 70 28 L70 34 Q70 27 76 28 Q82 29 81 37 L78 62 Q76 84 58 90 Q42 94 34 88Z" fill="#ffd9c4" stroke="#e0a583" stroke-width="3" stroke-linejoin="round"/><path d="M34 62 Q24 56 22 46 Q21 38 28 38 Q34 38 38 48" fill="#ffd9c4" stroke="#e0a583" stroke-width="3" stroke-linejoin="round"/></svg>';
+      case "pacifier": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M38 34 Q50 8 62 34 Q58 48 50 48 Q42 48 38 34Z" fill="#ffd9a8" stroke="#e0a583" stroke-width="3"/><ellipse cx="50" cy="54" rx="34" ry="15" fill="#ff8fab" stroke="#e83e72" stroke-width="3"/><circle cx="50" cy="72" r="14" fill="none" stroke="#4aa8e0" stroke-width="7"/></svg>';
+      case "sock": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 8 L64 8 L64 44 Q64 54 74 62 Q88 73 82 86 Q76 97 60 92 L40 84 Q30 79 32 66 L36 44Z" fill="#b7c2d1" stroke="#7d8b9e" stroke-width="3" stroke-linejoin="round"/><path d="M36 8 L64 8 L64 22 L36 22Z" fill="#ff8fab"/><path d="M34 58 L66 70" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>';
+      case "basket": return '<svg viewBox="0 0 140 80" aria-hidden="true"><path d="M14 22 L126 22 L114 68 Q112 76 102 76 L38 76 Q28 76 26 68Z" fill="#ff8fab"/><path d="M14 22 L126 22 L122 40 L18 40Z" fill="#e83e72"/><path d="M38 44 L42 70 M58 44 L60 70 M80 44 L78 70 M100 44 L96 70" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/><rect x="8" y="12" width="124" height="14" rx="7" fill="#ffb340"/></svg>';
+      case "wipe": return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="34" width="72" height="52" rx="12" fill="#4aa8e0"/><rect x="14" y="34" width="72" height="16" rx="8" fill="#2b7bb5"/><path d="M38 34 Q42 14 54 18 Q62 24 58 34Z" fill="#fff"/><circle cx="50" cy="66" r="11" fill="#eaf5fd"/></svg>';
+      case "cream": return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="34" y="14" width="32" height="16" rx="6" fill="#ffb340"/><path d="M30 30 L70 30 L76 82 Q77 92 66 92 L34 92 Q23 92 24 82Z" fill="#fff" stroke="#f0c9d8" stroke-width="3"/><path d="M50 78 C36 66 32 58 32 51 C32 44 38 40 44 40 C47 40 49 42 50 44 C51 42 53 40 56 40 C62 40 68 44 68 51 C68 58 64 66 50 78Z" fill="#ff8fab"/></svg>';
+      case "onesie": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 12 Q50 24 66 12 L84 30 L70 44 L70 66 Q70 84 52 88 Q50 76 48 88 Q30 84 30 66 L30 44 L16 30Z" fill="#7be0c3" stroke="#2ea887" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="54" r="9" fill="#fff" opacity=".8"/></svg>';
+      case "diaperClean": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 24 L88 24 L80 62 Q76 84 54 84 Q50 70 46 84 Q24 84 20 62Z" fill="#fff" stroke="#b9d9ef" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 24 L88 24 L86 40 L14 40Z" fill="#d9ecfb"/><circle cx="50" cy="58" r="9" fill="#ffd9e4"/></svg>';
+      case "diaperDirty": return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 24 L88 24 L80 62 Q76 84 54 84 Q50 70 46 84 Q24 84 20 62Z" fill="#f3e2c7" stroke="#c9a86a" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 24 L88 24 L86 40 L14 40Z" fill="#e8cf9f"/><circle cx="42" cy="56" r="8" fill="#b98a4a" opacity=".75"/><circle cx="60" cy="66" r="6" fill="#b98a4a" opacity=".6"/></svg>';
+      case "sticker": return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="34" width="76" height="34" rx="16" fill="#ffd166" stroke="#e08a00" stroke-width="3"/><circle cx="32" cy="51" r="7" fill="#fff"/><circle cx="68" cy="51" r="7" fill="#fff"/><path d="M42 51 L58 51" stroke="#e08a00" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/></svg>';
+      default: return toySvg("star");
+    }
+  }
+  var TRIP_TOYS = ["ball", "duck", "bear", "block", "rattle", "star", "car", "bottle"];
+
+  function renderTripHead(){
+    document.getElementById("tripStagePill").textContent =
+      "שלב " + (trip.stage + 1) + " מתוך 8";
+    document.getElementById("tripScore").textContent = trip.score;
+    var lives = "";
+    for (var i = 0; i < 3; i++)
+      lives += heartSvg("lifeHeart" + (i < trip.lives ? "" : " lost"));
+    lives += '<span class="livesCap">פסילות שנשארו</span>';
+    var livesEl = document.getElementById("tripLives");
+    livesEl.innerHTML = lives;
+    livesEl.setAttribute("aria-label", "נשארו " + trip.lives + " פסילות");
+    var dots = "";
+    for (var d = 0; d < 8; d++)
+      dots += '<span class="tripDot' +
+        (d < trip.done ? " done" : d === trip.stage ? " now" : "") + '"></span>';
+    document.getElementById("tripProgress").innerHTML = dots;
+  }
+  function setTripGoal(text){ tripGoalEl.textContent = text || ""; }
+  function setTripTimer(left, total){
+    tripTimerNum.textContent = total > 0 ? Math.ceil(Math.max(0, left)) : "";
+    tripTimerFill.style.width =
+      (total > 0 ? Math.max(0, Math.min(100, left / total * 100)) : 100) + "%";
+    var low = total > 5 && left <= 5.05;
+    tripTimerNum.classList.toggle("low", low);
+    tripTimerFill.classList.toggle("low", low);
+  }
+  /* One countdown per stage attempt. Returns a handle whose
+     left() reads the seconds remaining and cut(sec) docks time. */
+  function startTripTimer(seconds, onTimeout){
+    var left = seconds, lastWhole = Math.ceil(seconds), dead = false;
+    setTripTimer(left, seconds);
+    tripEvery(100, function(){
+      if (dead || !trip || trip.finished) return;
+      left -= 0.1;
+      var whole = Math.ceil(left);
+      if (whole !== lastWhole) {
+        lastWhole = whole;
+        if (whole <= 5 && whole > 0) sndTick();
+      }
+      setTripTimer(left, seconds);
+      if (left <= 0) { dead = true; onTimeout(); }
+    });
+    return {
+      left: function(){ return Math.max(0, left); },
+      cut: function(sec){
+        left = Math.max(0.05, left - sec);
+        setTripTimer(left, seconds);
+      }
+    };
+  }
+  function tripPoints(d, timer){
+    return 100 + d * 25 + (timer ? Math.round(timer.left()) * 2 : 0);
+  }
+  function stageSucceed(points, msg){
+    if (!trip || trip.finished) return;
+    trip.finished = true;
+    clearTripTimers();
+    trip.score += points;
+    trip.done = trip.stage + 1;
+    renderTripHead();
+    sndLevel(); sndGiggle();
+    if (navigator.vibrate) navigator.vibrate(40);
+    var last = trip.stage >= 7;
+    tripStageEl.innerHTML =
+      '<div class="tripCenter">' +
+      '<img class="tripHero" src="' + FACE_CAUGHT + '" alt="נאיה צוחקת" draggable="false" />' +
+      '<h2 class="tripTitle">' + (last ? "סיימתם את הטיול!" : "כל הכבוד!") + "</h2>" +
+      '<p class="tripDesc">' + msg + "</p>" +
+      '<div class="tripMetaRow"><span class="tripMeta">הרווחתם <b>+' + points +
+      ' נקודות</b></span><span class="tripMeta">סה״כ <b>' + trip.score +
+      "</b></span></div>" +
+      '<button class="bigBtn tripBigBtn" id="tripNextBtn" type="button">' +
+      (last ? "לסיכום הטיול" : "לשלב הבא") + "</button></div>";
+    setTripGoal("");
+    setTripTimer(0, 0);
+    document.getElementById("tripNextBtn").addEventListener("click", function(){
+      ensureAudio(); sndPop();
+      if (last) showTripEnd(true);
+      else { trip.stage++; showStageIntro(); }
+    });
+  }
+  function stageFail(msg){
+    if (!trip || trip.finished) return;
+    trip.finished = true;
+    clearTripTimers();
+    trip.lives--;
+    renderTripHead();
+    sndMiss();
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    var out = trip.lives <= 0;
+    tripStageEl.innerHTML =
+      '<div class="tripCenter">' +
+      '<img class="tripHero" src="' + FACE_BEFORE + '" alt="נאיה" draggable="false" />' +
+      '<h2 class="tripTitle">' + (out ? "אוי, נגמרו הפסילות" : "אופס! פסילה אחת") + "</h2>" +
+      '<p class="tripDesc">' + msg + "</p>" +
+      '<div class="tripMetaRow"><span class="tripMeta">נשארו <b>' +
+      Math.max(0, trip.lives) + " פסילות</b></span>" +
+      '<span class="tripMeta">הגעתם לשלב <b>' + (trip.stage + 1) +
+      " מתוך 8</b></span></div>" +
+      '<button class="bigBtn tripBigBtn" id="tripRetryBtn" type="button">' +
+      (out ? "לסיכום הטיול" : "מנסים את השלב שוב") + "</button></div>";
+    setTripGoal("");
+    setTripTimer(0, 0);
+    document.getElementById("tripRetryBtn").addEventListener("click", function(){
+      ensureAudio(); sndPop();
+      if (out) showTripEnd(false);
+      else showStageIntro();
+    });
+  }
+  function showTripEnd(won){
+    clearTripTimers();
+    renderTripHead();
+    setTripGoal("");
+    setTripTimer(0, 0);
+    if (won) { sndEnd(); sndGiggle(); }
+    tripStageEl.innerHTML =
+      '<div class="tripCenter">' +
+      '<img class="tripHero" src="' + (won ? FACE_CAUGHT : FACE_BEFORE) +
+      '" alt="נאיה" draggable="false" />' +
+      '<h2 class="tripTitle">' +
+      (won ? "איזה טיול מדהים!" : "הטיול נגמר הפעם") + "</h2>" +
+      '<p class="tripDesc">' + (won
+        ? "עברתם את כל 8 השלבים ונאיה מאושרת. אתם צוות טיולים אמיתי!"
+        : "נאיה עדיין צוחקת ורוצה לצאת שוב. בפעם הבאה תגיעו רחוק יותר!") +
+      "</p>" +
+      '<div class="tripMetaRow">' +
+      '<span class="tripMeta">שלבים שהושלמו <b>' + trip.done + " מתוך 8</b></span>" +
+      '<span class="tripMeta">נקודות <b>' + trip.score + "</b></span>" +
+      '<span class="tripMeta">פסילות שנשארו <b>' + Math.max(0, trip.lives) +
+      "</b></span></div>" +
+      '<button class="bigBtn tripBigBtn" id="tripAgainBtn" type="button">יוצאים לטיול שוב</button>' +
+      '<button class="ghostBtn tripGhostBtn" id="tripMenuBtn" type="button">חזרה לתפריט</button></div>';
+    document.getElementById("tripAgainBtn").addEventListener("click", startTrip);
+    document.getElementById("tripMenuBtn").addEventListener("click", closeTrip);
+  }
+  function showStageIntro(){
+    clearTripTimers();
+    trip.finished = false;
+    renderTripHead();
+    var def = trip.order[trip.stage];
+    var d = trip.stage + 1;
+    setTripGoal("");
+    setTripTimer(0, 0);
+    tripStageEl.innerHTML =
+      '<div class="tripCenter">' +
+      '<div class="tripFeedbackIcon">' + toySvg(def.icon) + "</div>" +
+      '<h2 class="tripTitle">' + def.title + "</h2>" +
+      '<p class="tripDesc">' + def.desc(d) + "</p>" +
+      '<div class="tripMetaRow"><span class="tripMeta">שלב <b>' + d +
+      ' מתוך 8</b></span><span class="tripMeta">רמה <b>' + d +
+      ' מתוך 8</b></span><span class="tripMeta">נשארו <b>' + trip.lives +
+      " פסילות</b></span></div>" +
+      '<button class="bigBtn tripBigBtn" id="tripStartStageBtn" type="button">מתחילים!</button></div>';
+    document.getElementById("tripStartStageBtn")
+      .addEventListener("click", function(){
+        ensureAudio(); sndPop();
+        trip.finished = false;
+        def.play(d);
+      });
+  }
+  function startTrip(){
+    if (!requireName()) return;
+    ensureAudio();
+    clearTripTimers();
+    trip = {
+      stage: 0, done: 0, lives: 3, score: 0, finished: false,
+      order: shuffleArr(TRIP_GAMES).slice(0, 8) /* 8 drawn, no repeats */
+    };
+    document.getElementById("startOverlay").classList.add("hidden");
+    document.getElementById("endOverlay").classList.add("hidden");
+    document.getElementById("pauseOverlay").classList.add("hidden");
+    tripOverlay.classList.remove("hidden");
+    state = "trip";
+    sndLevel();
+    showStageIntro();
+  }
+  function closeTrip(){
+    clearTripTimers();
+    trip = null;
+    tripOverlay.classList.add("hidden");
+    state = "menu";
+    faceImg.src = FACE_BEFORE;
+    nayaEl.classList.remove("caught");
+    document.getElementById("startOverlay").classList.remove("hidden");
+    loadLeaderboard();
+  }
+  document.getElementById("tripBtn").addEventListener("click", startTrip);
+  document.getElementById("tripQuitBtn").addEventListener("click", function(){
+    ensureAudio(); sndPop(); closeTrip();
+  });
+
+
+  /* ----- stage: memory of Naya's toys ----- */
+  function playMemory(d){
+    var pairs = d <= 2 ? 3 : d <= 5 ? 4 : 6;
+    var kinds = shuffleArr(TRIP_TOYS).slice(0, pairs);
+    var deck = shuffleArr(kinds.concat(kinds));
+    var matched = 0, open = [], lock = false;
+    setTripGoal("מצאו את כל הזוגות: 0 מתוך " + pairs);
+    var html = '<div class="tripGrid memGrid' + (pairs === 3 ? " pairs3" : "") + '">';
+    deck.forEach(function(kind, i){
+      html += '<button class="memCard" type="button" data-kind="' + kind +
+        '" aria-label="קלף צעצוע"><span class="memInner">' +
+        '<span class="memFace memBack">?</span>' +
+        '<span class="memFace memFront tc' + (i % 4) + '">' + toySvg(kind) +
+        "</span></span></button>";
+    });
+    tripStageEl.innerHTML = html + "</div>";
+    var timer = startTripTimer(26 + pairs * 6 - d, function(){
+      stageFail("הזמן נגמר והצעצועים עדיין מעורבבים. נאיה מסדרת אותם מחדש ומנסים שוב.");
+    });
+    tripStageEl.querySelectorAll(".memCard").forEach(function(card){
+      card.addEventListener("click", function(){
+        if (lock || card.classList.contains("flipped")) return;
+        ensureAudio();
+        card.classList.add("flipped");
+        sndPop();
+        open.push(card);
+        if (open.length < 2) return;
+        var a = open[0], b = open[1];
+        open = [];
+        if (a.getAttribute("data-kind") === b.getAttribute("data-kind")) {
+          a.classList.add("matched"); b.classList.add("matched");
+          matched++;
+          sndHeart();
+          setTripGoal("מצאו את כל הזוגות: " + matched + " מתוך " + pairs);
+          if (matched >= pairs)
+            tripAfter(420, function(){
+              stageSucceed(tripPoints(d, timer),
+                "מצאתם את כל הצעצועים של נאיה. איזה זיכרון!");
+            });
+        } else {
+          lock = true;
+          sndMiss();
+          tripAfter(680, function(){
+            a.classList.remove("flipped");
+            b.classList.remove("flipped");
+            lock = false;
+          });
+        }
+      });
+    });
+  }
+
+  /* ----- stage: whack-a-mouse, never Naya (25 seconds) ----- */
+  function playWhack(d){
+    var target = 9 + d;
+    var hits = 0;
+    setTripGoal("הכו בעכברים: 0 מתוך " + target + " · לא לגעת בנאיה!");
+    var html = '<div class="whackWrap" id="whackWrap"><div class="whackGrid">';
+    for (var i = 0; i < 9; i++)
+      html += '<button class="whackHole" type="button" aria-label="חור">' +
+        '<span class="holeDark"></span><span class="whackCritter"></span>' +
+        '<span class="whackStars">✦ ✦</span></button>';
+    html += '</div><div id="tripHammer">' + toySvg("hammer") + "</div></div>";
+    tripStageEl.innerHTML = html;
+    var wrap = document.getElementById("whackWrap");
+    var hammer = document.getElementById("tripHammer");
+    var holes = Array.prototype.slice.call(
+      tripStageEl.querySelectorAll(".whackHole"));
+    var timer = startTripTimer(25, function(){
+      if (hits >= target)
+        stageSucceed(tripPoints(d, null) + hits * 5,
+          "הכיתם ב" + hits + " עכברים ונאיה נשארה שלמה וצוחקת!");
+      else
+        stageFail("נגמרו 25 השניות עם " + hits + " עכברים מתוך " + target +
+          ". העכברים עדיין מסתובבים בבית.");
+    });
+    function swingHammer(e){
+      var r = wrap.getBoundingClientRect();
+      hammer.style.left = (e.clientX - r.left) + "px";
+      hammer.style.top = (e.clientY - r.top) + "px";
+      hammer.classList.remove("swing");
+      void hammer.offsetWidth;
+      hammer.classList.add("swing");
+    }
+    holes.forEach(function(hole){
+      hole.addEventListener("pointerdown", function(e){
+        ensureAudio();
+        swingHammer(e);
+        var who = hole.getAttribute("data-who");
+        if (!hole.classList.contains("up") || !who) { sndMiss(); return; }
+        if (who === "naya") {
+          hole.classList.add("bonked");
+          stageFail("אוי לא, הכיתם בנאיה! היא בוכה קצת ומתחבקת. בפעם הבאה רק עכברים.");
+          return;
+        }
+        hole.classList.add("bonked");
+        hole.classList.remove("up");
+        hole.removeAttribute("data-who");
+        hits++;
+        sndPop();
+        if (navigator.vibrate) navigator.vibrate(25);
+        setTripGoal("הכו בעכברים: " + hits + " מתוך " + target +
+          " · לא לגעת בנאיה!");
+        tripAfter(240, function(){ hole.classList.remove("bonked"); });
+      });
+    });
+    var spawnMs = Math.max(500, 840 - d * 38);
+    var upMs = Math.max(560, 980 - d * 48);
+    var nayaChance = 0.16 + d * 0.016;
+    function spawn(){
+      var free = holes.filter(function(h){
+        return !h.classList.contains("up");
+      });
+      if (!free.length) return;
+      var hole = free[Math.floor(Math.random() * free.length)];
+      var isNaya = Math.random() < nayaChance;
+      hole.setAttribute("data-who", isNaya ? "naya" : "mouse");
+      hole.querySelector(".whackCritter").innerHTML = isNaya
+        ? '<img class="cellFace" src="' + FACE_BEFORE +
+          '" alt="נאיה" draggable="false" />'
+        : toySvg("mouse");
+      hole.classList.remove("bonked");
+      hole.classList.add("up");
+      tripAfter(upMs + Math.random() * 220, function(){
+        if (hole.classList.contains("up")) {
+          hole.classList.remove("up");
+          hole.removeAttribute("data-who");
+        }
+      });
+    }
+    spawn();
+    tripEvery(spawnMs, spawn);
+  }
+
+  /* ----- stage: find Naya among the toys ----- */
+  function playFind(d){
+    var rounds = 3 + Math.ceil(d / 2);
+    var cells = d <= 2 ? 9 : d <= 5 ? 12 : 16;
+    var cols = cells === 9 ? 3 : 4;
+    var found = 0;
+    var decoys = ["mouse", "bear", "duck", "star", "ball", "rattle", "car", "block"];
+    var timer = startTripTimer(22 + rounds * 4 - d, function(){
+      stageFail("נאיה התחבאה טוב מדי הפעם. מצאתם אותה " + found +
+        " פעמים מתוך " + rounds + ".");
+    });
+    function round(){
+      setTripGoal("מצאו את נאיה: " + found + " מתוך " + rounds);
+      var nayaAt = Math.floor(Math.random() * cells);
+      var html = '<div class="tripGrid" style="grid-template-columns:repeat(' +
+        cols + ',1fr); max-width:' + (cols === 3 ? 460 : 560) + 'px;">';
+      for (var i = 0; i < cells; i++) {
+        var isNaya = i === nayaAt;
+        html += '<button class="tripCellBtn tc' + (i % 4) +
+          '" type="button" data-naya="' + (isNaya ? "1" : "") +
+          '" aria-label="' + (isNaya ? "נאיה" : "צעצוע") + '">' +
+          (isNaya
+            ? '<img class="cellFace" src="' + FACE_BEFORE +
+              '" alt="נאיה" draggable="false" />'
+            : toySvg(decoys[Math.floor(Math.random() * decoys.length)])) +
+          "</button>";
+      }
+      tripStageEl.innerHTML = html + "</div>";
+      tripStageEl.querySelectorAll(".tripCellBtn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          ensureAudio();
+          if (btn.getAttribute("data-naya")) {
+            found++;
+            sndGiggle();
+            btn.classList.add("tripPop");
+            if (found >= rounds) {
+              tripAfter(300, function(){
+                stageSucceed(tripPoints(d, timer),
+                  "מצאתם את נאיה בכל פעם. היא לא יכולה להתחבא מכם!");
+              });
+            } else {
+              tripAfter(260, round);
+            }
+          } else {
+            sndMiss();
+            btn.classList.remove("tripShake");
+            void btn.offsetWidth;
+            btn.classList.add("tripShake");
+            timer.cut(2);
+            setTripGoal("זה לא נאיה! ירדו 2 שניות · מצאתם " + found +
+              " מתוך " + rounds);
+          }
+        });
+      });
+    }
+    round();
+  }
+
+
+  /* ----- stage: repeat the toy tune (Simon) ----- */
+  function playSimon(d){
+    var len = 3 + Math.ceil(d / 2);
+    var pads = ["ball", "duck", "rattle", "star"];
+    var notes = [523, 659, 784, 1046];
+    var seq = [];
+    for (var i = 0; i < len; i++) seq.push(Math.floor(Math.random() * 4));
+    var inputAt = 0, mistakes = 0, listening = false;
+    tripStageEl.innerHTML =
+      '<p class="tripPrompt" id="simonPrompt">הקשיבו לצעצועים<small>הם ישמיעו רצף, ואז תחזרו עליו</small></p>' +
+      '<div class="tripGrid simonGrid">' +
+      pads.map(function(kind, idx){
+        return '<button class="tripCellBtn simonPad tc' + idx +
+          '" type="button" data-pad="' + idx + '" aria-label="צעצוע">' +
+          toySvg(kind) + "</button>";
+      }).join("") + "</div>";
+    var prompt = document.getElementById("simonPrompt");
+    var padEls = Array.prototype.slice.call(
+      tripStageEl.querySelectorAll(".simonPad"));
+    var timer = startTripTimer(48 - d, function(){
+      stageFail("המנגינה של הצעצועים התבלבלה. נאיה מזמזמת ומנסים שוב.");
+    });
+    setTripGoal("חזרו על רצף של " + len + " צעצועים");
+    function lightPad(idx, ms){
+      padEls[idx].classList.add("lit");
+      tone(notes[idx], notes[idx], 0.24, "triangle", 0.18);
+      tripAfter(ms, function(){ padEls[idx].classList.remove("lit"); });
+    }
+    function playback(){
+      listening = false;
+      inputAt = 0;
+      padEls.forEach(function(p){ p.disabled = true; });
+      prompt.innerHTML = "הקשיבו לצעצועים<small>רצף של " + len + " צלילים</small>";
+      var stepMs = Math.max(430, 700 - d * 34);
+      seq.forEach(function(idx, i){
+        tripAfter(650 + i * stepMs, function(){ lightPad(idx, stepMs * 0.62); });
+      });
+      tripAfter(650 + len * stepMs + 120, function(){
+        listening = true;
+        padEls.forEach(function(p){ p.disabled = false; });
+        prompt.innerHTML = "עכשיו אתם!<small>לחצו על הצעצועים באותו סדר</small>";
+      });
+    }
+    padEls.forEach(function(pad){
+      pad.addEventListener("click", function(){
+        if (!listening) return;
+        ensureAudio();
+        var idx = parseInt(pad.getAttribute("data-pad"), 10);
+        lightPad(idx, 240);
+        if (idx === seq[inputAt]) {
+          inputAt++;
+          setTripGoal("יפה! " + inputAt + " מתוך " + len);
+          if (inputAt >= len) {
+            listening = false;
+            tripAfter(350, function(){
+              stageSucceed(tripPoints(d, timer),
+                "חזרתם על המנגינה בדיוק. נאיה רוקדת עם הצעצועים!");
+            });
+          }
+        } else {
+          mistakes++;
+          sndMiss();
+          if (mistakes >= 2) {
+            stageFail("שני צלילים לא נכונים והמנגינה התפרקה. הצעצועים מתחילים מחדש.");
+            return;
+          }
+          prompt.innerHTML = "אופס, צליל לא נכון<small>מקשיבים לרצף עוד פעם, נשארה טעות אחת</small>";
+          setTripGoal("טעות אחת · מקשיבים שוב");
+          tripAfter(900, playback);
+        }
+      });
+    });
+    playback();
+  }
+
+  /* ----- stage: catch the falling toys in the basket ----- */
+  function playCatchToys(d){
+    var target = 6 + d, caught = 0;
+    setTripGoal("תפסו צעצועים בסל: 0 מתוך " + target + " · לא לתפוס עכבר!");
+    tripStageEl.innerHTML =
+      '<div class="tripArena" id="catchArena">' +
+      '<div class="tripBasket" id="tripBasket" style="left:50%">' +
+      toySvg("basket") + "</div>" +
+      '<div class="arenaHint">הזיזו את האצבע או העכבר כדי להזיז את הסל</div></div>';
+    var arena = document.getElementById("catchArena");
+    var basket = document.getElementById("tripBasket");
+    var basketX = 0.5; /* fraction of arena width */
+    var items = [];
+    var timer = startTripTimer(26, function(){
+      stageFail("הצעצועים התפזרו על הרצפה. תפסתם " + caught +
+        " מתוך " + target + ".");
+    });
+    function moveBasket(e){
+      var r = arena.getBoundingClientRect();
+      basketX = Math.min(0.92, Math.max(0.08, (e.clientX - r.left) / r.width));
+      basket.style.left = (basketX * 100) + "%";
+    }
+    arena.addEventListener("pointermove", moveBasket);
+    arena.addEventListener("pointerdown", function(e){
+      ensureAudio(); moveBasket(e);
+    });
+    var fallSpeed = 0.30 + d * 0.028; /* arena heights per second */
+    function spawn(){
+      if (!arena.isConnected) return;
+      var isMouse = Math.random() < 0.14 + d * 0.012;
+      var el = document.createElement("div");
+      el.className = "fallItem";
+      el.innerHTML = toySvg(isMouse ? "mouse"
+        : TRIP_TOYS[Math.floor(Math.random() * TRIP_TOYS.length)]);
+      var item = {
+        el: el, mouse: isMouse,
+        x: 0.08 + Math.random() * 0.84, y: -0.06,
+        sway: Math.random() * Math.PI * 2
+      };
+      el.style.left = (item.x * 100) + "%";
+      el.style.top = (item.y * 100) + "%";
+      arena.appendChild(el);
+      items.push(item);
+    }
+    spawn();
+    tripEvery(Math.max(430, 780 - d * 42), spawn);
+    var lastTick = performance.now();
+    tripEvery(40, function(){
+      var now = performance.now();
+      var dt = Math.min(0.09, (now - lastTick) / 1000);
+      lastTick = now;
+      var basketHalf = 62 / Math.max(280, arena.clientWidth);
+      items = items.filter(function(item){
+        item.y += fallSpeed * dt;
+        item.sway += dt * 3;
+        var x = item.x + Math.sin(item.sway) * 0.012;
+        item.el.style.left = (x * 100) + "%";
+        item.el.style.top = (item.y * 100) + "%";
+        if (item.y > 0.86 && item.y < 1.0 &&
+            Math.abs(x - basketX) <= basketHalf) {
+          item.el.remove();
+          if (item.mouse) {
+            caught = Math.max(0, caught - 1);
+            sndMiss();
+            arena.classList.remove("tripShake");
+            void arena.offsetWidth;
+            arena.classList.add("tripShake");
+            setTripGoal("אוי, עכבר בסל! תפסתם " + caught + " מתוך " + target);
+          } else {
+            caught++;
+            sndPop();
+            setTripGoal("תפסו צעצועים בסל: " + caught + " מתוך " + target +
+              " · לא לתפוס עכבר!");
+            if (caught >= target)
+              stageSucceed(tripPoints(d, timer),
+                "הסל מלא בצעצועים של נאיה. החדר מסודר!");
+          }
+          return false;
+        }
+        if (item.y > 1.08) { item.el.remove(); return false; }
+        return true;
+      });
+    });
+  }
+
+  /* ----- stage: change the diaper in 10 seconds ----- */
+  function playDiaper(d){
+    var allSteps = [
+      { id: "dirty", icon: "diaperDirty", label: "להוריד חיתול מלוכלך" },
+      { id: "wipe", icon: "wipe", label: "לנגב במגבון" },
+      { id: "cream", icon: "cream", label: "למרוח קרם" },
+      { id: "clean", icon: "diaperClean", label: "לשים חיתול נקי" },
+      { id: "sticker", icon: "sticker", label: "לסגור מדבקות" },
+      { id: "onesie", icon: "onesie", label: "להלביש בגד גוף" }
+    ];
+    var steps = d <= 2
+      ? [allSteps[0], allSteps[1], allSteps[3], allSteps[5]]
+      : d <= 5
+        ? [allSteps[0], allSteps[1], allSteps[3], allSteps[4], allSteps[5]]
+        : allSteps;
+    var distractors = [
+      { id: "x-ball", icon: "ball", label: "כדור" },
+      { id: "x-duck", icon: "duck", label: "ברווז" },
+      { id: "x-bottle", icon: "bottle", label: "בקבוק" },
+      { id: "x-bear", icon: "bear", label: "דובי" },
+      { id: "x-rattle", icon: "rattle", label: "רעשן" },
+      { id: "x-car", icon: "car", label: "מכונית" }
+    ];
+    var at = 0, wrongs = 0;
+    setTripGoal("החליפו חיתול ב־10 שניות לפני שנאיה בורחת!");
+    var timer = startTripTimer(10, function(){
+      stageFail("עברו 10 שניות ונאיה ברחה בזחילה עם חצי חיתול. תופסים אותה ומנסים שוב.");
+    });
+    function bodySvg(){
+      var diaperFill = at === 0 ? "#f3e2c7"
+        : steps[at] && (steps[at].id === "clean" || steps[at].id === "sticker" ||
+            steps[at].id === "onesie") && at >= 3 ? "#ffffff" : "#ffd9c4";
+      var onesie = at >= steps.length ? "#7be0c3" : "#ff8fab";
+      return '<svg viewBox="0 0 200 110" aria-hidden="true">' +
+        '<path d="M52 8 Q100 -6 148 8 L156 52 Q100 66 44 52Z" fill="' + onesie + '"/>' +
+        '<circle cx="78" cy="28" r="6" fill="#fff" opacity=".75"/>' +
+        '<circle cx="122" cy="22" r="5" fill="#fff" opacity=".75"/>' +
+        '<path d="M44 50 L156 50 L146 88 Q140 104 108 104 Q100 88 92 104 ' +
+        'Q60 104 54 88Z" fill="' + diaperFill + '" stroke="rgba(160,90,60,.35)" stroke-width="3"/>' +
+        '<path d="M44 50 L156 50 L153 64 L47 64Z" fill="rgba(255,255,255,.55)"/>' +
+        "</svg>";
+    }
+    function render(){
+      var step = steps[at];
+      var options = shuffleArr([step].concat(
+        shuffleArr(distractors).slice(0, Math.min(5, 2 + Math.ceil(d / 2)))));
+      var dots = steps.map(function(s, i){
+        return '<span class="diaperStepDot' +
+          (i < at ? " done" : i === at ? " now" : "") + '">' +
+          (i < at ? "✓" : i + 1) + "</span>";
+      }).join("");
+      tripStageEl.innerHTML =
+        '<div class="diaperScene wiggle" id="diaperScene">' +
+        '<div class="diaperNaya"><img src="' + FACE_BEFORE +
+        '" alt="נאיה על שידת ההחתלה" draggable="false" />' +
+        '<div class="diaperBody">' + bodySvg() + "</div></div>" +
+        '<div class="escapeRow"><span>היא בורחת!</span>' +
+        '<div class="escapeBar"><div id="escapeFill"></div></div></div></div>' +
+        '<div class="diaperSteps">' + dots + "</div>" +
+        '<p class="tripPrompt">עכשיו: ' + step.label + "</p>" +
+        '<div class="diaperItems">' +
+        options.map(function(o, i){
+          return '<button class="tripCellBtn diaperItem tc' + (i % 4) +
+            '" type="button" data-id="' + o.id + '">' + toySvg(o.icon) +
+            "<span>" + o.label + "</span></button>";
+        }).join("") + "</div>";
+      updateEscape();
+      tripStageEl.querySelectorAll(".diaperItem").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          ensureAudio();
+          if (btn.getAttribute("data-id") === step.id) {
+            btn.classList.add("rightPick");
+            sndPop();
+            at++;
+            if (at >= steps.length) {
+              tripAfter(280, function(){
+                stageSucceed(tripPoints(d, timer),
+                  "חיתול נקי, בגד גוף סגור, ונאיה לא הספיקה לברוח. אלופים!");
+              });
+            } else {
+              tripAfter(190, render);
+            }
+          } else {
+            wrongs++;
+            sndMiss();
+            btn.classList.remove("tripShake");
+            void btn.offsetWidth;
+            btn.classList.add("tripShake");
+            timer.cut(0.35 + d * 0.09);
+            setTripGoal("זה לא מה שצריך עכשיו! נאיה מתפתלת ובורחת…");
+            updateEscape();
+          }
+        });
+      });
+    }
+    function updateEscape(){
+      var fill = document.getElementById("escapeFill");
+      if (!fill) return;
+      var pct = Math.min(100, (10 - timer.left()) / 10 * 100 + wrongs * 9);
+      fill.style.width = pct + "%";
+    }
+    tripEvery(200, updateEscape);
+    render();
+  }
+
+  /* ----- stage: stroke her to sleep, 6 strokes, one per second ----- */
+  function playSleep(d){
+    var strokes = 0, started = false, lastAt = 0, done = false;
+    var minGap = 0.56 + d * 0.028;  /* too early does not count */
+    var maxGap = 1.74 - d * 0.046;  /* ideal window around one second */
+    setTripGoal("לטפו את נאיה בדיוק 6 פעמים, ליטוף בכל שנייה");
+    setTripTimer(2, 2);
+    tripStageEl.innerHTML =
+      '<div class="sleepScene" id="sleepScene" role="button" tabindex="0" ' +
+      'aria-label="ללטף את נאיה">' +
+      '<div class="sleepStars" aria-hidden="true">' +
+      "<span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>" +
+      '<div class="sleepMoon" aria-hidden="true">' +
+      '<svg viewBox="0 0 100 100"><path d="M68 8 A42 42 0 1 0 92 62 A34 34 0 0 1 68 8Z" fill="#ffd166"/></svg></div>' +
+      '<div class="sleepBed"><div class="sleepPillow"></div>' +
+      '<img class="sleepFace" id="sleepFace" src="' + FACE_BEFORE +
+      '" alt="נאיה במיטה" draggable="false" />' +
+      '<div class="sleepBlanket" id="sleepBlanket"></div>' +
+      '<div class="sleepZzz" id="sleepZzz" aria-hidden="true"></div></div>' +
+      '<div class="sleepDots" id="sleepDots">' +
+      "<span></span><span></span><span></span><span></span><span></span><span></span></div>" +
+      '<p class="sleepPrompt" id="sleepPrompt">לחצו על נאיה בעדינות כדי להתחיל ללטף</p>' +
+      '<div class="rhythmBar" aria-hidden="true">' +
+      '<div class="rhythmZone" id="rhythmZone"></div>' +
+      '<div class="rhythmFill" id="rhythmFill"></div>' +
+      '<div class="rhythmMark" id="rhythmMark"></div></div>' +
+      '<div class="rhythmCap"><span>מהר מדי</span><span>בדיוק שנייה</span><span>היא מתעוררת!</span></div>' +
+      "</div>";
+    var scene = document.getElementById("sleepScene");
+    var prompt = document.getElementById("sleepPrompt");
+    var dots = scene.querySelectorAll(".sleepDots span");
+    var blanket = document.getElementById("sleepBlanket");
+    var zzz = document.getElementById("sleepZzz");
+    var fill = document.getElementById("rhythmFill");
+    var mark = document.getElementById("rhythmMark");
+    var zone = document.getElementById("rhythmZone");
+    zone.style.left = (minGap / 2 * 100) + "%";
+    zone.style.width = ((maxGap - minGap) / 2 * 100) + "%";
+    function paint(){
+      dots.forEach(function(dot, i){
+        dot.className = i < strokes ? "done" : "";
+      });
+      blanket.style.transform = "translateY(" + (26 - strokes * 4.4) + "%)";
+      zzz.textContent = strokes >= 2 ? "Z z z" : strokes === 1 ? "z" : "";
+      zzz.style.opacity = strokes ? String(0.35 + strokes * 0.11) : "0";
+      scene.classList.toggle("sleepy", strokes >= 3);
+    }
+    paint();
+    tripEvery(40, function(){
+      if (!started || done) return;
+      var gap = (performance.now() - lastAt) / 1000;
+      var pct = Math.min(100, gap / 2 * 100);
+      fill.style.width = pct + "%";
+      mark.style.left = pct + "%";
+      setTripTimer(Math.max(0, 2 - gap), 2);
+      if (gap >= 2) {
+        done = true;
+        stageFail("עברו 2 שניות בלי ליטוף ונאיה התעוררה! היא מחייכת ורוצה לשחק. מנסים שוב בקצב קבוע.");
+      }
+    });
+    function stroke(){
+      if (done || !trip || trip.finished) return;
+      ensureAudio();
+      var now = performance.now();
+      if (!started) {
+        started = true;
+        strokes = 1;
+        lastAt = now;
+        tone(660, 520, 0.22, "sine", 0.13);
+        prompt.textContent = "ליטוף 1 מתוך 6 · עכשיו חכו שנייה ולטפו שוב";
+        setTripGoal("ליטופים: 1 מתוך 6 · ליטוף בכל שנייה");
+        paint();
+        return;
+      }
+      var gap = (now - lastAt) / 1000;
+      if (gap < minGap) {
+        sndMiss();
+        scene.classList.remove("tripShake");
+        void scene.offsetWidth;
+        scene.classList.add("tripShake");
+        prompt.textContent = "מהר מדי, היא מתפתלת. חכו עד שהסמן באזור הירוק";
+        return; /* lastAt unchanged: spamming never helps */
+      }
+      strokes++;
+      lastAt = now;
+      tone(660 - strokes * 28, 500 - strokes * 22, 0.24, "sine", 0.13);
+      paint();
+      if (strokes >= 6) {
+        done = true;
+        prompt.textContent = "ששש… היא נרדמה";
+        setTripGoal("ליטופים: 6 מתוך 6 · לילה טוב נאיה");
+        setTripTimer(0, 0);
+        tripAfter(750, function(){
+          stageSucceed(tripPoints(d, null) + 60,
+            "שישה ליטופים בדיוק בקצב, ונאיה ישנה בשקט. לילה טוב!");
+        });
+        return;
+      }
+      prompt.textContent = "ליטוף " + strokes + " מתוך 6 · עוד " +
+        (6 - strokes) + " באותו קצב";
+      setTripGoal("ליטופים: " + strokes + " מתוך 6 · ליטוף בכל שנייה");
+    }
+    scene.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      stroke();
+    });
+    scene.addEventListener("keydown", function(e){
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        stroke();
+      }
+    });
+  }
+
+
+  /* ----- stage: short maze, Naya flees, catching her loses ----- */
+  function playMaze(d){
+    var cols = d <= 2 ? 9 : d <= 5 ? 11 : 13;
+    var rows = d <= 2 ? 7 : d <= 5 ? 8 : 9;
+    /* perfect maze by recursive backtracker */
+    var cells = [];
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++)
+      cells.push({ x: x, y: y, seen: false,
+        wall: { n: true, e: true, s: true, w: true } });
+    function at(cx, cy){
+      return (cx < 0 || cy < 0 || cx >= cols || cy >= rows)
+        ? null : cells[cy * cols + cx];
+    }
+    var dirs = [
+      { dx: 0, dy: -1, side: "n", opp: "s" },
+      { dx: 1, dy: 0, side: "e", opp: "w" },
+      { dx: 0, dy: 1, side: "s", opp: "n" },
+      { dx: -1, dy: 0, side: "w", opp: "e" }
+    ];
+    var stack = [cells[0]];
+    cells[0].seen = true;
+    while (stack.length) {
+      var cur = stack[stack.length - 1];
+      var opts = dirs.filter(function(dir){
+        var n = at(cur.x + dir.dx, cur.y + dir.dy);
+        return n && !n.seen;
+      });
+      if (!opts.length) { stack.pop(); continue; }
+      var dir = opts[Math.floor(Math.random() * opts.length)];
+      var nxt = at(cur.x + dir.dx, cur.y + dir.dy);
+      cur.wall[dir.side] = false;
+      nxt.wall[dir.opp] = false;
+      nxt.seen = true;
+      stack.push(nxt);
+    }
+    function openNeighbors(c){
+      return dirs.filter(function(dir){ return !c.wall[dir.side]; })
+        .map(function(dir){ return at(c.x + dir.dx, c.y + dir.dy); })
+        .filter(Boolean);
+    }
+    function bfsFrom(src){
+      var dist = {};
+      dist[src.y * cols + src.x] = 0;
+      var queue = [src];
+      while (queue.length) {
+        var c = queue.shift();
+        openNeighbors(c).forEach(function(n){
+          var k = n.y * cols + n.x;
+          if (dist[k] == null) {
+            dist[k] = dist[c.y * cols + c.x] + 1;
+            queue.push(n);
+          }
+        });
+      }
+      return dist;
+    }
+    var player = at(0, rows - 1);
+    var exit = at(cols - 1, 0);
+    var naya = at(Math.floor(cols / 2), Math.floor(rows / 2));
+    if (naya === player || naya === exit) naya = at(cols - 2, rows - 1);
+    setTripGoal("הגיעו לבקבוק בלי לתפוס את נאיה! אם תופסים אותה היא בוכה");
+    var boardHtml = '<div class="mazeWrap"><div class="mazeBoard" id="mazeBoard" ' +
+      'style="grid-template-columns:repeat(' + cols + ',1fr);' +
+      "aspect-ratio:" + cols + "/" + rows + ';">';
+    cells.forEach(function(c){
+      boardHtml += '<span class="mazeCell' +
+        (c.wall.n ? " wn" : "") + (c.wall.e ? " we" : "") +
+        (c.wall.s ? " ws" : "") + (c.wall.w ? " ww" : "") + '"></span>';
+    });
+    boardHtml +=
+      '<div class="mazeToken mazeExit" id="mazeExit">' + toySvg("bottle") + "</div>" +
+      '<div class="mazeToken mazeNaya" id="mazeNaya"><img src="' + FACE_BEFORE +
+      '" alt="נאיה בורחת במבוך" draggable="false" /></div>' +
+      '<div class="mazeToken mazePlayer" id="mazePlayer">' + toySvg("hand") + "</div>" +
+      "</div>" +
+      '<div class="mazePad" aria-label="כפתורי תנועה">' +
+      '<span></span><button type="button" data-move="0,-1" aria-label="למעלה">▲</button><span></span>' +
+      '<button type="button" data-move="-1,0" aria-label="שמאלה">◀</button>' +
+      '<button type="button" data-move="0,1" aria-label="למטה">▼</button>' +
+      '<button type="button" data-move="1,0" aria-label="ימינה">▶</button>' +
+      "</div>" +
+      '<p class="mazeHint">מזיזים עם הכפתורים, החלקה על המבוך או חצים במקלדת</p></div>';
+    tripStageEl.innerHTML = boardHtml;
+    var board = document.getElementById("mazeBoard");
+    var playerEl = document.getElementById("mazePlayer");
+    var nayaEl2 = document.getElementById("mazeNaya");
+    var exitEl = document.getElementById("mazeExit");
+    function place(el, c){
+      el.style.left = ((c.x + 0.5) / cols * 100) + "%";
+      el.style.top = ((c.y + 0.5) / rows * 100) + "%";
+      el.style.width = (92 / cols) + "%";
+    }
+    function paint(){ place(playerEl, player); place(nayaEl2, naya); place(exitEl, exit); }
+    paint();
+    var timer = startTripTimer(26 + d * 3, function(){
+      stageFail("הזמן נגמר בתוך המבוך. נאיה עדיין זוחלת וצוחקת בין הקירות.");
+    });
+    function caughtHer(){
+      nayaEl2.classList.add("tripShake");
+      stageFail("תפסתם את נאיה במבוך והיא בוכה! במבוך הזה צריך להגיע לבקבוק בלי לגעת בה.");
+    }
+    var lastMoveAt = 0;
+    function movePlayer(dx, dy){
+      if (!trip || trip.finished) return;
+      var now = performance.now();
+      if (now - lastMoveAt < 120) return;
+      var side = dy < 0 ? "n" : dy > 0 ? "s" : dx > 0 ? "e" : "w";
+      if (player.wall[side]) {
+        sndMiss();
+        board.classList.remove("tripShake");
+        void board.offsetWidth;
+        board.classList.add("tripShake");
+        return;
+      }
+      lastMoveAt = now;
+      ensureAudio();
+      player = at(player.x + dx, player.y + dy);
+      sndPop();
+      paint();
+      if (player === naya) { caughtHer(); return; }
+      if (player === exit) {
+        stageSucceed(tripPoints(d, timer),
+          "הגעתם לבקבוק ונאיה עדיין חופשייה וצוחקת במבוך. איזו עדינות!");
+      }
+    }
+    tripStageEl.querySelectorAll("[data-move]").forEach(function(btn){
+      btn.addEventListener("pointerdown", function(e){
+        e.preventDefault();
+        var parts = btn.getAttribute("data-move").split(",");
+        movePlayer(parseInt(parts[0], 10), parseInt(parts[1], 10));
+      });
+    });
+    var touchStart = null;
+    board.addEventListener("pointerdown", function(e){
+      touchStart = { x: e.clientX, y: e.clientY };
+    });
+    board.addEventListener("pointerup", function(e){
+      if (!touchStart) return;
+      var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.hypot(dx, dy) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) movePlayer(dx > 0 ? 1 : -1, 0);
+      else movePlayer(0, dy > 0 ? 1 : -1);
+    });
+    function onKey(e){
+      var map = { ArrowUp: [0, -1], ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+      if (!map[e.key] || !board.isConnected) return;
+      e.preventDefault();
+      movePlayer(map[e.key][0], map[e.key][1]);
+    }
+    document.addEventListener("keydown", onKey);
+    tripEvery(400, function(){
+      if (!board.isConnected) document.removeEventListener("keydown", onKey);
+    });
+    /* Naya flees: each step she takes the open neighbor farthest
+       (by maze distance) from the player, with a little randomness
+       so she does not feel like a robot. */
+    tripEvery(Math.max(300, 560 - d * 30), function(){
+      if (!trip || trip.finished) return;
+      var dist = bfsFrom(player);
+      var opts = openNeighbors(naya);
+      if (!opts.length) return;
+      opts.sort(function(a, b){
+        var da = (dist[a.y * cols + a.x] || 0) + Math.random() * 1.6;
+        var db = (dist[b.y * cols + b.x] || 0) + Math.random() * 1.6;
+        return db - da;
+      });
+      var next = opts[0];
+      var distNow = dist[naya.y * cols + naya.x] || 0;
+      var distNext = dist[next.y * cols + next.x] || 0;
+      if (distNext < distNow && distNow > 2 && Math.random() < 0.6) return;
+      naya = next;
+      paint();
+      if (naya === player) caughtHer();
+    });
+  }
+
+
+  /* ----- stage: bottle timing, stop the needle in the green ----- */
+  function playBottle(d){
+    var successes = 0, misses = 0, pos = 0, dir = 1, zoneStart = 0.4, zoneW = 0.2;
+    var speed = 0.55 + d * 0.055; /* bar widths per second */
+    setTripGoal("עצרו את המחט באזור הירוק: 0 מתוך 3");
+    tripStageEl.innerHTML =
+      '<div class="tripCenter">' +
+      '<div class="bottleFillWrap"><div class="bottleFillIcon" id="bottleIcon">' +
+      toySvg("bottle") + '</div><div class="bottleFillBar">' +
+      '<div id="bottleFill"></div></div></div>' +
+      '<p class="tripPrompt">ממלאים בקבוק לנאיה<small>לחצו בדיוק כשהמחט באזור הירוק. כל הצלחה מהירה יותר!</small></p>' +
+      '<div class="bottleMeter" id="bottleMeter">' +
+      '<div class="bottleZone" id="bottleZone"></div>' +
+      '<div class="bottleNeedle" id="bottleNeedle"></div></div>' +
+      '<div class="reactMarks" id="bottleMarks">' +
+      '<span class="reactMark"></span><span class="reactMark"></span>' +
+      '<span class="reactMark"></span></div>' +
+      '<button class="bigBtn tripBigBtn" id="bottleStopBtn" type="button">עצור!</button></div>';
+    var needle = document.getElementById("bottleNeedle");
+    var zone = document.getElementById("bottleZone");
+    var meter = document.getElementById("bottleMeter");
+    var marks = document.querySelectorAll("#bottleMarks .reactMark");
+    var fill = document.getElementById("bottleFill");
+    var timer = startTripTimer(34 - d, function(){
+      stageFail("הבקבוק עדיין לא מלא ונאיה רעבה. הצלחתם " + successes +
+        " פעמים מתוך 3.");
+    });
+    function newZone(){
+      zoneW = Math.max(0.09, 0.24 - d * 0.012 - successes * 0.03);
+      zoneStart = 0.06 + Math.random() * (0.88 - zoneW);
+      zone.style.left = (zoneStart * 100) + "%";
+      zone.style.width = (zoneW * 100) + "%";
+    }
+    newZone();
+    var lastTick = performance.now();
+    tripEvery(30, function(){
+      var now = performance.now();
+      var dt = Math.min(0.08, (now - lastTick) / 1000);
+      lastTick = now;
+      pos += dir * speed * dt;
+      if (pos >= 1) { pos = 1; dir = -1; }
+      if (pos <= 0) { pos = 0; dir = 1; }
+      needle.style.left = (pos * 100) + "%";
+    });
+    function stopNeedle(){
+      if (!trip || trip.finished) return;
+      ensureAudio();
+      if (pos >= zoneStart && pos <= zoneStart + zoneW) {
+        successes++;
+        sndHeart();
+        marks[successes - 1].className = "reactMark ok";
+        marks[successes - 1].textContent = "✓";
+        fill.style.width = (successes / 3 * 100) + "%";
+        setTripGoal("עצרו את המחט באזור הירוק: " + successes + " מתוך 3");
+        if (successes >= 3) {
+          tripAfter(350, function(){
+            stageSucceed(tripPoints(d, timer),
+              "הבקבוק מלא בדיוק במידה. נאיה שותה ומחייכת!");
+          });
+          return;
+        }
+        speed *= 1.32;
+        newZone();
+      } else {
+        misses++;
+        sndMiss();
+        meter.classList.remove("tripShake");
+        void meter.offsetWidth;
+        meter.classList.add("tripShake");
+        timer.cut(2);
+        setTripGoal("פספסתם את הירוק! ירדו 2 שניות · הצלחתם " +
+          successes + " מתוך 3");
+        if (misses >= 4)
+          stageFail("החלב נשפך על הרצפה. נאיה מחכה לבקבוק חדש ומנסים שוב.");
+      }
+    }
+    document.getElementById("bottleStopBtn")
+      .addEventListener("pointerdown", function(e){
+        e.preventDefault(); stopNeedle();
+      });
+    meter.addEventListener("pointerdown", function(e){
+      e.preventDefault(); stopNeedle();
+    });
+  }
+
+  /* ----- stage: pop only the pink soap bubbles ----- */
+  function playPinkBubbles(d){
+    var target = 7 + d, popped = 0, blues = 0;
+    setTripGoal("פוצצו רק בועות ורודות: 0 מתוך " + target);
+    tripStageEl.innerHTML =
+      '<div class="tripArena" id="pinkArena">' +
+      '<div class="arenaHint">ורוד כן, כחול לא!</div></div>';
+    var arena = document.getElementById("pinkArena");
+    var timer = startTripTimer(26, function(){
+      stageFail("הבועות הוורודות ברחו. פוצצתם " + popped +
+        " מתוך " + target + ".");
+    });
+    var riseMs = Math.max(2100, 3600 - d * 180);
+    function spawn(){
+      if (!arena.isConnected) return;
+      var pink = Math.random() < 0.62;
+      var size = Math.max(54, 88 - d * 4) + Math.random() * 20;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tripBubble " + (pink ? "bubblePink" : "bubbleBlue");
+      b.setAttribute("aria-label", pink ? "בועה ורודה" : "בועה כחולה");
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      var baseLeft = 8 + Math.random() * 84;
+      b.style.left = baseLeft + "%";
+      b.style.top = "108%";
+      b.innerHTML = toySvg(pink ? "heart" : "star");
+      arena.appendChild(b);
+      var born = performance.now();
+      var wobble = Math.random() * Math.PI * 2;
+      var iv = tripEvery(40, function(){
+        var p = (performance.now() - born) / riseMs;
+        if (p >= 1) { clearInterval(iv); b.remove(); return; }
+        b.style.top = (108 - p * 122) + "%";
+        b.style.left = (baseLeft + Math.sin(wobble + p * 7) * 2.4) + "%";
+      });
+      b.addEventListener("pointerdown", function(e){
+        e.preventDefault();
+        if (b.classList.contains("popped")) return;
+        ensureAudio();
+        b.classList.add("popped");
+        clearInterval(iv);
+        tripAfter(180, function(){ b.remove(); });
+        if (pink) {
+          popped++;
+          sndPop();
+          setTripGoal("פוצצו רק בועות ורודות: " + popped + " מתוך " + target);
+          if (popped >= target)
+            stageSucceed(tripPoints(d, timer),
+              "כל הבועות הוורודות התפוצצו. נאיה מוחאת כפיים!");
+        } else {
+          blues++;
+          sndMiss();
+          timer.cut(3);
+          arena.classList.remove("tripShake");
+          void arena.offsetWidth;
+          arena.classList.add("tripShake");
+          setTripGoal("אוי, בועה כחולה! ירדו 3 שניות · ורודות " +
+            popped + " מתוך " + target);
+          if (blues >= 3)
+            stageFail("שלוש בועות כחולות התפוצצו והסבון בעיניים. שוטפים ומנסים שוב.");
+        }
+      });
+    }
+    spawn();
+    tripEvery(Math.max(400, 700 - d * 36), spawn);
+  }
+
+  /* ----- stage: sort the toys into the right color box ----- */
+  function playSort(d){
+    var items = [
+      { icon: "ball", color: "pink" }, { icon: "rattle", color: "pink" },
+      { icon: "heart", color: "pink" }, { icon: "block", color: "blue" },
+      { icon: "bottle", color: "blue" }, { icon: "block2", color: "green" },
+      { icon: "onesie", color: "green" }, { icon: "duck", color: "yellow" },
+      { icon: "star", color: "yellow" }
+    ];
+    var boxes = [
+      { color: "pink", label: "ורוד", bg: "#ffd9e4", edge: "#e83e72" },
+      { color: "blue", label: "כחול", bg: "#d9ecfb", edge: "#2b7bb5" },
+      { color: "green", label: "ירוק", bg: "#d8f3e3", edge: "#1f9478" },
+      { color: "yellow", label: "צהוב", bg: "#fff0cf", edge: "#e08a00" }
+    ];
+    var rounds = 5 + Math.ceil(d / 2), sorted = 0, current = null;
+    var timer = startTripTimer(35 - d, function(){
+      stageFail("הצעצועים עדיין מפוזרים. מיינתם " + sorted +
+        " מתוך " + rounds + ".");
+    });
+    function round(){
+      current = items[Math.floor(Math.random() * items.length)];
+      setTripGoal("מיינו צעצועים לפי צבע: " + sorted + " מתוך " + rounds);
+      tripStageEl.innerHTML =
+        '<div class="sortWrap"><p class="tripPrompt">לאיזו קופסה שייך הצעצוע?' +
+        "<small>לחצו על הקופסה בצבע המתאים</small></p>" +
+        '<div class="sortToy tripPop">' + toySvg(current.icon) + "</div>" +
+        '<div class="sortBoxes">' +
+        boxes.map(function(box){
+          return '<button class="sortBox" type="button" data-color="' +
+            box.color + '" style="background:' + box.bg +
+            ";border-color:" + box.edge + '" aria-label="קופסה ' +
+            box.label + '"><span class="sortBoxLid" style="background:' +
+            box.edge + '"></span><span>' + box.label + "</span></button>";
+        }).join("") + "</div></div>";
+      tripStageEl.querySelectorAll(".sortBox").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          ensureAudio();
+          if (btn.getAttribute("data-color") === current.color) {
+            sorted++;
+            sndPop();
+            btn.classList.add("tripPop");
+            if (sorted >= rounds) {
+              tripAfter(300, function(){
+                stageSucceed(tripPoints(d, timer),
+                  "כל הצעצועים בקופסאות הנכונות. החדר של נאיה מסודר!");
+              });
+            } else tripAfter(220, round);
+          } else {
+            sndMiss();
+            btn.classList.remove("tripShake");
+            void btn.offsetWidth;
+            btn.classList.add("tripShake");
+            timer.cut(2);
+            setTripGoal("צבע לא נכון! ירדו 2 שניות · מיינתם " +
+              sorted + " מתוך " + rounds);
+          }
+        });
+      });
+    }
+    round();
+  }
+
+  /* ----- stage: peekaboo, find Naya among 6 hiding spots ----- */
+  function playPeekaboo(d){
+    var rounds = 4 + Math.ceil(d / 2), found = 0, nayaAt = -1, revealed = false;
+    var spots = ["curtain", "box", "blanket", "curtain", "box", "blanket"];
+    var timer = startTripTimer(35 - d, function(){
+      stageFail("נאיה עדיין מתחבאת וצוחקת. מצאתם אותה " + found +
+        " פעמים מתוך " + rounds + ".");
+    });
+    function spotSvg(kind){
+      if (kind === "curtain")
+        return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="8" width="84" height="8" rx="4" fill="#c98d5e"/><path d="M14 16 Q24 50 14 92 L44 92 Q38 50 44 16Z" fill="#ff8fab"/><path d="M86 16 Q76 50 86 92 L56 92 Q62 50 56 16Z" fill="#e83e72"/></svg>';
+      if (kind === "box")
+        return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 38 L50 24 L86 38 L86 86 L14 86Z" fill="#e8b06a"/><path d="M14 38 L50 52 L86 38 L50 24Z" fill="#f4cd8f"/><path d="M50 52 L50 86" stroke="#c98d5e" stroke-width="4"/><path d="M14 38 L4 26 L34 18 L50 24Z" fill="#d99a4e"/><path d="M86 38 L96 26 L66 18 L50 24Z" fill="#d99a4e"/></svg>';
+      return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 92 Q6 40 50 34 Q94 40 90 92Z" fill="#7be0c3"/><circle cx="34" cy="62" r="7" fill="#fff" opacity=".65"/><circle cx="64" cy="76" r="6" fill="#fff" opacity=".65"/><circle cx="58" cy="50" r="5" fill="#fff" opacity=".65"/><path d="M10 92 L90 92" stroke="#2ea887" stroke-width="6" stroke-linecap="round"/></svg>';
+    }
+    function round(){
+      revealed = false;
+      nayaAt = Math.floor(Math.random() * 6);
+      setTripGoal("קוקו! מצאו את נאיה: " + found + " מתוך " + rounds);
+      tripStageEl.innerHTML =
+        '<p class="tripPrompt">איפה נאיה מתחבאת?<small>הקשיבו לצחוק וחפשו את המקום שמתנדנד</small></p>' +
+        '<div class="tripGrid peekGrid">' +
+        spots.map(function(kind, i){
+          return '<button class="tripCellBtn tc' + (i % 4) +
+            ' peekSpot" type="button" data-at="' + i +
+            '" aria-label="מקום מחבוא">' + spotSvg(kind) + "</button>";
+        }).join("") + "</div>";
+      var btns = tripStageEl.querySelectorAll(".peekSpot");
+      /* her giggle gives her away: that spot wiggles briefly */
+      tripAfter(350, function(){
+        if (revealed) return;
+        btns[nayaAt].classList.add("giggling");
+        sndGiggle();
+        tripAfter(Math.max(650, 1500 - d * 95), function(){
+          btns[nayaAt].classList.remove("giggling");
+        });
+      });
+      btns.forEach(function(btn){
+        btn.addEventListener("click", function(){
+          if (revealed) return;
+          ensureAudio();
+          var at = parseInt(btn.getAttribute("data-at"), 10);
+          if (at === nayaAt) {
+            revealed = true;
+            found++;
+            btn.innerHTML = '<img class="cellFace" src="' + FACE_CAUGHT +
+              '" alt="נאיה" draggable="false" />';
+            btn.classList.add("tripPop");
+            sndGiggle();
+            setTripGoal("קוקו! מצאתם אותה " + found + " מתוך " + rounds);
+            if (found >= rounds) {
+              tripAfter(450, function(){
+                stageSucceed(tripPoints(d, timer),
+                  "קוקו! מצאתם את נאיה בכל המחבואים. היא צוחקת בלי הפסקה!");
+              });
+            } else tripAfter(650, round);
+          } else {
+            sndMiss();
+            btn.innerHTML = toySvg(
+              TRIP_TOYS[Math.floor(Math.random() * TRIP_TOYS.length)]);
+            btn.classList.add("tripShake");
+            timer.cut(2);
+            setTripGoal("שם יש רק צעצוע! ירדו 2 שניות · מצאתם " +
+              found + " מתוך " + rounds);
+          }
+        });
+      });
+    }
+    round();
+  }
+
+  /* ----- stage: catch falling pacifiers, avoid the socks ----- */
+  function playPacifiers(d){
+    var target = 6 + d, caught = 0, socks = 0;
+    setTripGoal("תפסו מוצצים בסל: 0 מתוך " + target + " · לא לתפוס גרביים!");
+    tripStageEl.innerHTML =
+      '<div class="tripArena" id="pacArena">' +
+      '<div class="tripBasket" id="pacBasket" style="left:50%">' +
+      toySvg("basket") + "</div>" +
+      '<div class="arenaHint">הזיזו את הסל ימינה ושמאלה</div></div>';
+    var arena = document.getElementById("pacArena");
+    var basket = document.getElementById("pacBasket");
+    var basketX = 0.5, items = [];
+    var timer = startTripTimer(27, function(){
+      stageFail("המוצצים התפזרו על הרצפה. תפסתם " + caught +
+        " מתוך " + target + ".");
+    });
+    function moveBasket(e){
+      var r = arena.getBoundingClientRect();
+      basketX = Math.min(0.92, Math.max(0.08, (e.clientX - r.left) / r.width));
+      basket.style.left = (basketX * 100) + "%";
+    }
+    arena.addEventListener("pointermove", moveBasket);
+    arena.addEventListener("pointerdown", function(e){
+      ensureAudio(); moveBasket(e);
+    });
+    var fallSpeed = 0.32 + d * 0.03;
+    function spawn(){
+      if (!arena.isConnected) return;
+      var isSock = Math.random() < 0.22 + d * 0.014;
+      var el = document.createElement("div");
+      el.className = "fallItem";
+      el.innerHTML = toySvg(isSock ? "sock" : "pacifier");
+      var item = { el: el, sock: isSock,
+        x: 0.08 + Math.random() * 0.84, y: -0.06,
+        sway: Math.random() * Math.PI * 2 };
+      el.style.left = (item.x * 100) + "%";
+      el.style.top = (item.y * 100) + "%";
+      arena.appendChild(el);
+      items.push(item);
+    }
+    spawn();
+    tripEvery(Math.max(420, 760 - d * 40), spawn);
+    var lastTick = performance.now();
+    tripEvery(40, function(){
+      var now = performance.now();
+      var dt = Math.min(0.09, (now - lastTick) / 1000);
+      lastTick = now;
+      var basketHalf = 62 / Math.max(280, arena.clientWidth);
+      items = items.filter(function(item){
+        item.y += fallSpeed * dt;
+        item.sway += dt * 3.4;
+        var x = item.x + Math.sin(item.sway) * 0.012;
+        item.el.style.left = (x * 100) + "%";
+        item.el.style.top = (item.y * 100) + "%";
+        if (item.y > 0.86 && item.y < 1.0 &&
+            Math.abs(x - basketX) <= basketHalf) {
+          item.el.remove();
+          if (item.sock) {
+            socks++;
+            caught = Math.max(0, caught - 1);
+            sndMiss();
+            arena.classList.remove("tripShake");
+            void arena.offsetWidth;
+            arena.classList.add("tripShake");
+            setTripGoal("איכס, גרב בסל! מוצצים " + caught +
+              " מתוך " + target);
+            if (socks >= 3)
+              stageFail("שלושה גרביים בסל והמוצצים מלוכלכים. מכבסים ומנסים שוב.");
+          } else {
+            caught++;
+            sndPop();
+            setTripGoal("תפסו מוצצים בסל: " + caught + " מתוך " +
+              target + " · לא לתפוס גרביים!");
+            if (caught >= target)
+              stageSucceed(tripPoints(d, timer),
+                "הסל מלא במוצצים נקיים. נאיה רגועה ומחייכת!");
+          }
+          return false;
+        }
+        if (item.y > 1.08) { item.el.remove(); return false; }
+        return true;
+      });
+    });
+  }
+
+  var TRIP_GAMES = [
+    { id: "memory", icon: "bear", title: "זיכרון הצעצועים",
+      desc: function(d){
+        var pairs = d <= 2 ? 3 : d <= 5 ? 4 : 6;
+        return "הצעצועים של נאיה התערבבו. הפכו קלפים ומצאו <b>" + pairs +
+          " זוגות</b> לפני שהזמן נגמר.";
+      }, play: playMemory },
+    { id: "whack", icon: "hammer", title: "פטיש העכברים",
+      desc: function(d){
+        return "יש לכם <b>25 שניות</b> להכות בפטיש בראש של <b>" + (9 + d) +
+          " עכברים</b> מתוך 9 החורים. אבל שימו לב: אם מכים בנאיה, מפסידים את השלב!";
+      }, play: playWhack },
+    { id: "maze", icon: "bottle", title: "המבוך של נאיה",
+      desc: function(){
+        return "מזיזים את היד במבוך קצר ומגיעים לבקבוק. נאיה בורחת מכם " +
+          "בין הקירות, ואם <b>תופסים אותה היא בוכה ומפסידים</b> את השלב!";
+      }, play: playMaze },
+    { id: "find", icon: "duck", title: "איפה נאיה?",
+      desc: function(d){
+        return "נאיה מתחבאת בין הצעצועים. מצאו אותה <b>" +
+          (3 + Math.ceil(d / 2)) + " פעמים</b>. לחיצה לא נכונה מורידה 2 שניות.";
+      }, play: playFind },
+    { id: "simon", icon: "rattle", title: "מנגינת הצעצועים",
+      desc: function(d){
+        return "הצעצועים מנגנים רצף של <b>" + (3 + Math.ceil(d / 2)) +
+          " צלילים</b>. הקשיבו וחזרו עליו בדיוק. שתי טעויות ומפסידים.";
+      }, play: playSimon },
+    { id: "catch", icon: "basket", title: "סל הצעצועים",
+      desc: function(d){
+        return "צעצועים נופלים מהמדף. תפסו <b>" + (6 + d) +
+          " צעצועים</b> בסל, אבל אל תתפסו את העכבר!";
+      }, play: playCatchToys },
+    { id: "diaper", icon: "diaperClean", title: "החלפת חיתול מהירה",
+      desc: function(){
+        return "יש לכם <b>10 שניות בדיוק</b> להחליף לנאיה חיתול לפי הסדר, " +
+          "אחרת היא בורחת בזחילה!";
+      }, play: playDiaper },
+    { id: "sleep", icon: "heart", title: "מרדימים את נאיה",
+      desc: function(){
+        return "לטפו את נאיה <b>בדיוק 6 פעמים</b>, ליטוף אחד בכל שנייה. " +
+          "אם עוברות <b>2 שניות</b> בלי ליטוף, היא מתעוררת ומפסידים.";
+      }, play: playSleep },
+    { id: "bottle", icon: "bottle", title: "ממלאים בקבוק",
+      desc: function(){
+        return "המחט רצה מצד לצד. עצרו אותה <b>באזור הירוק 3 פעמים</b>, " +
+          "ובכל הצלחה היא תרוץ מהר יותר!";
+      }, play: playBottle },
+    { id: "bubbles", icon: "heart", title: "בועות ורודות",
+      desc: function(d){
+        return "פוצצו <b>" + (7 + d) + " בועות סבון ורודות</b> בלבד. " +
+          "בועה כחולה מורידה זמן, ושלוש כחולות מפסידות את השלב!";
+      }, play: playPinkBubbles },
+    { id: "sort", icon: "block", title: "ממיינים צעצועים",
+      desc: function(d){
+        return "מיינו <b>" + (5 + Math.ceil(d / 2)) +
+          " צעצועים</b> לקופסה בצבע הנכון לפני שהזמן נגמר.";
+      }, play: playSort },
+    { id: "peekaboo", icon: "duck", title: "קוקו!",
+      desc: function(d){
+        return "נאיה מתחבאת באחד מ־<b>6 מקומות</b>. מצאו אותה <b>" +
+          (4 + Math.ceil(d / 2)) + " פעמים</b> לפני שהזמן נגמר. " +
+          "הצחוק שלה יסגיר אותה!";
+      }, play: playPeekaboo },
+    { id: "pacifiers", icon: "pacifier", title: "מוצצים נופלים",
+      desc: function(d){
+        return "תפסו <b>" + (6 + d) + " מוצצים</b> בסל שזז ימינה ושמאלה, " +
+          "אבל אל תתפסו את הגרביים!";
+      }, play: playPacifiers }
+  ];
+
+  /* ---------- PWA (single file, version 3.0) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
@@ -2400,7 +4418,11 @@
     held: function(){ return heldCount(); },
     catchArmed: function(){ return catchArmed; },
     version: function(){ return GAME_VERSION; },
-    tapLockUntil: function(){ return tapLock.until; }
+    tapLockUntil: function(){ return tapLock.until; },
+    startTrip: startTrip,
+    trip: function(){ return trip ? { stage: trip.stage, done: trip.done,
+      lives: trip.lives, score: trip.score,
+      order: trip.order.map(function(g){ return g.id; }) } : null; }
   };
 })();
 </script>
