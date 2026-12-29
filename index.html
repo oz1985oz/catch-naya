@@ -1104,7 +1104,7 @@
     box-shadow:0 0 12px rgba(232,62,114,.7); transform:translateX(-50%);
     pointer-events:none;}
   /* pink / blue bubbles */
-  .tripBubble.bubblePink{
+  .tripBubble.bubblePink{ z-index:3;
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
       rgba(255,183,205,.35) 45%, rgba(255,93,143,.5) 82%);
     border-color:rgba(255,93,143,.75);}
@@ -1137,7 +1137,7 @@
       rgba(255,190,190,.38) 45%, rgba(235,60,60,.52) 82%);
     border-color:rgba(235,60,60,.82);}
   /* rotating balloon: pop it only in the moment the heart shows */
-  .tripBubble.bubbleSpin{
+  .tripBubble.bubbleSpin{ z-index:3;
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.97),
       rgba(255,236,190,.42) 45%, rgba(255,179,64,.55) 82%);
     border-color:rgba(224,138,0,.85);}
@@ -1261,6 +1261,11 @@
     box-shadow:inset 0 2px 6px rgba(0,0,0,.22);}
   .balanceSafe{position:absolute; top:0; bottom:0; left:38%; width:24%;
     border-inline:3px solid rgba(255,255,255,.85);}
+  /* the true fall points, so the meter never lies about where
+     she actually goes over */
+  .balanceFall{position:absolute; top:0; bottom:0; width:4px;
+    margin-left:-2px; background:#d63a5c;
+    box-shadow:0 0 6px rgba(214,58,92,.8);}
   .balanceNeedle{position:absolute; top:-2px; bottom:-2px; width:6px; left:50%;
     border-radius:99px; background:#fff; transform:translateX(-50%);
     box-shadow:0 0 10px rgba(255,255,255,.95), 0 2px 6px rgba(0,0,0,.3);}
@@ -1373,7 +1378,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.13</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.14</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1564,7 +1569,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.13</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.14</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1730,7 +1735,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.13";
+  var GAME_VERSION = "3.14";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3536,6 +3541,13 @@
     cards.forEach(function(c){ c.classList.add("flipped"); });
     var peekSec = Math.max(1.1, 2.5 - d * 0.17);
     setTripTimer(peekSec, peekSec);
+    var peekLeft = peekSec;
+    tripEvery(100, function(){
+      if (lock && peekLeft > 0) {
+        peekLeft = Math.max(0, peekLeft - 0.1);
+        setTripTimer(peekLeft, peekSec);
+      }
+    });
     tripAfter(peekSec * 1000, function(){
       cards.forEach(function(c){ c.classList.remove("flipped"); });
       lock = false;
@@ -3685,7 +3697,18 @@
       });
       if (!free.length) return;
       var hole = free[Math.floor(Math.random() * free.length)];
-      var isNaya = Math.random() < nayaChance;
+      /* supply guarantee, like the bubbles: never let a run of
+         Naya spawns make the target unreachable. If every spawn
+         left (that still leaves time to swing) has to be a mouse
+         for the target to stay possible, this one is a mouse. */
+      var liveMice = holes.filter(function(h){
+        return h.classList.contains("up") &&
+          h.getAttribute("data-who") === "mouse";
+      }).length;
+      var spawnsLeftAfter = Math.floor(
+        Math.max(0, timer.left() * 1000 - 450) / spawnMs);
+      var mustBeMouse = (target - hits - liveMice) > spawnsLeftAfter;
+      var isNaya = !mustBeMouse && Math.random() < nayaChance;
       hole.setAttribute("data-who", isNaya ? "naya" : "mouse");
       hole.querySelector(".whackCritter").innerHTML = isNaya
         ? '<img class="cellFace" src="' + FACE_BEFORE +
@@ -3928,9 +3951,17 @@
       ensureAudio(); moveBasket(e);
     });
     var fallSpeed = 0.30 + d * 0.028; /* arena heights per second */
+    var spawnMs = Math.max(620, 1080 - d * 52);
     function spawn(){
       if (!arena.isConnected) return;
-      var isMouse = Math.random() < 0.11 + d * 0.01;
+      /* supply guarantee: if every spawn that can still land
+         before the clock ends has to be a toy, this one is a toy,
+         so a mouse streak can never starve the target */
+      var liveToys = items.filter(function(it){ return !it.mouse; }).length;
+      var spawnsLeftAfter = Math.floor(Math.max(0,
+        (timer.left() - 0.92 / fallSpeed) * 1000) / spawnMs);
+      var mustBeToy = (target - caught - liveToys) > spawnsLeftAfter;
+      var isMouse = !mustBeToy && Math.random() < 0.11 + d * 0.01;
       var el = document.createElement("div");
       el.className = "fallItem";
       el.innerHTML = toySvg(isMouse ? "mouse"
@@ -3946,13 +3977,16 @@
       items.push(item);
     }
     spawn();
-    tripEvery(Math.max(620, 1080 - d * 52), spawn);
+    tripEvery(spawnMs, spawn);
     var lastTick = performance.now();
     tripEvery(40, function(){
       var now = performance.now();
       var dt = Math.min(0.09, (now - lastTick) / 1000);
       lastTick = now;
-      var basketHalf = 44 / Math.max(280, arena.clientWidth);
+      /* catch width matches the basket you see (minus the rim),
+         so a toy that visually lands in the basket always counts */
+      var basketHalf = Math.max(30, basket.clientWidth / 2 - 5) /
+        Math.max(280, arena.clientWidth);
       items = items.filter(function(item){
         if (!trip || trip.finished) { item.el.remove(); return false; }
         item.y += fallSpeed * dt;
@@ -4027,9 +4061,10 @@
       { id: "x-car", icon: "car", label: "מכונית" }
     ];
     var at = 0, wrongs = 0;
-    setTripGoal("החליפו חיתול ב־8 שניות לפני שנאיה בורחת!");
-    var timer = startTripTimer(8, function(){
-      stageFail("עברו 8 שניות ונאיה ברחה בזחילה עם חצי חיתול. תופסים אותה ומנסים שוב.");
+    var diaperSec = d <= 2 ? 6.5 : d <= 5 ? 7 : 7.5;
+    setTripGoal("החליפו חיתול ב־" + diaperSec + " שניות לפני שנאיה בורחת!");
+    var timer = startTripTimer(diaperSec, function(){
+      stageFail("עברו " + diaperSec + " שניות ונאיה ברחה בזחילה עם חצי חיתול. תופסים אותה ומנסים שוב.");
     });
     function bodySvg(){
       var diaperFill = at === 0 ? "#f3e2c7"
@@ -4109,7 +4144,7 @@
     function updateEscape(){
       var fill = document.getElementById("escapeFill");
       if (!fill) return;
-      var pct = Math.min(100, (8 - timer.left()) / 8 * 100 + wrongs * 9);
+      var pct = Math.min(100, (diaperSec - timer.left()) / diaperSec * 100 + wrongs * 9);
       fill.style.width = pct + "%";
     }
     tripEvery(200, updateEscape);
@@ -4294,8 +4329,47 @@
       nxt.seen = true;
       stack.push(nxt);
     }
+    /* braid the maze: knock a wall out of most dead ends so there
+       is usually a loop to escape through. In a perfect maze a
+       dead end is a guaranteed head-on collision with Naya coming
+       up the only corridor behind you, with no move that saves
+       you; with loops, meeting her is your mistake, not the
+       maze's. The start and exit cells keep their shape. */
+    cells.forEach(function(c){
+      var open = dirs.filter(function(dir){ return !c.wall[dir.side]; });
+      if (open.length !== 1 || Math.random() < 0.3) return;
+      if ((c.x === 0 && c.y === rows - 1) ||
+          (c.x === cols - 1 && c.y === 0)) return;
+      var closed = dirs.filter(function(dir){
+        return c.wall[dir.side] && at(c.x + dir.dx, c.y + dir.dy);
+      });
+      if (!closed.length) return;
+      var knock = closed[Math.floor(Math.random() * closed.length)];
+      c.wall[knock.side] = false;
+      at(c.x + knock.dx, c.y + knock.dy).wall[knock.opp] = false;
+    });
     var player = at(0, rows - 1);
     var exit = at(cols - 1, 0);
+    /* shortest path length, so the clock fits the maze that was
+       actually drawn instead of a fixed guess: a long draw gets
+       more time, a short draw does not get dead time */
+    var pathLen = (function(){
+      var seen = {}, queue = [[player, 0]];
+      seen[player.y * cols + player.x] = true;
+      while (queue.length) {
+        var cur = queue.shift();
+        if (cur[0] === exit) return cur[1];
+        dirs.forEach(function(dir){
+          if (cur[0].wall[dir.side]) return;
+          var n = at(cur[0].x + dir.dx, cur[0].y + dir.dy);
+          if (n && !seen[n.y * cols + n.x]) {
+            seen[n.y * cols + n.x] = true;
+            queue.push([n, cur[1] + 1]);
+          }
+        });
+      }
+      return cols + rows;
+    })();
     /* Naya starts right behind you and crawls along your exact path.
        She never stops to wait: stand still and she keeps coming
        until she reaches the hand, and she crawls a bit faster at
@@ -4348,7 +4422,8 @@
     }
     function paint(){ place(playerEl, player); place(nayaEl2, naya); place(exitEl, exit); }
     paint();
-    var timer = startTripTimer(10 + d * 1.25, function(){
+    var timer = startTripTimer(
+      Math.max(9, Math.min(21, 5 + pathLen * 0.45)), function(){
       stageFail("הזמן נגמר בתוך המבוך. נאיה עדיין זוחלת אחריכם בין הקירות.");
     });
     var lastMoveAt = 0;
@@ -4474,7 +4549,13 @@
   function playBottle(d){
     var successes = 0, misses = 0, pos = 0, dir = 1, zoneStart = 0.4, zoneW = 0.2;
     var bottleDone = false;
-    var speed = 0.52 + d * 0.05; /* bar widths per second */
+    /* needle speed and zone shrink are tuned together so the
+       time the needle spends inside the green stays a fair
+       timing window at every level: it still shrinks hard after
+       every success (about 460ms down to 210ms at level 1, about
+       200ms down to 90ms at level 8) instead of collapsing to
+       the ~40ms the old numbers gave on the last stop */
+    var speed = 0.48 + d * 0.035; /* bar widths per second */
     setTripGoal("עצרו את המחט באזור הירוק: 0 מתוך 3");
     tripStageEl.innerHTML =
       '<div class="tripCenter">' +
@@ -4494,21 +4575,21 @@
     var meter = document.getElementById("bottleMeter");
     var marks = document.querySelectorAll("#bottleMarks .reactMark");
     var fill = document.getElementById("bottleFill");
-    var timer = startTripTimer(15 - d * 0.6, function(){
+    var timer = startTripTimer(13 - d * 0.5, function(){
       stageFail("הבקבוק עדיין לא מלא ונאיה רעבה. הצלחתם " + successes +
         " פעמים מתוך 3.");
     });
     function newZone(){
       /* the green shrinks hard after every success: roughly a
          quarter of the bar, then a sixth, then a sliver */
-      zoneW = Math.max(0.055, 0.25 - d * 0.012 - successes * 0.06);
+      zoneW = Math.max(0.08, 0.25 - d * 0.012 - successes * 0.055);
       zoneStart = 0.06 + Math.random() * (0.88 - zoneW);
       zone.style.left = (zoneStart * 100) + "%";
       zone.style.width = (zoneW * 100) + "%";
     }
     newZone();
     var lastTick = performance.now();
-    tripEvery(30, function(){
+    tripEvery(16, function(){
       var now = performance.now();
       var dt = Math.min(0.08, (now - lastTick) / 1000);
       lastTick = now;
@@ -4535,7 +4616,7 @@
           });
           return;
         }
-        speed *= 1.18;
+        speed *= 1.08;
         newZone();
       } else {
         misses++;
@@ -4682,6 +4763,12 @@
         }
         lastBubbleTick = nowBubble;
         var p = (nowBubble - born) / riseMs;
+        if (kind === "pink" && p >= 0.82 && !pinkSettled) {
+          /* nearly out of reach at the top: stop counting it as
+             supply now, so the replacement pink is already on its
+             way up instead of the floor dipping while it escapes */
+          settlePink(); ensureSupply();
+        }
         if (p >= 1) {
           clearInterval(iv); b.remove();
           settlePink(); ensureSupply();
@@ -4749,7 +4836,10 @@
     var beats = 4 + Math.ceil(d / 2);
     var tempo = Math.max(0.62, 1 - d * 0.045); /* faster every level */
     var gaps = []; /* ms between beats */
-    var choices = [430, 660, 920];
+    /* gaps are spaced wide apart and the tolerance is proportional,
+       so at the fast levels a medium gap can no longer pass as a
+       short one the way the old 170ms floor allowed */
+    var choices = [400, 700, 1050];
     for (var i = 0; i < beats - 1; i++)
       gaps.push(Math.round(choices[Math.floor(Math.random() * 3)] * tempo));
     var mistakes = 0, listening = false, taps = [], lastTapAt = 0;
@@ -4771,7 +4861,11 @@
     var prompt = document.getElementById("clapPrompt");
     var hint = document.getElementById("clapHint");
     var dots = scene.querySelectorAll(".clapDots span");
-    var timer = startTripTimer(24 - d, function(){
+    /* the clock fits the drawn rhythm: playback plus your repeat,
+       with room for one replay after a mistake, not 16-23 seconds
+       of dead time around a 7 second rhythm */
+    var sumGapsSec = gaps.reduce(function(a, b){ return a + b; }, 0) / 1000;
+    var timer = startTripTimer(3 + sumGapsSec * 2.6, function(){
       stageFail("הקצב התבלבל ונאיה מוחאת לבד. מנסים שוב מההתחלה.");
     });
     function paintDots(doneCount){
@@ -4818,7 +4912,7 @@
       if (taps.length > 0) {
         var gap = now - lastTapAt;
         var want = gaps[taps.length - 1];
-        var tolerance = Math.max(170, want * 0.3);
+        var tolerance = Math.max(105, want * 0.24);
         if (Math.abs(gap - want) > tolerance) {
           mistakes++;
           sndMiss();
@@ -4880,7 +4974,7 @@
     var stackEl = document.getElementById("towerStack");
     var movingEl = document.getElementById("towerMoving");
     var colors = ["#ff8fab", "#4aa8e0", "#3ec6a7", "#ffb340", "#b388ff"];
-    var timer = startTripTimer(21 - d, function(){
+    var timer = startTripTimer(6 + need * 1.15 - d * 0.3, function(){
       stageFail("המגדל עוד לא גמור ונאיה כבר רוצה להפיל אותו. בניתם " +
         placed + " מתוך " + need + " קוביות.");
     });
@@ -4933,12 +5027,12 @@
       var targetBottom = 26 + stack.length * blockH();
       movingEl.style.transition = "top .26s ease-in, transform .26s ease-in, opacity .26s ease-in";
       movingEl.style.top = (arena.clientHeight - targetBottom - (blockH() - 4)) + "px";
-      if (overlap < 5) {
+      if (overlap < 6.5) {
         movingEl.style.transform = "rotate(" + (moving.x < top.x ? -24 : 24) + "deg) translateY(46px)";
         movingEl.style.opacity = "0";
       }
       tripAfter(300, function(){
-        if (overlap < 5) {
+        if (overlap < 6.5) {
           misses++;
           sndMiss();
           arena.classList.remove("tripShake");
@@ -4957,7 +5051,7 @@
         /* every placed block is a little narrower than the one below,
            so the tower gets harder even on perfect drops */
         var baseW = perfect ? top.w : overlap;
-        var newW = Math.max(11, baseW * 0.93);
+        var newW = Math.max(9, baseW * 0.90);
         var baseX = perfect ? top.x : left;
         stack.push({ x: baseX + (baseW - newW) / 2, w: newW });
         speed *= 1.05;
@@ -5020,9 +5114,16 @@
       ensureAudio(); moveBasket(e);
     });
     var fallSpeed = 0.32 + d * 0.03;
+    var spawnMs = Math.max(620, 1060 - d * 50);
     function spawn(){
       if (!arena.isConnected) return;
-      var isSock = Math.random() < 0.16 + d * 0.012;
+      /* supply guarantee, same as the toy basket: a sock streak
+         can never make the target unreachable before the clock */
+      var livePac = items.filter(function(it){ return !it.sock; }).length;
+      var spawnsLeftAfter = Math.floor(Math.max(0,
+        (timer.left() - 0.92 / fallSpeed) * 1000) / spawnMs);
+      var mustBePac = (target - caught - livePac) > spawnsLeftAfter;
+      var isSock = !mustBePac && Math.random() < 0.16 + d * 0.012;
       var el = document.createElement("div");
       el.className = "fallItem";
       el.innerHTML = toySvg(isSock ? "sock" : "pacifier");
@@ -5035,13 +5136,14 @@
       items.push(item);
     }
     spawn();
-    tripEvery(Math.max(620, 1060 - d * 50), spawn);
+    tripEvery(spawnMs, spawn);
     var lastTick = performance.now();
     tripEvery(40, function(){
       var now = performance.now();
       var dt = Math.min(0.09, (now - lastTick) / 1000);
       lastTick = now;
-      var basketHalf = 44 * basketScale / Math.max(280, arena.clientWidth);
+      var basketHalf = Math.max(18, (basket.clientWidth / 2 - 5) *
+        basketScale) / Math.max(280, arena.clientWidth);
       items = items.filter(function(item){
         if (!trip || trip.finished) { item.el.remove(); return false; }
         item.y += fallSpeed * dt;
@@ -5123,7 +5225,13 @@
       '<button class="bigBtn tripBigBtn" id="jumpBtn" type="button">לקפוץ!</button>';
     var arena = document.getElementById("jumpArena");
     var nayaEl3 = document.getElementById("jumpNaya");
-    var timer = startTripTimer(13.5 + d * 0.65, function(){
+    /* the clock is sized to the run itself: the last toy needed
+       spawns, crosses the arena and passes, plus a breath. No
+       dead seconds after the run is already decided, and never
+       less time than the toys need to arrive */
+    var spawnMs = Math.max(1280, 1780 - d * 65);
+    var timer = startTripTimer(
+      (need - 1) * spawnMs / 1000 + 0.98 / speed + 0.9, function(){
       stageFail("נאיה התעייפה מהקפיצות. עברתם " + passed +
         " צעצועים מתוך " + need + ".");
     });
@@ -5144,7 +5252,7 @@
     /* a bit more range between toys: at the top levels the next toy
        used to arrive almost the instant she landed, leaving no
        window to jump again */
-    tripEvery(Math.max(1280, 1780 - d * 65), spawn);
+    tripEvery(spawnMs, spawn);
     function jump(){
       if (!trip || trip.finished || airborne) return;
       ensureAudio();
@@ -5224,7 +5332,7 @@
     var safeHalf = 13 - d * 0.75; /* degrees; the green zone narrows */
     setTripGoal("החזיקו את נאיה עומדת " + needSec + " שניות · זהירות מהרוח!");
     tripStageEl.innerHTML =
-      '<div class="balanceScene" id="balanceScene">' +
+      '<div class="balanceScene" id="balanceScene" tabindex="0">' +
       '<p class="tripPrompt">מאזנים את נאיה' +
       "<small>היא מתנדנדת ורוחות פתאומיות מנסות להפיל אותה! לחצו ימינה או שמאלה כדי שלא תיפול</small></p>" +
       '<div class="balanceStage">' +
@@ -5233,6 +5341,8 @@
       '<span class="balanceBody"></span></div>' +
       '<div class="balanceBeam"></div></div>' +
       '<div class="balanceMeter"><div class="balanceSafe" id="balanceSafe"></div>' +
+      '<span class="balanceFall" style="left:' + ((45 - 37) / 90 * 100) + '%"></span>' +
+      '<span class="balanceFall" style="left:' + ((45 + 37) / 90 * 100) + '%"></span>' +
       '<div class="balanceNeedle" id="balanceNeedle"></div></div>' +
       '<div class="balanceWind" id="balanceWind" aria-live="polite"></div>' +
       '<div class="balanceBtns">' +
@@ -5258,7 +5368,10 @@
       if (now - lastPushAt < 170) return; /* no spam-tapping her upright */
       lastPushAt = now;
       ensureAudio();
-      vel += dir * 46;
+      /* a gentler push than the old 46: one tap used to throw her
+         past center and out the other side, so correcting a lean
+         created the next one */
+      vel += dir * 32;
       sndPop();
     }
     document.getElementById("balanceLeft")
@@ -5290,7 +5403,7 @@
         tone(392, 587, 0.3, "sine", 0.1);
       }
       if (elapsed >= gustAt) {
-        vel += gustDir * (10 + d * 2.7);
+        vel += gustDir * (9 + d * 2.3);
         windEl.classList.remove("show");
         gustAt = elapsed + Math.max(1.5, 2.9 - d * 0.16) + Math.random() * 1.1;
         gustDir = Math.random() < 0.5 ? -1 : 1;
@@ -5298,8 +5411,11 @@
       }
       /* inverted pendulum: the more she tilts, the faster she falls,
          plus a wandering push that grows with the level */
-      torque += (Math.random() - 0.5) * (235 + d * 44) * dt;
-      torque = Math.max(-(33 + d * 7.5), Math.min(33 + d * 7.5, torque));
+      /* the wandering push is scaled so the late stages are hard
+         but survivable: with the old torque the final stage fell
+         almost no matter how well you played */
+      torque += (Math.random() - 0.5) * (150 + d * 30) * dt;
+      torque = Math.max(-(22 + d * 5), Math.min(22 + d * 5, torque));
       vel += (angle * (0.72 + d * 0.135) + torque) * dt;
       vel *= Math.pow(0.5, dt);
       angle += vel * dt;
@@ -5365,8 +5481,9 @@
           "בסל ומפסידים מיד!";
       }, play: playCatchToys },
     { id: "diaper", icon: "diaperClean", title: "החלפת חיתול מהירה",
-      desc: function(){
-        return "יש לכם <b>8 שניות בדיוק</b> להחליף לנאיה חיתול לפי הסדר, " +
+      desc: function(d){
+        return "יש לכם <b>" + (d <= 2 ? "6.5" : d <= 5 ? "7" : "7.5") +
+          " שניות בדיוק</b> להחליף לנאיה חיתול לפי הסדר, " +
           "אחרת היא בורחת בזחילה! שני פריטים לא נכונים וגם מפסידים.";
       }, play: playDiaper },
     { id: "sleep", icon: "heart", title: "מרדימים את נאיה",
@@ -5436,7 +5553,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.13) ----------
+  /* ---------- PWA (single file, version 3.14) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
