@@ -1391,7 +1391,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.15</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.17</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1582,7 +1582,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.15</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.17</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1748,7 +1748,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.15";
+  var GAME_VERSION = "3.17";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2728,28 +2728,13 @@
     try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
     return false;
   }
-  /* Private start tracking for the sheet owner only: every round that
-     actually starts leaves a score-0 row marked "לא סיים", with a
-     unique session id in final_speed. normalizeLbRows filters out
-     score 0, so these rows never reach the leaderboard UI. This is
-     fire-and-forget: gameplay never waits on it and failures are
-     silent. A finished round still sends its normal score row. */
-  function trackRoundStart(name){
-    if (!name || !LEADERBOARD_ENDPOINT) return;
-    var sessionId = "session-" + Date.now().toString(36) + "-" +
-      Math.random().toString(36).slice(2, 10);
-    leaderboardRequest(
-      "action=add" +
-      "&name=" + encodeURIComponent(name) +
-      "&score=0" +
-      "&catches=0" +
-      "&speed=" + encodeURIComponent("לא סיים") +
-      "&final_speed=" + encodeURIComponent(sessionId) +
-      "&version=" + encodeURIComponent(GAME_VERSION),
-      function(){},
-      function(){}
-    );
-  }
+  /* Start tracking is OFF: unfinished-round rows used to be written
+     through the same public endpoint whose action=list read anyone
+     can call, so the names of players who started but did not
+     finish were exposed despite being meant for the owner only.
+     Re-enable only once the Apps Script excludes start rows from
+     list server-side (or moves them to a private store). Finished
+     rounds still send their normal public score row. */
   function startGame(){
     cancelParentSound();
     if (!requireName()) return;
@@ -2794,7 +2779,6 @@
     clearTripTimers(); trip = null;
     tripOverlay.classList.add("hidden");
     state = "playing";
-    trackRoundStart(playerName);
     showBanner("תפסו את נאיה!", "היא כבר זוחלת...");
     sndLevel();
   }
@@ -4372,45 +4356,97 @@
     });
     var player = at(0, rows - 1);
     var exit = at(cols - 1, 0);
-    /* shortest path length, so the clock fits the maze that was
-       actually drawn instead of a fixed guess: a long draw gets
-       more time, a short draw does not get dead time */
-    var pathLen = (function(){
-      var seen = {}, queue = [[player, 0]];
-      seen[player.y * cols + player.x] = true;
+    /* breadth-first distances through the open corridors */
+    function bfsDist(from){
+      var dist = {}, queue = [from];
+      dist[from.y * cols + from.x] = 0;
       while (queue.length) {
         var cur = queue.shift();
-        if (cur[0] === exit) return cur[1];
+        var curDist = dist[cur.y * cols + cur.x];
         dirs.forEach(function(dir){
-          if (cur[0].wall[dir.side]) return;
-          var n = at(cur[0].x + dir.dx, cur[0].y + dir.dy);
-          if (n && !seen[n.y * cols + n.x]) {
-            seen[n.y * cols + n.x] = true;
-            queue.push([n, cur[1] + 1]);
+          if (cur.wall[dir.side]) return;
+          var n = at(cur.x + dir.dx, cur.y + dir.dy);
+          if (n && dist[n.y * cols + n.x] === undefined) {
+            dist[n.y * cols + n.x] = curDist + 1;
+            queue.push(n);
           }
         });
       }
-      return cols + rows;
+      return dist;
+    }
+    var distFromPlayer = bfsDist(player);
+    var distFromExit = bfsDist(exit);
+    /* shortest path length, so the clock fits the maze that was
+       actually drawn instead of a fixed guess: a long draw gets
+       more time, a short draw does not get dead time */
+    var pathLen = distFromPlayer[exit.y * cols + exit.x] || (cols + rows);
+    /* Naya does NOT start on the hand's cell. She starts a few
+       corridors behind you, off your shortest route to the bottle
+       so she chases from behind instead of blocking you head-on,
+       and she only starts crawling after your first step, so you
+       get a moment to look at the maze. From then on she never
+       stops: stand still and she keeps coming until she reaches
+       the hand, a bit faster at every level. */
+    var startGap = d <= 5 ? 6 : 5;
+    var nayaCandidates = cells.filter(function(c){
+      var dp = distFromPlayer[c.y * cols + c.x];
+      var de = distFromExit[c.y * cols + c.x];
+      return c !== player && c !== exit &&
+        dp >= startGap && dp <= startGap + 2 &&
+        dp + de > pathLen; /* not on the shortest route */
+    });
+    if (!nayaCandidates.length) {
+      nayaCandidates = cells.filter(function(c){
+        var dp = distFromPlayer[c.y * cols + c.x];
+        return c !== player && c !== exit && dp >= startGap - 1;
+      });
+    }
+    if (!nayaCandidates.length) nayaCandidates = [at(0, 0)];
+    nayaCandidates.sort(function(a, b){
+      var da = Math.abs(distFromPlayer[a.y * cols + a.x] - startGap);
+      var db = Math.abs(distFromPlayer[b.y * cols + b.x] - startGap);
+      if (da !== db) return da - db;
+      return distFromExit[b.y * cols + b.x] -
+        distFromExit[a.y * cols + a.x];
+    });
+    var naya = nayaCandidates[
+      Math.floor(Math.random() * Math.min(3, nayaCandidates.length))];
+    /* her trail starts at her own cell and runs through the
+       corridors to your start cell; every step you take extends
+       it, and she crawls along it behind you. Following your
+       trail (instead of beelining to you) means she can never
+       pop up in front of you head-on: the only way to meet her
+       is to backtrack into her or stand still and let her
+       close the starting gap. */
+    var trail = [naya];
+    (function(){
+      var cur = naya;
+      while (cur !== player) {
+        var curDist = distFromPlayer[cur.y * cols + cur.x];
+        var next = null;
+        dirs.forEach(function(dir){
+          if (cur.wall[dir.side]) return;
+          var nb = at(cur.x + dir.dx, cur.y + dir.dy);
+          if (nb && distFromPlayer[nb.y * cols + nb.x] === curDist - 1)
+            next = nb;
+        });
+        if (!next) break;
+        cur = next;
+        trail.push(cur);
+      }
     })();
-    /* Naya starts right behind you and crawls along your exact path.
-       She never stops to wait: stand still and she keeps coming
-       until she reaches the hand, and she crawls a bit faster at
-       every level. Doubling back into her is a foul too. */
-    var naya = player;
-    var trail = [player];
     var nayaIdx = 0;
-    /* they start on the same cell; once they have separated, meeting
-       again (backing into her, or her crawling into the hand) is an
-       instant foul, not just a mistake */
-    var separated = false;
+    var chaseStarted = false;
+    var chaseStartAt = 0;
+    /* meeting her (backing into her, or her crawling into the
+       hand) is an instant foul, not just a mistake */
     function checkCollision(){
-      if (player !== naya) { separated = true; return false; }
-      if (!separated) return false;
+      if (player !== naya) return false;
       stageFail("נאיה תפסה את היד באמצע המבוך! היא זוחלת מהר " +
         "ממה שחשבתם. בפעם הבאה לא חוזרים אחורה לתוכה.");
       return true;
     }
-    setTripGoal("הגיעו לבקבוק! נאיה לא עוצרת גם כשאתם עומדים, ואם היא תופסת את היד מפסידים מיד");
+    setTripGoal("הגיעו לבקבוק! נאיה מתחילה מאחוריכם וזוחלת לכיוונכם בלי לעצור, ואם היא תופסת את היד מפסידים מיד");
     var boardHtml = '<div class="mazeWrap"><div class="mazeBoard" id="mazeBoard" ' +
       'style="grid-template-columns:repeat(' + cols + ',1fr);' +
       "aspect-ratio:" + cols + "/" + rows + ';">';
@@ -4483,6 +4519,12 @@
       ensureAudio();
       player = at(player.x + dx, player.y + dy);
       trail.push(player);
+      if (!chaseStarted) {
+        /* she sets off just after your first step, not before
+           you have even seen where she is */
+        chaseStarted = true;
+        chaseStartAt = now + 700;
+      }
       sndPop();
       paint();
       if (checkCollision()) return;
@@ -4543,21 +4585,18 @@
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("keyup", onKeyUp);
     });
-    /* Naya follows your trail along the exact cells you walked,
-       all the way to where you are now: there is no safe lag
-       where she waits. Standing still lets her close the gap
-       cell by cell until she reaches the hand, and her step
-       quickens with the level, from about half a second a cell
-       at level 1 to about a quarter second at level 8. Keep
-       moving forward and she never reaches you; backtrack into
-       her, or stand and let her arrive, and that meeting is
-       a foul. Before your first move she shares your start
-       cell, so there is nothing to catch yet. */
-    var nayaStepMs = Math.max(240, 560 - d * 40);
+    /* Naya crawls along your trail one cell per step, and her
+       step quickens with the level, from about 0.62s a cell at
+       level 1 to about 0.34s at level 8. She starts several
+       cells behind, so standing still gives you a few seconds,
+       not one step; keep moving and the gap holds, backtrack
+       into her or stand and let her arrive and that meeting
+       is a foul. */
+    var nayaStepMs = Math.max(340, 660 - d * 40);
     tripEvery(nayaStepMs, function(){
-      if (!trip || trip.finished) return;
-      var targetIdx = trail.length - 1;
-      if (nayaIdx < targetIdx) {
+      if (!trip || trip.finished || !chaseStarted) return;
+      if (performance.now() < chaseStartAt) return;
+      if (nayaIdx < trail.length - 1) {
         nayaIdx++;
         naya = trail[nayaIdx];
         paint();
@@ -5229,8 +5268,11 @@
 
   /* ----- stage: Naya jumps over the toys ----- */
   function playJump(d){
-    var need = 5 + d, passed = 0, hits = 0;
-    var speed = 0.32 + d * 0.028; /* arena widths per second */
+    var need = 6 + d, passed = 0, hits = 0;
+    /* faster toys than before: about 0.46 arena widths a second
+       at level 1 up to 0.74 at level 8, so a toy crosses from
+       the edge to Naya in roughly 2 seconds down to 1.2 */
+    var speed = 0.42 + d * 0.04; /* arena widths per second */
     var jumpY = 0, vy = 0, airborne = false;
     var obstacles = [];
     setTripGoal("קפצו מעל הצעצועים: 0 מתוך " + need);
@@ -5251,9 +5293,9 @@
        spawns, crosses the arena and passes, plus a breath. No
        dead seconds after the run is already decided, and never
        less time than the toys need to arrive */
-    var spawnMs = Math.max(1280, 1780 - d * 65);
+    var spawnMs = Math.max(1060, 1500 - d * 55);
     var timer = startTripTimer(
-      (need - 1) * spawnMs / 1000 + 0.98 / speed + 0.9, function(){
+      (need - 1) * spawnMs * 1.2 / 1000 + 0.98 / speed + 0.9, function(){
       stageFail("נאיה התעייפה מהקפיצות. עברתם " + passed +
         " צעצועים מתוך " + need + ".");
     });
@@ -5264,22 +5306,27 @@
       el.className = "jumpObstacle";
       el.innerHTML = toySvg(toys[Math.floor(Math.random() * toys.length)]);
       var ob = { el: el, x: 1.06, counted: false,
-                 h: 42 + Math.random() * 20 };
+                 h: 48 + d * 3 + Math.random() * 22 };
       el.style.height = ob.h + "px";
       el.style.left = (ob.x * 100) + "%";
       arena.appendChild(el);
       obstacles.push(ob);
     }
     spawn();
-    /* a bit more range between toys: at the top levels the next toy
-       used to arrive almost the instant she landed, leaving no
-       window to jump again */
-    tripEvery(spawnMs, spawn);
+    /* toys arrive a bit irregularly, so the jump cannot be timed
+       by rhythm alone; the shortest gap still leaves room to land
+       and jump again */
+    (function scheduleSpawn(){
+      tripAfter(spawnMs * (0.9 + Math.random() * 0.3), function(){
+        spawn();
+        scheduleSpawn();
+      });
+    })();
     function jump(){
       if (!trip || trip.finished || airborne) return;
       ensureAudio();
       airborne = true;
-      vy = 730 + d * 8;
+      vy = 740 + d * 10;
       sndPop();
     }
     arena.addEventListener("pointerdown", function(e){
@@ -5295,7 +5342,11 @@
       var dt = Math.min(0.08, (now - lastTick) / 1000);
       lastTick = now;
       if (airborne) {
-        vy -= 1500 * dt;
+        /* heavier gravity that grows with the level: about
+           0.85s in the air at level 1 down to 0.75s at level 8,
+           instead of a floaty full second, so the jump has to
+           be timed and the timing window stays tight */
+        vy -= (1700 + d * 60) * dt;
         jumpY += vy * dt;
         if (jumpY <= 0) { jumpY = 0; vy = 0; airborne = false; }
       }
@@ -5317,10 +5368,11 @@
               "נאיה קפצה מעל כל הצעצועים כמו אלופה!");
           }
         }
-        /* forgiving hitbox, so a jump that visually clears the toy
-           counts even if it is a touch early or late */
-        if (!ob.counted && obLeft < nayaRight - 40 && obRight > nayaLeft + 40 &&
-            jumpY < ob.h - 30) {
+        /* a slightly forgiving hitbox, so a jump that visually
+           clears the toy counts, but she really has to be up
+           near the toy's height while it passes under her */
+        if (!ob.counted && obLeft < nayaRight - 26 && obRight > nayaLeft + 26 &&
+            jumpY < ob.h - 18) {
           ob.counted = true;
           hits++;
           sndMiss();
@@ -5477,8 +5529,9 @@
       }, play: playWhack },
     { id: "maze", icon: "bottle", title: "המבוך של נאיה",
       desc: function(){
-        return "מזיזים את היד במבוך קצר ומגיעים לבקבוק. נאיה זוחלת " +
-          "<b>אחריכם</b> כל הדרך ולא עוצרת גם כשאתם עומדים, " +
+        return "מזיזים את היד במבוך קצר ומגיעים לבקבוק. נאיה מתחילה " +
+          "כמה משבצות <b>מאחוריכם</b>, יוצאת לדרך אחרי הצעד הראשון " +
+          "שלכם ולא עוצרת גם כשאתם עומדים, " +
           "ובכל שלב היא זוחלת קצת מהר יותר: היתקלות בקיר היא " +
           "טעות, שתי היתקלויות מפסידות, ואם נאיה מגיעה ליד, " +
           "מפסידים מיד!";
@@ -5545,8 +5598,9 @@
       }, play: playPacifiers },
     { id: "jump", icon: "star", title: "נאיה קופצת",
       desc: function(d){
-        return "נאיה רצה וקופצת! לחצו כדי לקפוץ מעל <b>" + (5 + d) +
-          " צעצועים</b>. היתקלות אחת ומפסידים את השלב!";
+        return "נאיה רצה וקופצת! לחצו כדי לקפוץ מעל <b>" + (6 + d) +
+          " צעצועים</b> שמגיעים מהר ולא בקצב קבוע. " +
+          "היתקלות אחת ומפסידים את השלב!";
       }, play: playJump },
     { id: "balance", icon: "heart", title: "מאזנים את נאיה",
       desc: function(d){
@@ -5575,7 +5629,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.15) ----------
+  /* ---------- PWA (single file, version 3.17) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
