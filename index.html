@@ -1370,7 +1370,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.5</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.6</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1561,7 +1561,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.5</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.6</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1727,7 +1727,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.5";
+  var GAME_VERSION = "3.6";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2324,15 +2324,18 @@
   }
 
   /* ---------- audio ---------- */
+  /* Short and punchy only: one or two word exclamations, said big,
+     never a long sentence and never a long synthesized cry, laugh or
+     shout. Mom is high and fast, dad is low and boomy, and the
+     pitch and speed wobble every time so it never sounds read out.
+     With no Hebrew voice on the device, a tiny cartoon blip takes
+     the word's place instead of a foreign voice mangling Hebrew. */
   var audioCtx = null, muted = false, masterGain = null, noiseBuffer = null;
   function ensureAudio(){
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         audioCtx = new AC();
-        /* One gentle compressor for everything, so a cry, a laugh,
-           applause and a parent shout can overlap like a cartoon
-           without clipping or turning harsh. */
         masterGain = audioCtx.createGain();
         masterGain.gain.value = 0.92;
         var comp = audioCtx.createDynamicsCompressor();
@@ -2345,30 +2348,9 @@
       }
     }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    pickHeVoice();
   }
-  function audioOut(){ return masterGain || audioCtx.destination; }
   function rand(a, b){ return a + Math.random() * (b - a); }
-  function getNoiseBuffer(){
-    if (!noiseBuffer) {
-      var len = audioCtx.sampleRate * 2;
-      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      var data = noiseBuffer.getChannelData(0), last = 0;
-      for (var i = 0; i < len; i++) {
-        /* Slightly pinkened noise: breath and claps, not hiss. */
-        var white = Math.random() * 2 - 1;
-        last = last * 0.72 + white * 0.28;
-        data[i] = last * 2.4;
-      }
-    }
-    return noiseBuffer;
-  }
-  function panOut(node, pan){
-    if (audioCtx.createStereoPanner && pan) {
-      var panner = audioCtx.createStereoPanner();
-      panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
-      node.connect(panner).connect(audioOut());
-    } else node.connect(audioOut());
-  }
   function tone(freqFrom, freqTo, dur, type, vol, delay){
     if (!audioCtx || muted) return;
     var t = audioCtx.currentTime + (delay || 0);
@@ -2378,317 +2360,166 @@
     osc.frequency.setValueAtTime(freqFrom, t);
     osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqTo), t + dur);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain);
-    panOut(gain, 0);
+    osc.connect(gain).connect(masterGain || audioCtx.destination);
     osc.start(t); osc.stop(t + dur + 0.05);
   }
-  /* A breath: filtered noise sweeping through a band, the inhale
-     before a wail, the air inside a laugh, a gasp. This is most of
-     what separates a voice from a beeping oscillator. */
-  function breath(delay, dur, vol, freqFrom, freqTo, q, pan){
-    if (!audioCtx || muted) return;
-    var t = audioCtx.currentTime + (delay || 0);
-    var src = audioCtx.createBufferSource();
-    src.buffer = getNoiseBuffer();
-    src.loop = true;
-    src.playbackRate.value = rand(0.85, 1.2);
-    var filter = audioCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.Q.value = q || 0.9;
-    filter.frequency.setValueAtTime(freqFrom, t);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqTo), t + dur);
-    var gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol, t + dur * 0.38);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(gain);
-    panOut(gain, pan || 0);
-    src.start(t, rand(0, 1.2)); src.stop(t + dur + 0.05);
-  }
-  /* A vowel, not a word: a sawtooth glottal source plus a sine body
-     an octave down, sung through three moving formant filters (the
-     resonances that make a throat sound like a throat), with delayed
-     vibrato, slow pitch jitter, a little roughness in the amplitude
-     and breath mixed in. Pitch follows the given contour points.
-     Every call randomizes slightly, so no two cries or laughs are
-     ever identical. */
-  function voiced(points, dur, delay, vol, opts){
-    if (!audioCtx || muted) return;
-    opts = opts || {};
-    var t = audioCtx.currentTime + (delay || 0);
-    var formants = opts.formants || [780, 1250, 2700];
-    var formantsTo = opts.formantsTo || formants;
-    var pan = opts.pan || 0;
-    var osc = audioCtx.createOscillator();
-    var sub = audioCtx.createOscillator();
-    var srcGain = audioCtx.createGain();
-    var subGain = audioCtx.createGain();
-    osc.type = opts.wave || "sawtooth";
-    sub.type = "sine";
-    osc.frequency.setValueAtTime(points[0], t);
-    sub.frequency.setValueAtTime(points[0] / 2, t);
-    for (var i = 1; i < points.length; i++) {
-      var at = t + dur * i / (points.length - 1);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(55, points[i]), at);
-      sub.frequency.exponentialRampToValueAtTime(Math.max(40, points[i] / 2), at);
-    }
-    srcGain.gain.value = 0.85;
-    subGain.gain.value = 0.4;
-    osc.connect(srcGain);
-    sub.connect(subGain).connect(srcGain);
-    /* Vibrato that blooms in after the onset, like a real voice
-       settling, instead of wobbling from the first millisecond. */
-    var vib = audioCtx.createOscillator();
-    var vibGain = audioCtx.createGain();
-    var vibSubGain = audioCtx.createGain();
-    vib.type = "sine";
-    vib.frequency.value = opts.vibratoRate || rand(5.2, 6.4);
-    var vibDepth = points[0] * (opts.vibratoDepth != null ? opts.vibratoDepth : 0.016);
-    vibGain.gain.setValueAtTime(0, t);
-    vibGain.gain.linearRampToValueAtTime(vibDepth, t + Math.min(0.22, dur * 0.5));
-    vibGain.gain.linearRampToValueAtTime(vibDepth * 0.4, t + dur);
-    vibSubGain.gain.value = 0.5;
-    vib.connect(vibGain).connect(osc.frequency);
-    vibGain.connect(vibSubGain).connect(sub.frequency);
-    /* Slow random jitter, so the pitch never sits machine still. */
-    var jitter = audioCtx.createBufferSource();
-    jitter.buffer = getNoiseBuffer();
-    jitter.loop = true;
-    var jitterFilter = audioCtx.createBiquadFilter();
-    jitterFilter.type = "lowpass";
-    jitterFilter.frequency.value = 14;
-    var jitterGain = audioCtx.createGain();
-    jitterGain.gain.value = points[0] * (opts.jitter != null ? opts.jitter : 0.012);
-    jitter.connect(jitterFilter).connect(jitterGain).connect(osc.frequency);
-    var out = audioCtx.createGain();
-    var attack = Math.min(opts.attack || 0.045, dur * 0.4);
-    out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(vol, t + attack);
-    out.gain.exponentialRampToValueAtTime(vol * 0.84, t + dur * 0.55);
-    out.gain.exponentialRampToValueAtTime(vol * 0.94, t + dur * 0.78);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    /* Roughness: a fast tremolo riding on the envelope, the slight
-       tearing edge of a cry or a shout. */
-    var rough = audioCtx.createOscillator();
-    var roughGain = audioCtx.createGain();
-    rough.type = "sine";
-    rough.frequency.value = rand(21, 31);
-    /* Fade the roughness in and out with the envelope, so it never
-       pushes the gain below zero at the onset and clicks. */
-    roughGain.gain.setValueAtTime(0, t);
-    roughGain.gain.linearRampToValueAtTime(
-      vol * (opts.roughness || 0), t + Math.min(0.14, dur * 0.45));
-    roughGain.gain.linearRampToValueAtTime(0, t + dur);
-    rough.connect(roughGain).connect(out.gain);
-    var formantGains = [0.95, 0.52, 0.2];
-    var formantQs = [3.2, 5, 7];
-    for (var f = 0; f < 3; f++) {
-      var filter = audioCtx.createBiquadFilter();
-      var fGain = audioCtx.createGain();
-      filter.type = "bandpass";
-      filter.Q.value = formantQs[f];
-      filter.frequency.setValueAtTime(formants[f] * rand(0.96, 1.04), t);
-      filter.frequency.exponentialRampToValueAtTime(formantsTo[f], t + dur);
-      fGain.gain.value = formantGains[f];
-      srcGain.connect(filter).connect(fGain).connect(out);
-    }
-    /* A low body path under the formants, so it stays warm. */
-    var body = audioCtx.createBiquadFilter();
-    var bodyGain = audioCtx.createGain();
-    body.type = "lowpass";
-    body.frequency.value = formants[0] * 1.6;
-    bodyGain.gain.value = 0.22;
-    srcGain.connect(body).connect(bodyGain).connect(out);
-    panOut(out, pan);
-    if (opts.breath) breath(delay || 0, dur, vol * opts.breath,
-      formants[1] * 1.5, formants[1] * 0.85, 0.8, pan);
-    osc.start(t); sub.start(t); vib.start(t); rough.start(t);
-    jitter.start(t, rand(0, 1.2));
-    var stopAt = t + dur + 0.06;
-    osc.stop(stopAt); sub.stop(stopAt); vib.stop(stopAt);
-    rough.stop(stopAt); jitter.stop(stopAt);
-  }
-  function sndPop(){
-    tone(520, 980, 0.14, "sine", 0.2);
-    breath(0, 0.07, 0.035, 1800, 900, 1.4, 0);
-  }
-  /* A springy cartoon boing: pitch falls with a decaying wobble. */
-  function sndBoing(delay, vol){
-    if (!audioCtx || muted) return;
-    var dur = 0.42, t = audioCtx.currentTime + (delay || 0);
-    var steps = 48, curve = new Float32Array(steps), curve2 = new Float32Array(steps);
-    var base = rand(120, 150), drop = rand(300, 380);
-    for (var i = 0; i < steps; i++) {
-      var x = i / (steps - 1);
-      curve[i] = base + drop * Math.exp(-2.3 * x) +
-        74 * Math.exp(-1.9 * x) * Math.sin(x * Math.PI * 11);
-      curve2[i] = curve[i] * 2.01;
-    }
-    var gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    [curve, curve2].forEach(function(c, idx){
-      var osc = audioCtx.createOscillator();
-      var g = audioCtx.createGain();
-      osc.type = idx ? "triangle" : "sine";
-      osc.frequency.setValueCurveAtTime(c, t, dur);
-      g.gain.value = idx ? 0.32 : 1;
-      osc.connect(g).connect(gain);
-      osc.start(t); osc.stop(t + dur + 0.05);
-    });
-    panOut(gain, rand(-0.25, 0.25));
-  }
-  function sndGasp(delay, vol){
-    breath(delay || 0, 0.2, vol || 0.11, 650, 2500, 1.1, rand(-0.2, 0.2));
-    voiced([760, 1120, 980], 0.17, delay || 0, (vol || 0.11) * 0.75, {
-      formants: [900, 1550, 3100], breath: 0.7, attack: 0.03 });
-  }
-  /* Applause from dozens of tiny filtered noise claps, each at its
-     own moment, pitch and place in the stereo field. */
-  function sndApplause(delay, big){
-    if (!audioCtx || muted) return;
-    var claps = big ? 36 : 22, spread = big ? 1.5 : 0.95;
-    for (var i = 0; i < claps; i++) {
-      var at = (delay || 0) + Math.pow(Math.random(), 0.75) * spread;
-      var vol = rand(0.03, 0.075) * (big ? 1.15 : 1);
-      breath(at, rand(0.035, 0.06), vol, rand(1100, 1500), rand(1900, 2600), 1.3, rand(-0.75, 0.75));
-      if (Math.random() < 0.45)
-        breath(at + 0.02, 0.04, vol * 0.55, 1300, 2200, 1.3, rand(-0.75, 0.75));
-    }
-  }
-  /* Baby laugh bursts: short vowel pops with air in them, irregular
-     timing, pitch wandering down as she runs out of breath. */
-  function laughBursts(count, delay, vol, base){
+  /* Tiny cartoon blips, all under half a second. */
+  function blip(kind, delay){
     var at = delay || 0;
-    breath(at, 0.13, vol * 0.35, 900, 2100, 1, 0);
-    at += 0.1;
-    for (var i = 0; i < count; i++) {
-      var f = base * (1 - i * 0.028) * rand(0.94, 1.08);
-      var dur = rand(0.085, 0.125);
-      voiced([f * 0.88, f * 1.1, f * 0.72], dur, at,
-        vol * rand(0.82, 1.08), {
-          formants: [920, 1520, 3050], formantsTo: [780, 1280, 2600],
-          breath: 0.55, attack: 0.018, vibratoDepth: 0.008,
-          roughness: 0.1, pan: rand(-0.22, 0.22) });
-      at += dur + rand(0.018, 0.055);
+    if (kind === "win") {
+      [660, 880, 1174].forEach(function(f, i){
+        tone(f, f * 1.06, 0.1, "triangle", 0.17, at + i * 0.065);
+      });
+    } else if (kind === "fail") {
+      tone(392, 349, 0.12, "triangle", 0.17, at);
+      tone(311, 233, 0.17, "triangle", 0.17, at + 0.1);
+    } else if (kind === "giggle") {
+      tone(880, 1174, 0.08, "sine", 0.14, at);
+      tone(1174, 880, 0.09, "sine", 0.13, at + 0.085);
+    } else { /* miss */
+      tone(540, 310, 0.13, "triangle", 0.15, at);
     }
-    breath(at + 0.02, 0.24, vol * 0.3, 1600, 700, 0.9, 0);
-    return at;
   }
-  function sndGiggle(){ laughBursts(5, 0, 0.17, rand(1020, 1180)); }
-  var lastLaughAt = 0;
-  function sndLaugh(big, delay){
-    if (!audioCtx || muted) return;
-    var now = Date.now();
-    if (now - lastLaughAt < 700) return;
-    lastLaughAt = now;
-    laughBursts(big ? 9 : 6, delay || 0, big ? 0.24 : 0.19, rand(920, 1040));
-  }
-  /* A proper baby cry: a sharp inhale, then wails that climb, break
-     and fall, sobbing breaths between them and a hiccup at the end.
-     Throttled so rapid mistakes never stack into a wall of crying. */
-  var lastCryAt = 0;
-  function sndCry(big){
-    if (!audioCtx || muted) return;
-    var now = Date.now();
-    if (!big && now - lastCryAt < 900) return;
-    lastCryAt = now;
-    var wails = big ? 3 : 2;
-    var at = 0.02;
-    breath(at, 0.16, big ? 0.1 : 0.07, 800, 2300, 1.1, 0);
-    at += 0.15;
-    for (var i = 0; i < wails; i++) {
-      var base = rand(640, 760) - i * 42;
-      var dur = (big ? 0.48 : 0.38) * rand(0.92, 1.1);
-      voiced([base * 0.8, base * 1.3, base * 1.44, base * 1.16, base * 0.7],
-        dur, at, (big ? 0.27 : 0.2) * (1 - i * 0.1), {
-          formants: [840, 1480, 2950], formantsTo: [640, 1120, 2350],
-          breath: 0.38, attack: 0.055, vibratoRate: rand(11, 15),
-          vibratoDepth: 0.04, roughness: 0.24, jitter: 0.02,
-          pan: rand(-0.15, 0.15) });
-      at += dur;
-      if (i < wails - 1) {
-        breath(at, 0.14, 0.075, 900, 2400, 1.1, 0);
-        at += 0.13;
+  /* ---------- short spoken exclamations ---------- */
+  var heVoice = null;
+  function pickHeVoice(){
+    if (heVoice || !window.speechSynthesis) return heVoice;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+    for (var i = 0; i < voices.length; i++) {
+      var lang = (voices[i].lang || "").toLowerCase().replace("_", "-");
+      if (lang.indexOf("he") === 0 || lang.indexOf("iw") === 0) {
+        heVoice = voices[i];
+        break;
       }
     }
-    /* The little sob hiccup after the last wail. */
-    voiced([560, 720, 520], 0.13, at + 0.05, 0.11, {
-      formants: [800, 1350, 2700], breath: 0.6, attack: 0.02,
-      vibratoDepth: 0.03, roughness: 0.2 });
+    return heVoice;
   }
-  function sndMiss(){ sndCry(false); }
-  /* Mom and dad react without words: vowel shouts, groans and cheers
-     in a higher or lower throat, so it sounds like a person in the
-     room, never like a machine reading the line on screen. */
-  function sndParentVoice(parent, kind, delay){
+  if (window.speechSynthesis && window.speechSynthesis.addEventListener)
+    window.speechSynthesis.addEventListener("voiceschanged", pickHeVoice);
+  pickHeVoice();
+  var lastSpeakAt = 0;
+  function speakShort(text, who, force, minGap){
+    if (muted || document.hidden) return false;
+    var now = Date.now();
+    if (!force && now - lastSpeakAt < (minGap || 650)) return false;
+    var voice = pickHeVoice();
+    if (!voice) return false;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.lang = voice.lang || "he-IL";
+      if (who === "mom") { u.pitch = rand(1.55, 1.95); u.rate = rand(1.12, 1.4); }
+      else if (who === "dad") { u.pitch = rand(0.5, 0.78); u.rate = rand(1.02, 1.3); }
+      else { u.pitch = rand(1.3, 1.75); u.rate = rand(1.15, 1.42); }
+      u.volume = 1;
+      lastSpeakAt = now;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function cancelSpeech(){
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); }
+    catch (e) {}
+  }
+  /* Our own one and two word shouts. Stretched spellings are on
+     purpose: the voice leans into them and it lands funnier. */
+  var SHORT_WORDS = {
+    win: ["יששש!", "וואו!", "אלופים!", "ככה בדיוק!", "ענק!", "חזק!"],
+    fail: ["אוי לא!", "נו באמת!", "מה זה?!", "אוייי!", "חבל!", "די נו!"],
+    miss: ["אוי!", "אופס!", "איי!", "חבל!", "נו!"],
+    giggle: ["חה!", "הי הי!", "יש!", "וואו!"],
+    joke: ["חה חה!", "אוי, מצחיק!", "הי הי!"]
+  };
+  var lastShortWord = "";
+  function pickShort(kind){
+    var words = SHORT_WORDS[kind] || SHORT_WORDS.win;
+    var word = words[Math.floor(Math.random() * words.length)];
+    if (word === lastShortWord && words.length > 1)
+      word = words[(words.indexOf(word) + 1) % words.length];
+    lastShortWord = word;
+    return word;
+  }
+  /* Say one short word, or blip if there is no Hebrew voice. */
+  function shoutShort(kind, who, force, minGap){
+    var word = pickShort(kind);
+    if (!speakShort(word, who, force, minGap)) blip(kind);
+    return word;
+  }
+  function sndPop(){ tone(520, 980, 0.1, "sine", 0.18); }
+  function sndBoing(delay, vol){
+    tone(320, 95, 0.19, "triangle", vol || 0.14, delay || 0);
+    tone(640, 190, 0.19, "sine", (vol || 0.14) * 0.4, delay || 0);
+  }
+  function sndGasp(delay, vol){
+    tone(720, 1240, 0.09, "sine", vol || 0.1, delay || 0);
+  }
+  /* A brief round of claps, done in well under a second. */
+  function sndApplause(delay, big){
     if (!audioCtx || muted) return;
-    var at = delay || 0;
-    var mom = parent === "mom";
-    var base = mom ? rand(315, 350) : rand(138, 155);
-    var formants = mom ? [780, 1260, 2720] : [610, 1040, 2380];
-    var formantsTo = mom ? [660, 1080, 2350] : [520, 900, 2050];
-    var pan = mom ? -0.32 : 0.32;
-    var vol = mom ? 0.3 : 0.36;
-    function call(points, dur, when, v){
-      voiced(points, dur, when, v, {
-        formants: formants, formantsTo: formantsTo, breath: 0.32,
-        attack: 0.035, vibratoRate: rand(5, 6.2),
-        vibratoDepth: 0.02, roughness: kind === "win" ? 0.08 : 0.18,
-        jitter: 0.014, pan: pan });
+    if (!noiseBuffer) {
+      var len = audioCtx.sampleRate;
+      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = noiseBuffer.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) {
+        var white = Math.random() * 2 - 1;
+        last = last * 0.72 + white * 0.28;
+        data[i] = last * 2.4;
+      }
     }
-    if (kind === "win") {
-      /* A rising cheer, then happy bursts and clapping along. */
-      call([base * 1.25, base * (mom ? 1.95 : 2.45), base * 1.7], 0.46, at, vol);
-      call([base * 1.55, base * 1.3], 0.16, at + 0.52, vol * 0.8);
-      call([base * 1.7, base * 1.38], 0.18, at + 0.72, vol * 0.85);
-      sndApplause(at + 0.15, false);
-    } else if (mom) {
-      /* Two sharp startled cries and a long exasperated groan. */
-      sndGasp(at, 0.09);
-      call([base * 1.65, base * 1.3, base * 0.95], 0.24, at + 0.12, vol);
-      call([base * 1.8, base * 1.35, base * 0.9], 0.26, at + 0.42, vol * 1.05);
-      call([base * 1.15, base * 0.72], 0.44, at + 0.78, vol * 0.8);
-    } else {
-      /* One big shout, then a low groan. */
-      call([base * 1.75, base * 1.4, base * 0.88], 0.38, at, vol);
-      breath(at + 0.42, 0.16, 0.07, 700, 1800, 1, pan);
-      call([base * 1.2, base * 0.74], 0.5, at + 0.58, vol * 0.85);
-      sndBoing(at + 1.02, 0.07);
+    var claps = big ? 18 : 12, spread = big ? 0.55 : 0.38;
+    for (var c = 0; c < claps; c++) {
+      var t = audioCtx.currentTime + (delay || 0) +
+        Math.pow(Math.random(), 0.8) * spread;
+      var src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      src.loop = true;
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 1.3;
+      filter.frequency.value = rand(1300, 2400);
+      var gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(rand(0.03, 0.07), t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      src.connect(filter).connect(gain)
+        .connect(masterGain || audioCtx.destination);
+      src.start(t, rand(0, 0.7)); src.stop(t + 0.1);
     }
   }
-  /* The joke button: Naya reacts instead of reading the joke aloud. */
+  function sndGiggle(){ shoutShort("giggle", "kid", false, 1500); }
+  /* A win gets a quick blip here; the parent shout right after it
+     carries the word. Only a win with no parent after it speaks. */
+  function sndLaugh(big, delay, speak){
+    blip("win", delay || 0);
+    if (big) blip("win", (delay || 0) + 0.22);
+    if (speak) setTimeout(function(){
+      if (!muted && !document.hidden) shoutShort("win", "kid", true);
+    }, ((delay || 0) + 0.25) * 1000);
+  }
+  /* No more crying: a short falling blip, then the parent's word. */
+  function sndCry(big){ blip("fail"); if (big) sndBoing(0.24, 0.07); }
+  function sndMiss(){ shoutShort("miss", "kid", false, 850); }
   function sndJokeReaction(){
-    var pick = Math.random();
-    if (pick < 0.4) { sndGiggle(); sndBoing(0.35, 0.1); }
-    else if (pick < 0.7) { sndGasp(0, 0.1); sndGiggle(); }
-    else { sndBoing(0, 0.13); sndLaugh(false, 0.28); }
+    sndBoing(0, 0.1);
+    shoutShort("joke", "kid", true);
   }
   var PARENT_LINES = {
-    momFail: ["אוי לא! מי נתן לכם לשמור על נאיה?!",
-      "רגע רגע, זה היה אמור להיות החלק הקל!",
-      "נאיה בורחת ואתם עומדים ככה? קדימה!",
-      "אבא, תראה מה הם עשו עכשיו!"],
-    dadFail: ["אמא, הם שוב פסלו! תביאי חיתול!",
-      "זהו? ככה שומרים על תינוקת?",
-      "נאיה אחת, אפס לכם!",
-      "מישהו פה צריך קפה, ומהר!"],
-    momWin: ["יש! ככה עושים את זה, אלופים!",
-      "נאיה צוחקת ואמא גאה בכם!",
-      "וואו, איזה צוות מנצח אתם!"],
-    dadWin: ["בום! אבא אישר, אתם אלופים!",
-      "יששש! נאיה בידיים טובות!",
-      "ככה בדיוק, בלי פסילות מיותרות!"]
+    momFail: ["אוי לא!", "נו באמת!", "מה זה?!", "אוייי!", "רגע רגע!", "חבל!"],
+    dadFail: ["אופס!", "די נו!", "מה קרה?!", "אוי!", "חבל מאוד!", "נווו!"],
+    momWin: ["יששש!", "וואו!", "אלופים!", "ככה בדיוק!", "ענק!", "יפה מאוד!"],
+    dadWin: ["בווום!", "חזק!", "יש!", "איזה צוות!", "גדולים!", "ככה!"]
   };
   var lastParent = null, parentSoundTimer = 0;
-  function cancelParentSound(){ clearTimeout(parentSoundTimer); }
-  /* Picks the other parent than last time and returns the funny line
-     for display. The sound itself is a wordless cartoon reaction
-     after the cry or laugh has had its moment, alternating mom and
-     dad so whoever shouted on the fail cheers on the win. */
+  function cancelParentSound(){
+    clearTimeout(parentSoundTimer);
+    cancelSpeech();
+  }
+  /* Alternates mom and dad. The line on screen is exactly the one
+     short word that gets said, a beat after the blip. */
   function parentShout(kind){
     var parent = lastParent === "mom" ? "dad"
       : lastParent === "dad" ? "mom"
@@ -2696,13 +2527,16 @@
     lastParent = parent;
     var lines = PARENT_LINES[parent + (kind === "win" ? "Win" : "Fail")];
     var line = lines[Math.floor(Math.random() * lines.length)];
+    if (line === lastShortWord)
+      line = lines[(lines.indexOf(line) + 1) % lines.length];
+    lastShortWord = line;
     var label = (parent === "mom" ? "אמא " : "אבא ") +
       (kind === "win" ? "מעודד" + (parent === "mom" ? "ת" : "") : "צועק" + (parent === "mom" ? "ת" : ""));
     clearTimeout(parentSoundTimer);
     parentSoundTimer = setTimeout(function(){
       if (muted || document.hidden) return;
-      sndParentVoice(parent, kind, 0);
-    }, kind === "win" ? 820 : 1280);
+      if (!speakShort(line, parent, true)) blip(kind);
+    }, 320);
     return { label: label, line: line };
   }
   function parentLineHtml(kind, shout){
@@ -2711,7 +2545,7 @@
   }
   function sndHeart(){ tone(1318, 1318, 0.12, "sine", 0.16); tone(1760, 1760, 0.2, "sine", 0.16, 0.1); }
   function sndLevel(){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, f, 0.16, "triangle", 0.18, i * 0.09); }); }
-  function sndEnd(){ [784, 659, 523, 659, 784, 1046].forEach(function(f, i){ tone(f, f, 0.22, "triangle", 0.18, i * 0.13); }); }
+  function sndEnd(){ [784, 659, 523, 659, 784, 1046].forEach(function(f, i){ tone(f, f, 0.2, "triangle", 0.18, i * 0.12); }); }
   function sndTick(){ tone(1050, 1050, 0.05, "sine", 0.07); }
 
   /* ---------- fx helpers ---------- */
@@ -3016,6 +2850,7 @@
     }, 1100);
   }
   function pauseGame(){
+    cancelSpeech();
     if (state !== "playing") return;
     state = "paused";
     document.getElementById("pauseOverlay").classList.remove("hidden");
@@ -3611,7 +3446,7 @@
     renderTripHead();
     setTripGoal("");
     setTripTimer(0, 0);
-    if (won) { sndEnd(); sndLaugh(true, 0.3); sndApplause(0.4, true); }
+    if (won) { sndEnd(); sndLaugh(true, 0.3, true); sndApplause(0.4, true); }
     tripStageEl.innerHTML =
       '<div class="tripCenter">' +
       '<img class="tripHero" src="' + (won ? FACE_CAUGHT : FACE_BEFORE) +
@@ -5487,7 +5322,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.5) ----------
+  /* ---------- PWA (single file, version 3.6) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
