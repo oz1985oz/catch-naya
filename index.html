@@ -1102,6 +1102,52 @@
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
       rgba(174,216,250,.35) 45%, rgba(74,168,224,.52) 82%);
     border-color:rgba(74,168,224,.8);}
+  .tripBubble.bubbleGreen{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(167,243,208,.35) 45%, rgba(46,184,130,.52) 82%);
+    border-color:rgba(46,184,130,.8);}
+  .tripBubble.bubblePurple{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(221,196,255,.38) 45%, rgba(150,90,230,.52) 82%);
+    border-color:rgba(150,90,230,.8);}
+  .tripBubble.bubbleOrange{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(255,214,170,.38) 45%, rgba(255,140,40,.54) 82%);
+    border-color:rgba(255,140,40,.82);}
+  .tripBubble.bubbleYellow{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(255,240,170,.4) 45%, rgba(245,197,40,.55) 82%);
+    border-color:rgba(224,170,0,.85);}
+  .tripBubble.bubbleTeal{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(170,240,235,.38) 45%, rgba(20,180,190,.52) 82%);
+    border-color:rgba(20,180,190,.82);}
+  .tripBubble.bubbleRed{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95),
+      rgba(255,190,190,.38) 45%, rgba(235,60,60,.52) 82%);
+    border-color:rgba(235,60,60,.82);}
+  /* rotating balloon: pop it only in the moment the heart shows */
+  .tripBubble.bubbleSpin{
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.97),
+      rgba(255,236,190,.42) 45%, rgba(255,179,64,.55) 82%);
+    border-color:rgba(224,138,0,.85);}
+  .tripBubble .spinRing{position:absolute; inset:5px; border-radius:50%;
+    border:3.5px dashed rgba(224,138,0,.8); pointer-events:none;
+    animation:bubbleSpinRot 1.05s linear infinite;}
+  @keyframes bubbleSpinRot{to{transform:rotate(360deg)}}
+  .tripBubble .spinHeart{width:58%; height:58%; display:flex;
+    align-items:center; justify-content:center; pointer-events:none;
+    opacity:.1; transform:scale(.68) rotate(-16deg);
+    transition:opacity .12s ease, transform .12s ease;}
+  .tripBubble .spinHeart svg{width:100%; height:100%;}
+  .tripBubble.bubbleSpin.heartOn{
+    border-color:rgba(255,93,143,.95);
+    box-shadow:0 0 0 4px rgba(255,93,143,.35), 0 0 26px rgba(255,93,143,.75),
+      inset 0 0 18px rgba(255,255,255,.55);}
+  .tripBubble.bubbleSpin.heartOn .spinHeart{opacity:1; transform:scale(1.1);}
+  @media (prefers-reduced-motion: reduce){
+    .tripBubble .spinRing{animation-duration:2.6s;}
+  }
   /* tower stacking */
   .towerArena{position:relative; flex:1; min-height:300px; border-radius:24px;
     overflow:hidden; touch-action:manipulation; cursor:pointer;
@@ -1317,7 +1363,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.2</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.3</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1508,7 +1554,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.2</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.3</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1578,7 +1624,7 @@
             <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
             <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
             <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
-            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת</li>
+            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות</li>
           </ul>
       </div>
     </div>
@@ -1674,7 +1720,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.2";
+  var GAME_VERSION = "3.3";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3321,7 +3367,7 @@
       lock = false;
       setTripGoal("מצאו את כל הזוגות: 0 מתוך " + pairs +
         " · טעות שנייה ומפסידים!");
-      timer = startTripTimer(26 + pairs * 6 - d, function(){
+      timer = startTripTimer(12 + pairs * 3 - d, function(){
         stageFail("הזמן נגמר והצעצועים עדיין מעורבבים. נאיה מסדרת אותם מחדש ומנסים שוב.");
       });
     });
@@ -3367,11 +3413,12 @@
     });
   }
 
-  /* ----- stage: whack-a-mouse, never Naya (25 seconds) ----- */
+  /* ----- stage: whack-a-mouse, never Naya (18 seconds) ----- */
   function playWhack(d){
     var target = 9 + d;
-    var hits = 0;
-    setTripGoal("הכו בעכברים: 0 מתוך " + target + " · לא לגעת בנאיה!");
+    var hits = 0, emptySwings = 0;
+    setTripGoal("הכו בעכברים: 0 מתוך " + target +
+      " · חור ריק זו טעות · לא לגעת בנאיה!");
     var html = '<div class="whackWrap" id="whackWrap"><div class="whackGrid">';
     for (var i = 0; i < 9; i++)
       html += '<button class="whackHole" type="button" aria-label="חור">' +
@@ -3383,12 +3430,12 @@
     var hammer = document.getElementById("tripHammer");
     var holes = Array.prototype.slice.call(
       tripStageEl.querySelectorAll(".whackHole"));
-    var timer = startTripTimer(25, function(){
+    var timer = startTripTimer(18, function(){
       if (hits >= target)
         stageSucceed(tripPoints(d, null) + hits * 5,
           "הכיתם ב" + hits + " עכברים ונאיה נשארה שלמה וצוחקת!");
       else
-        stageFail("נגמרו 25 השניות עם " + hits + " עכברים מתוך " + target +
+        stageFail("נגמרו 18 השניות עם " + hits + " עכברים מתוך " + target +
           ". העכברים עדיין מסתובבים בבית.");
     });
     function swingHammer(e){
@@ -3399,13 +3446,38 @@
       void hammer.offsetWidth;
       hammer.classList.add("swing");
     }
+    /* swinging at an empty hole, or at the gaps between holes, is a
+       mistake like any other: the second one loses the stage, so
+       mashing every hole cannot work */
+    function emptySwing(){
+      emptySwings++;
+      sndMiss();
+      if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
+      wrap.classList.remove("tripShake");
+      void wrap.offsetWidth;
+      wrap.classList.add("tripShake");
+      if (emptySwings >= 2) {
+        stageFail("שתי חבטות בחורים ריקים והעכברים ברחו לצחוק עלינו. " +
+          "בפעם הבאה מחכים לראש ורק אז מכים.");
+        return;
+      }
+      setTripGoal("חור ריק! נשארה טעות אחת · עכברים: " + hits +
+        " מתוך " + target);
+    }
+    wrap.addEventListener("pointerdown", function(e){
+      if (!trip || trip.finished) return;
+      if (e.target.closest && e.target.closest(".whackHole")) return;
+      ensureAudio();
+      swingHammer(e);
+      emptySwing();
+    });
     holes.forEach(function(hole){
       hole.addEventListener("pointerdown", function(e){
         if (!trip || trip.finished) return;
         ensureAudio();
         swingHammer(e);
         var who = hole.getAttribute("data-who");
-        if (!hole.classList.contains("up") || !who) { sndMiss(); return; }
+        if (!hole.classList.contains("up") || !who) { emptySwing(); return; }
         if (who === "naya") {
           hole.classList.add("bonked");
           stageFail("אוי לא, הכיתם בנאיה! היא בוכה קצת ומתחבקת. בפעם הבאה רק עכברים.");
@@ -3418,9 +3490,10 @@
         sndPop();
         if (navigator.vibrate) navigator.vibrate(25);
         setTripGoal("הכו בעכברים: " + hits + " מתוך " + target +
+          (emptySwings ? " · נשארה טעות אחת" : " · חור ריק זו טעות") +
           " · לא לגעת בנאיה!");
         /* reaching the target wins at once: no dead time until the
-           25 seconds run out, and no chance to bonk Naya after it */
+           18 seconds run out, and no chance to bonk Naya after it */
         if (hits >= target) {
           stageSucceed(tripPoints(d, timer) + hits * 5,
             "הכיתם ב" + hits + " עכברים ונאיה נשארה שלמה וצוחקת!");
@@ -3610,8 +3683,9 @@
 
   /* ----- stage: catch the falling toys in the basket ----- */
   function playCatchToys(d){
-    var target = 6 + d, caught = 0, mice = 0;
-    setTripGoal("תפסו צעצועים בסל: 0 מתוך " + target + " · לא לתפוס עכבר!");
+    var target = 6 + d, caught = 0, mice = 0, dropped = 0;
+    setTripGoal("תפסו צעצועים בסל: 0 מתוך " + target +
+      " · צעצוע על הרצפה זו טעות · לא לתפוס עכבר!");
     tripStageEl.innerHTML =
       '<div class="tripArena" id="catchArena">' +
       '<div class="tripBasket" id="tripBasket" style="left:50%">' +
@@ -3653,7 +3727,7 @@
       items.push(item);
     }
     spawn();
-    tripEvery(Math.max(430, 780 - d * 42), spawn);
+    tripEvery(Math.max(620, 1080 - d * 52), spawn);
     var lastTick = performance.now();
     tripEvery(40, function(){
       var now = performance.now();
@@ -3677,14 +3751,15 @@
             arena.classList.remove("tripShake");
             void arena.offsetWidth;
             arena.classList.add("tripShake");
-            setTripGoal("אוי, עכבר בסל! עוד אחד ומפסידים · תפסתם " +
+            setTripGoal("אוי, עכבר בסל! עוד טעות אחת ומפסידים · תפסתם " +
               caught + " מתוך " + target);
-            if (mice >= 2)
-              stageFail("שני עכברים בסל והצעצועים התפזרו שוב.");
+            if (mice + dropped >= 2)
+              stageFail("זו כבר הטעות השנייה והצעצועים התפזרו שוב.");
           } else {
             caught++;
             sndPop();
             setTripGoal("תפסו צעצועים בסל: " + caught + " מתוך " + target +
+              (mice || dropped ? " · נשארה טעות אחת" : "") +
               " · לא לתפוס עכבר!");
             if (caught >= target)
               stageSucceed(tripPoints(d, timer),
@@ -3692,7 +3767,27 @@
           }
           return false;
         }
-        if (item.y > 1.08) { item.el.remove(); return false; }
+        if (item.y > 1.08) {
+          item.el.remove();
+          /* a toy that hits the floor is a mistake, second one loses.
+             A mouse that falls past is exactly what you wanted. */
+          if (!item.mouse && trip && !trip.finished) {
+            dropped++;
+            sndMiss();
+            if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
+            arena.classList.remove("tripShake");
+            void arena.offsetWidth;
+            arena.classList.add("tripShake");
+            if (dropped + mice >= 2) {
+              stageFail("צעצוע נפל לרצפה וזו כבר הטעות השנייה. " +
+                "נאיה אוספת את הצעצועים ומנסים שוב.");
+            } else {
+              setTripGoal("צעצוע נפל לרצפה! נשארה טעות אחת · תפסתם " +
+                caught + " מתוך " + target);
+            }
+          }
+          return false;
+        }
         return true;
       });
     });
@@ -3814,10 +3909,14 @@
   /* ----- stage: stroke her to sleep, 6 strokes, one per second ----- */
   function playSleep(d){
     var strokes = 0, started = false, lastAt = 0, done = false, tooFast = 0;
-    var minGap = 0.56 + d * 0.028;  /* too early does not count; the
-       counting window runs to the 2 second wake-up, ideal is 1 */
-    setTripGoal("לטפו את נאיה בדיוק 6 פעמים, ליטוף בכל שנייה");
-    setTripTimer(2, 2);
+    /* a really tight window around exactly one second, narrower
+       every level: level 1 allows 0.78 to 1.48 seconds between
+       strokes, level 8 only 0.92 to 1.20. Too early is a mistake
+       (the second wakes her), too late and she wakes at once. */
+    var minGap = 0.76 + d * 0.02;
+    var wakeGap = 1.52 - d * 0.04;
+    setTripGoal("לטפו את נאיה בדיוק 6 פעמים, ליטוף בכל שנייה בדיוק");
+    setTripTimer(wakeGap, wakeGap);
     tripStageEl.innerHTML =
       '<div class="sleepScene" id="sleepScene" role="button" tabindex="0" ' +
       'aria-label="ללטף את נאיה">' +
@@ -3848,12 +3947,12 @@
     var mark = document.getElementById("rhythmMark");
     var zone = document.getElementById("rhythmZone");
     /* the green zone is the whole counting window: from the fastest
-       allowed stroke until she wakes at 2 seconds, with the white
-       tick marking exactly one second */
-    zone.style.left = (minGap / 2 * 100) + "%";
-    zone.style.width = ((2 - minGap) / 2 * 100) + "%";
+       allowed stroke until she wakes, with the white tick marking
+       exactly one second */
+    zone.style.left = (minGap / wakeGap * 100) + "%";
+    zone.style.width = ((wakeGap - minGap) / wakeGap * 100) + "%";
     zone.style.setProperty("--ideal",
-      ((1 - minGap) / (2 - minGap) * 100) + "%");
+      ((1 - minGap) / (wakeGap - minGap) * 100) + "%");
     function paint(){
       dots.forEach(function(dot, i){
         dot.className = i < strokes ? "done" : "";
@@ -3874,13 +3973,13 @@
       lastTickAt = nowTick;
       if (!started || done) return;
       var gap = (performance.now() - lastAt) / 1000;
-      var pct = Math.min(100, gap / 2 * 100);
+      var pct = Math.min(100, gap / wakeGap * 100);
       fill.style.width = pct + "%";
       mark.style.left = pct + "%";
-      setTripTimer(Math.max(0, 2 - gap), 2);
-      if (gap >= 2) {
+      setTripTimer(Math.max(0, wakeGap - gap), wakeGap);
+      if (gap >= wakeGap) {
         done = true;
-        stageFail("עברו 2 שניות בלי ליטוף ונאיה התעוררה! היא מחייכת ורוצה לשחק. מנסים שוב בקצב קבוע.");
+        stageFail("איחרתם בליטוף ונאיה התעוררה! היא מחייכת ורוצה לשחק. מנסים שוב, בדיוק שנייה בין ליטוף לליטוף.");
       }
     });
     function stroke(){
@@ -3909,7 +4008,9 @@
           stageFail("שני ליטופים מהירים מדי ונאיה התעוררה לגמרי!");
           return;
         }
-        prompt.textContent = "מהר מדי, היא מתפתלת. עוד אחד כזה והיא מתעוררת!";
+        prompt.textContent = "מהר מדי, היא מתפתלת. עוד טעות אחת והיא מתעוררת!";
+        setTripGoal("טעות אחת · ליטופים: " + strokes +
+          " מתוך 6 · חכו לשנייה בדיוק");
         return; /* lastAt unchanged: spamming never helps */
       }
       strokes++;
@@ -3986,7 +4087,7 @@
     var naya = player;
     var trail = [player];
     var nayaIdx = 0;
-    setTripGoal("הגיעו לבקבוק! נאיה זוחלת אחריכם במבוך");
+    setTripGoal("הגיעו לבקבוק! היתקלות בקיר זו טעות, שנייה ומפסידים");
     var boardHtml = '<div class="mazeWrap"><div class="mazeBoard" id="mazeBoard" ' +
       'style="grid-template-columns:repeat(' + cols + ',1fr);' +
       "aspect-ratio:" + cols + "/" + rows + ';">';
@@ -4024,7 +4125,12 @@
       stageFail("הזמן נגמר בתוך המבוך. נאיה עדיין זוחלת אחריכם בין הקירות.");
     });
     var lastMoveAt = 0;
-    function movePlayer(dx, dy){
+    var bumps = 0, lastBumpAt = 0;
+    /* one counted bump per continuous press: holding a pad or a key
+       into a wall is one mistake, not two in half a second. A fresh
+       press into a wall is a new mistake, and the second one loses. */
+    var bumpLocked = false;
+    function movePlayer(dx, dy, autoRepeat){
       if (!trip || trip.finished) return;
       var now = performance.now();
       if (now - lastMoveAt < 120) return;
@@ -4034,14 +4140,29 @@
         board.classList.remove("tripShake");
         void board.offsetWidth;
         board.classList.add("tripShake");
+        if (autoRepeat && bumpLocked) return;
+        if (now - lastBumpAt < 250) return; /* a double tap is one bump */
+        bumpLocked = true;
+        lastBumpAt = now;
+        bumps++;
+        if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
+        if (bumps >= 2) {
+          stageFail("שתי היתקלויות בקירות המבוך ונאיה עקפה אתכם בזחילה. " +
+            "בפעם הבאה בודקים לפני שזזים.");
+          return;
+        }
+        setTripGoal("נתקעתם בקיר! נשארה טעות אחת · הגיעו לבקבוק");
         return;
       }
       lastMoveAt = now;
+      bumpLocked = false;
       ensureAudio();
       player = at(player.x + dx, player.y + dy);
       trail.push(player);
       sndPop();
       paint();
+      if (bumps === 1)
+        setTripGoal("נשארה טעות אחת · הגיעו לבקבוק, נאיה מאחוריכם");
       if (player === exit) {
         stageSucceed(tripPoints(d, timer),
           "הגעתם לבקבוק ונאיה זחלה אחריכם כל הדרך. איזה צוות!");
@@ -4057,7 +4178,7 @@
         movePlayer(holdDir[0], holdDir[1]);
       });
     });
-    function stopHold(){ holdDir = null; }
+    function stopHold(){ holdDir = null; bumpLocked = false; }
     window.addEventListener("pointerup", stopHold);
     window.addEventListener("pointercancel", stopHold);
     tripCleanups.push(function(){
@@ -4067,7 +4188,7 @@
     /* holding a pad keeps walking, so a long maze is not forty taps */
     tripEvery(150, function(){
       if (holdDir && performance.now() - holdSince > 280)
-        movePlayer(holdDir[0], holdDir[1]);
+        movePlayer(holdDir[0], holdDir[1], true);
     });
     var touchStart = null;
     board.addEventListener("pointerdown", function(e){
@@ -4086,11 +4207,16 @@
         ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
       if (!map[e.key] || !board.isConnected) return;
       e.preventDefault();
-      movePlayer(map[e.key][0], map[e.key][1]);
+      movePlayer(map[e.key][0], map[e.key][1], e.repeat);
+    }
+    function onKeyUp(e){
+      if (e.key.indexOf("Arrow") === 0) bumpLocked = false;
     }
     document.addEventListener("keydown", onKey);
+    document.addEventListener("keyup", onKeyUp);
     tripCleanups.push(function(){
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keyup", onKeyUp);
     });
     /* Naya follows your trail three steps behind: she moves along
        the exact cells you walked, so she never catches you and
@@ -4196,48 +4322,107 @@
     });
   }
 
-  /* ----- stage: pop only the pink soap bubbles ----- */
+  /* ----- stage: pink bubbles, colored decoys, rotating hearts ----- */
   function playPinkBubbles(d){
-    var target = 7 + d, popped = 0, blues = 0;
-    setTripGoal("פוצצו רק בועות ורודות: 0 מתוך " + target + " · כחולה אחת ומפסידים!");
+    var target = 7 + d, popped = 0, mistakes = 0;
+    var decoyColors = [
+      { cls: "bubbleBlue", label: "בועה כחולה" },
+      { cls: "bubbleGreen", label: "בועה ירוקה" },
+      { cls: "bubblePurple", label: "בועה סגולה" },
+      { cls: "bubbleOrange", label: "בועה כתומה" },
+      { cls: "bubbleYellow", label: "בועה צהובה" },
+      { cls: "bubbleTeal", label: "בועה טורקיז" },
+      { cls: "bubbleRed", label: "בועה אדומה" }
+    ];
+    setTripGoal("פוצצו ורודות ולבבות במסתובבות: 0 מתוך " + target +
+      " · צבע אחר אחד ומפסידים!");
     tripStageEl.innerHTML =
       '<div class="tripArena" id="pinkArena">' +
-      '<div class="arenaHint">ורוד כן, כחול אחד ומפסידים!</div></div>';
+      '<div class="arenaHint">ורוד כן, צבע אחר לא, במסתובבת רק כשהלב מופיע!</div></div>';
     var arena = document.getElementById("pinkArena");
     var timer = startTripTimer(26, function(){
-      stageFail("הבועות הוורודות ברחו. פוצצתם " + popped +
+      stageFail("הבועות ברחו. פוצצתם " + popped +
         " מתוך " + target + ".");
     });
-    var riseMs = Math.max(2100, 3600 - d * 180);
+    function bubbleMistake(msg){
+      mistakes++;
+      sndMiss();
+      if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
+      arena.classList.remove("tripShake");
+      void arena.offsetWidth;
+      arena.classList.add("tripShake");
+      if (mistakes >= 2) {
+        stageFail(msg + " וזו כבר הטעות השנייה, הבועות התפזרו לכל עבר.");
+        return true;
+      }
+      setTripGoal(msg + " נשארה טעות אחת · פוצצתם " + popped +
+        " מתוך " + target);
+      return false;
+    }
+    /* tapping empty air is a mistake too, like an empty whack:
+       mashing the arena cannot work. Taps on a bubble itself are
+       handled by the bubble. */
+    arena.addEventListener("pointerdown", function(e){
+      if (!trip || trip.finished) return;
+      if (e.target.closest && e.target.closest(".tripBubble")) return;
+      ensureAudio();
+      bubbleMistake("לחיצה ריקה!");
+    });
+    var riseMs = Math.max(2600, 4300 - d * 190);
+    /* the heart on a rotating balloon shows only briefly, and the
+       window shrinks every level: about half a second at level 1,
+       about a third of a second at level 8 */
+    var heartCycleMs = Math.max(1150, 1750 - d * 70);
+    var heartOnMs = Math.max(300, 560 - d * 30);
     function spawn(){
       if (!arena.isConnected) return;
-      var pink = Math.random() < 0.62;
-      var size = Math.max(54, 88 - d * 4) + Math.random() * 20;
+      var roll = Math.random();
+      var kind = roll < 0.40 ? "pink" : roll < 0.58 ? "spin" : "decoy";
+      var decoy = decoyColors[Math.floor(Math.random() * decoyColors.length)];
+      var size = Math.max(52, 86 - d * 4) + Math.random() * 18 +
+        (kind === "spin" ? 10 : 0);
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "tripBubble " + (pink ? "bubblePink" : "bubbleBlue");
-      b.setAttribute("aria-label", pink ? "בועה ורודה" : "בועה כחולה");
+      b.className = "tripBubble " + (kind === "pink" ? "bubblePink"
+        : kind === "spin" ? "bubbleSpin" : decoy.cls);
+      b.setAttribute("aria-label", kind === "pink" ? "בועה ורודה"
+        : kind === "spin" ? "בלון מסתובב, לפוצץ רק כשהלב מופיע" : decoy.label);
       b.style.width = size + "px";
       b.style.height = size + "px";
       var baseLeft = 8 + Math.random() * 84;
       b.style.left = baseLeft + "%";
       b.style.top = "108%";
-      b.innerHTML = toySvg(pink ? "heart" : "star");
+      b.innerHTML = kind === "pink" ? toySvg("heart")
+        : kind === "spin"
+          ? '<span class="spinRing"></span><span class="spinHeart">' +
+            toySvg("heart") + "</span>"
+          : toySvg("star");
       arena.appendChild(b);
       var born = performance.now();
       var lastBubbleTick = born;
       var wobble = Math.random() * Math.PI * 2;
+      var heartPhase = Math.random() * heartCycleMs;
+      b._heartOn = false;
       var iv = tripEvery(40, function(){
         var nowBubble = performance.now();
         /* hidden tab pauses the trip: bubbles do not all expire
            while the player is away */
-        if (nowBubble - lastBubbleTick > 300)
+        if (nowBubble - lastBubbleTick > 300) {
           born += nowBubble - lastBubbleTick - 40;
+          heartPhase -= nowBubble - lastBubbleTick - 40;
+        }
         lastBubbleTick = nowBubble;
-        var p = (performance.now() - born) / riseMs;
+        var p = (nowBubble - born) / riseMs;
         if (p >= 1) { clearInterval(iv); b.remove(); return; }
         b.style.top = (108 - p * 122) + "%";
         b.style.left = (baseLeft + Math.sin(wobble + p * 7) * 2.4) + "%";
+        if (kind === "spin") {
+          var on = ((nowBubble - born + heartPhase) % heartCycleMs) < heartOnMs;
+          if (on !== b._heartOn) {
+            b._heartOn = on;
+            b.classList.toggle("heartOn", on);
+          }
+        }
       });
       b.addEventListener("pointerdown", function(e){
         e.preventDefault();
@@ -4246,25 +4431,28 @@
         b.classList.add("popped");
         clearInterval(iv);
         tripAfter(180, function(){ b.remove(); });
-        if (pink) {
+        if (kind === "pink" || (kind === "spin" && b._heartOn)) {
           popped++;
           sndPop();
-          setTripGoal("פוצצו רק בועות ורודות: " + popped + " מתוך " + target);
+          if (kind === "spin" && navigator.vibrate) navigator.vibrate(30);
+          setTripGoal("פוצצו ורודות ולבבות במסתובבות: " + popped +
+            " מתוך " + target + (mistakes ? " · נשארה טעות אחת" : ""));
           if (popped >= target)
             stageSucceed(tripPoints(d, timer),
-              "כל הבועות הוורודות התפוצצו. נאיה מוחאת כפיים!");
+              "כל הלבבות התפוצצו בדיוק בזמן. נאיה מוחאת כפיים!");
+        } else if (kind === "spin") {
+          bubbleMistake("פוצצתם מסתובבת בלי לב!");
         } else {
-          blues++;
           sndMiss();
           arena.classList.remove("tripShake");
           void arena.offsetWidth;
           arena.classList.add("tripShake");
-          stageFail("בועה כחולה אחת והסבון בעיניים. שוטפים ומנסים שוב.");
+          stageFail("בועה בצבע אחר והסבון בעיניים. שוטפים ומנסים שוב, רק ורוד ולבבות.");
         }
       });
     }
     spawn();
-    tripEvery(Math.max(400, 700 - d * 36), spawn);
+    tripEvery(Math.max(380, 640 - d * 32), spawn);
   }
 
   /* ----- stage: clap the rhythm back ----- */
@@ -4509,8 +4697,9 @@
 
   /* ----- stage: catch falling pacifiers, avoid the socks ----- */
   function playPacifiers(d){
-    var target = 6 + d, caught = 0, socks = 0;
-    setTripGoal("תפסו מוצצים בסל: 0 מתוך " + target + " · לא לתפוס גרביים!");
+    var target = 6 + d, caught = 0, socks = 0, dropped = 0;
+    setTripGoal("תפסו מוצצים בסל: 0 מתוך " + target +
+      " · מוצץ על הרצפה זו טעות · לא לתפוס גרביים!");
     tripStageEl.innerHTML =
       '<div class="tripArena" id="pacArena">' +
       '<div class="tripBasket" id="pacBasket" style="left:50%">' +
@@ -4548,7 +4737,7 @@
       items.push(item);
     }
     spawn();
-    tripEvery(Math.max(420, 760 - d * 40), spawn);
+    tripEvery(Math.max(620, 1060 - d * 50), spawn);
     var lastTick = performance.now();
     tripEvery(40, function(){
       var now = performance.now();
@@ -4572,22 +4761,43 @@
             arena.classList.remove("tripShake");
             void arena.offsetWidth;
             arena.classList.add("tripShake");
-            setTripGoal("איכס, גרב בסל! מוצצים " + caught +
-              " מתוך " + target);
-            if (socks >= 2)
-              stageFail("שני גרביים בסל והמוצצים מלוכלכים. מכבסים ומנסים שוב.");
+            setTripGoal("איכס, גרב בסל! עוד טעות אחת ומפסידים · מוצצים " +
+              caught + " מתוך " + target);
+            if (socks + dropped >= 2)
+              stageFail("זו כבר הטעות השנייה והמוצצים מלוכלכים. מכבסים ומנסים שוב.");
           } else {
             caught++;
             sndPop();
-            setTripGoal("תפסו מוצצים בסל: " + caught + " מתוך " +
-              target + " · לא לתפוס גרביים!");
+            setTripGoal("תפסו מוצצים בסל: " + caught + " מתוך " + target +
+              (socks || dropped ? " · נשארה טעות אחת" : "") +
+              " · לא לתפוס גרביים!");
             if (caught >= target)
               stageSucceed(tripPoints(d, timer),
                 "הסל מלא במוצצים נקיים. נאיה רגועה ומחייכת!");
           }
           return false;
         }
-        if (item.y > 1.08) { item.el.remove(); return false; }
+        if (item.y > 1.08) {
+          item.el.remove();
+          /* a pacifier on the floor is a mistake, like a dropped toy.
+             A sock that falls past is exactly what you wanted. */
+          if (!item.sock && trip && !trip.finished) {
+            dropped++;
+            sndMiss();
+            if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
+            arena.classList.remove("tripShake");
+            void arena.offsetWidth;
+            arena.classList.add("tripShake");
+            if (dropped + socks >= 2) {
+              stageFail("מוצץ נפל לרצפה וזו כבר הטעות השנייה. " +
+                "שוטפים את המוצצים ומנסים שוב.");
+            } else {
+              setTripGoal("מוצץ נפל לרצפה! נשארה טעות אחת · תפסתם " +
+                caught + " מתוך " + target);
+            }
+          }
+          return false;
+        }
         return true;
       });
     });
@@ -4813,17 +5023,20 @@
       desc: function(d){
         var pairs = d <= 2 ? 3 : d <= 5 ? 4 : 6;
         return "בהתחלה כל הקלפים פתוחים לרגע, אז זכרו טוב! מצאו <b>" + pairs +
-          " זוגות</b>. טעות שנייה ומפסידים.";
+          " זוגות</b> ב<b>" + (12 + pairs * 3 - d) +
+          " שניות</b> בלבד. טעות שנייה ומפסידים.";
       }, play: playMemory },
     { id: "whack", icon: "hammer", title: "פטיש העכברים",
       desc: function(d){
-        return "יש לכם <b>25 שניות</b> להכות בפטיש בראש של <b>" + (9 + d) +
-          " עכברים</b> מתוך 9 החורים. אבל שימו לב: אם מכים בנאיה, מפסידים את השלב!";
+        return "יש לכם <b>18 שניות</b> להכות בפטיש בראש של <b>" + (9 + d) +
+          " עכברים</b> מתוך 9 החורים. חבטה בחור ריק היא טעות, ושתי טעויות " +
+          "מפסידות. ואם מכים בנאיה, מפסידים מיד!";
       }, play: playWhack },
     { id: "maze", icon: "bottle", title: "המבוך של נאיה",
       desc: function(){
         return "מזיזים את היד במבוך קצר ומגיעים לבקבוק. נאיה זוחלת " +
-          "<b>מאחוריכם</b> כל הדרך, אז היא לא יכולה לתפוס אתכם!";
+          "<b>מאחוריכם</b> כל הדרך, אבל היתקלות בקיר היא טעות, " +
+          "ושתי היתקלויות מפסידות את השלב!";
       }, play: playMaze },
     { id: "find", icon: "duck", title: "איפה נאיה?",
       desc: function(d){
@@ -4838,7 +5051,8 @@
     { id: "catch", icon: "basket", title: "סל הצעצועים",
       desc: function(d){
         return "צעצועים נופלים מהמדף. תפסו <b>" + (6 + d) +
-          " צעצועים</b> בסל, אבל שני עכברים בסל ומפסידים!";
+          " צעצועים</b> בסל. צעצוע שנופל לרצפה או עכבר בסל הם טעות, " +
+          "ושתי טעויות מפסידות!";
       }, play: playCatchToys },
     { id: "diaper", icon: "diaperClean", title: "החלפת חיתול מהירה",
       desc: function(){
@@ -4847,18 +5061,20 @@
       }, play: playDiaper },
     { id: "sleep", icon: "heart", title: "מרדימים את נאיה",
       desc: function(){
-        return "לטפו את נאיה <b>בדיוק 6 פעמים</b>, ליטוף אחד בכל שנייה. " +
-          "אם עוברות <b>2 שניות</b> בלי ליטוף, או שני ליטופים מהירים מדי, היא מתעוררת ומפסידים.";
+        return "לטפו את נאיה <b>בדיוק 6 פעמים</b>, ליטוף אחד בכל שנייה בדיוק. " +
+          "החלון ממש צר ומצטמצם עם הרמה: מוקדם מדי זו טעות, " +
+          "ומאוחר מדי היא מתעוררת ומפסידים.";
       }, play: playSleep },
     { id: "bottle", icon: "bottle", title: "ממלאים בקבוק",
       desc: function(){
         return "המחט רצה מצד לצד. עצרו אותה <b>באזור הירוק 3 פעמים</b>, " +
           "ובכל הצלחה היא תרוץ מהר יותר. שתי החטאות והחלב נשפך!";
       }, play: playBottle },
-    { id: "bubbles", icon: "heart", title: "בועות ורודות",
+    { id: "bubbles", icon: "heart", title: "בועות צבעוניות",
       desc: function(d){
-        return "פוצצו <b>" + (7 + d) + " בועות סבון ורודות</b> בלבד. " +
-          "בועה כחולה אחת, רק אחת, ומפסידים את השלב!";
+        return "פוצצו <b>" + (7 + d) + " לבבות</b>: בועות ורודות, ובלונים " +
+          "מסתובבים רק בדיוק כשהלב מופיע עליהם. בועה בצבע אחר אחת " +
+          "ומפסידים מיד, ושתי טעויות אחרות גם מפסידות!";
       }, play: playPinkBubbles },
     { id: "clap", icon: "hand", title: "מחיאות כפיים",
       desc: function(d){
@@ -4872,8 +5088,8 @@
       }, play: playTower },
     { id: "pacifiers", icon: "pacifier", title: "מוצצים נופלים",
       desc: function(d){
-        return "תפסו <b>" + (6 + d) + " מוצצים</b> בסל שזז ימינה ושמאלה, " +
-          "אבל אל תתפסו את הגרביים, שני גרביים ומפסידים!";
+        return "תפסו <b>" + (6 + d) + " מוצצים</b> בסל שזז ימינה ושמאלה. " +
+          "מוצץ שנופל לרצפה או גרב בסל הם טעות, ושתי טעויות מפסידות!";
       }, play: playPacifiers },
     { id: "jump", icon: "star", title: "נאיה קופצת",
       desc: function(d){
@@ -4898,7 +5114,7 @@
     diaper: "מבצע חיתול. בלי פאניקה, רק קצת.",
     sleep: "ששש. אפילו הצעצועים לוחשים עכשיו.",
     bottle: "הבקבוק מחכה, והבטן של נאיה כבר שרה.",
-    bubbles: "בועה ורודה כן. בועה כחולה, תודה לא.",
+    bubbles: "ורוד כן, מסתובב רק עם לב. שאר הצבעים, תודה לא.",
     clap: "נאיה היא המנצחת של כל התזמורת.",
     tower: "מגדל גבוה זה כיף. להפיל אותו עוד יותר כיף.",
     pacifiers: "מוצץ בסל, גרב בחוץ. אלה חוקי הבית.",
@@ -4907,7 +5123,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.2) ----------
+  /* ---------- PWA (single file, version 3.3) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
