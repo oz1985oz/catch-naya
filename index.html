@@ -1395,7 +1395,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.20</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.21</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1586,7 +1586,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.20</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.21</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1752,7 +1752,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.20";
+  var GAME_VERSION = "3.21";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -5332,8 +5332,21 @@
       var el = document.createElement("div");
       el.className = "jumpObstacle";
       el.innerHTML = toySvg(toys[Math.floor(Math.random() * toys.length)]);
-      var ob = { el: el, x: 1.06, counted: false,
-                 h: 48 + d * 3 + Math.random() * 22 };
+      /* stretch the drawing to the obstacle's real height, anchored
+         to the ground: before, a taller box only made the same-size
+         toy float higher with empty space under it, so the hitbox
+         and the picture disagreed */
+      var svg = el.querySelector("svg");
+      if (svg) svg.setAttribute("preserveAspectRatio", "none");
+      /* most toys come in at the usual height, but about one in
+         three randomly stands noticeably taller, so the jump has
+         to be timed for the toy that is actually coming. Short
+         landscape arenas scale every toy down to fit the room */
+      var tall = Math.random() < 0.32;
+      var h = 48 + d * 3 + Math.random() * 10 +
+        (tall ? 13 + Math.random() * 11 : 0);
+      if (arena.clientHeight && arena.clientHeight < 230) h *= 0.78;
+      var ob = { el: el, x: 1.06, counted: false, h: h };
       el.style.height = ob.h + "px";
       el.style.left = (ob.x * 100) + "%";
       arena.appendChild(el);
@@ -5353,7 +5366,10 @@
       if (!trip || trip.finished || airborne) return;
       ensureAudio();
       airborne = true;
-      vy = 740 + d * 10;
+      /* a slightly bigger jump than before, so the randomly taller
+         toys can be cleared with a well timed tap instead of a
+         perfect one */
+      vy = 775 + d * 10;
       sndPop();
     }
     arena.addEventListener("pointerdown", function(e){
@@ -5370,7 +5386,7 @@
       lastTick = now;
       if (airborne) {
         /* heavier gravity that grows with the level: about
-           0.85s in the air at level 1 down to 0.75s at level 8,
+           0.89s in the air at level 1 down to 0.78s at level 8,
            instead of a floaty full second, so the jump has to
            be timed and the timing window stays tight */
         vy -= (1700 + d * 60) * dt;
@@ -5379,27 +5395,26 @@
       }
       nayaEl3.style.transform = "translateY(" + (-jumpY) + "px) rotate(" +
         (airborne ? Math.max(-10, Math.min(12, -vy * 0.018)) : 0) + "deg)";
-      var arenaW = Math.max(280, arena.clientWidth);
-      var nayaLeft = 0.14 * arenaW, nayaRight = nayaLeft + 72;
+      /* collision is measured on the rectangles actually drawn on
+         screen (her body against the toy), not on guessed offsets:
+         the old fixed numbers disagreed with the picture, so she
+         could be failed while still visibly above the toy, before
+         ever landing on it */
+      var bodyRect = nayaEl3.querySelector(".jumpBody")
+        .getBoundingClientRect();
       obstacles = obstacles.filter(function(ob){
         ob.x -= speed * dt;
         ob.el.style.left = (ob.x * 100) + "%";
-        var obLeft = ob.x * arenaW, obRight = obLeft + 46;
-        if (!ob.counted && obRight < nayaLeft) {
-          ob.counted = true;
-          passed++;
-          sndHeart();
-          setTripGoal("קפצו מעל הצעצועים: " + passed + " מתוך " + need);
-          if (passed >= need) {
-            stageSucceed(tripPoints(d, timer),
-              "נאיה קפצה מעל כל הצעצועים כמו אלופה!");
-          }
-        }
-        /* a slightly forgiving hitbox, so a jump that visually
-           clears the toy counts, but she really has to be up
-           near the toy's height while it passes under her */
-        if (!ob.counted && obLeft < nayaRight - 26 && obRight > nayaLeft + 26 &&
-            jumpY < ob.h - 18) {
+        var obRect = ob.el.getBoundingClientRect();
+        /* a slightly forgiving hitbox: the toy's drawn top sits a
+           little below its box top and its sides curve away, so
+           those margins are shaved off. She fails only once her
+           body really reaches the toy */
+        if (!ob.counted &&
+            obRect.left + 7 < bodyRect.right - 4 &&
+            obRect.right - 7 > bodyRect.left + 4 &&
+            obRect.top + 12 < bodyRect.bottom &&
+            obRect.bottom > bodyRect.top) {
           ob.counted = true;
           hits++;
           sndMiss();
@@ -5410,6 +5425,17 @@
           ob.el.remove();
           stageFail("נאיה נתקלה בצעצוע ונפלה על השטיח. קמים ומנסים שוב.");
           return false;
+        }
+        /* counted only once the toy has really passed her body */
+        if (!ob.counted && obRect.right < bodyRect.left) {
+          ob.counted = true;
+          passed++;
+          sndHeart();
+          setTripGoal("קפצו מעל הצעצועים: " + passed + " מתוך " + need);
+          if (passed >= need) {
+            stageSucceed(tripPoints(d, timer),
+              "נאיה קפצה מעל כל הצעצועים כמו אלופה!");
+          }
         }
         if (ob.x < -0.12) { ob.el.remove(); return false; }
         return true;
@@ -5657,7 +5683,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.20) ----------
+  /* ---------- PWA (single file, version 3.21) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
