@@ -1004,15 +1004,15 @@
   .rhythmBar{position:relative; height:20px; border-radius:99px; direction:ltr;
     background:rgba(255,255,255,.16); overflow:hidden;
     box-shadow:inset 0 2px 6px rgba(0,0,0,.3);}
-  .rhythmZone{position:absolute; top:0; bottom:0;
-    background:rgba(62,198,167,.75);
+  .rhythmZone{position:absolute; top:0; bottom:0; z-index:2;
+    background:rgba(62,198,167,.55);
     border-inline:2.5px solid #b8f4e2;}
   .rhythmZone::after{content:""; position:absolute; top:0; bottom:0;
     left:var(--ideal,50%); width:4px; margin-left:-2px; background:#fff;
     box-shadow:0 0 8px rgba(255,255,255,.9);}
-  .rhythmFill{position:absolute; left:0; top:0; bottom:0; width:0%;
+  .rhythmFill{position:absolute; left:0; top:0; bottom:0; width:0%; z-index:1;
     background:linear-gradient(90deg,rgba(255,209,102,.55),rgba(255,107,107,.75));}
-  .rhythmMark{position:absolute; top:-2px; bottom:-2px; width:5px; left:0%;
+  .rhythmMark{position:absolute; top:-2px; bottom:-2px; width:5px; left:0%; z-index:3;
     border-radius:99px; background:#fff;
     box-shadow:0 0 10px rgba(255,255,255,.9); transform:translateX(-50%);}
   .rhythmCap{display:flex; justify-content:space-between; margin-top:6px; direction:ltr;
@@ -1370,7 +1370,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.6</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.8</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1727,7 +1727,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.7";
+  var GAME_VERSION = "3.8";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2324,12 +2324,10 @@
   }
 
   /* ---------- audio ---------- */
-  /* Short and punchy only: one or two word exclamations, said big,
-     never a long sentence and never a long synthesized cry, laugh or
-     shout. Mom is high and fast, dad is low and boomy, and the
-     pitch and speed wobble every time so it never sounds read out.
-     With no Hebrew voice on the device, a tiny cartoon blip takes
-     the word's place instead of a foreign voice mangling Hebrew. */
+  /* No spoken voice for now: the funny lines stay on screen as
+     text, and the sound is only short, subtle nonverbal blips.
+     Oz will record real voice clips later; playVoiceClip below is
+     the single hook they plug into. */
   var audioCtx = null, muted = false, masterGain = null, noiseBuffer = null;
   function ensureAudio(){
     if (!audioCtx) {
@@ -2348,7 +2346,6 @@
       }
     }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    pickHeVoice();
   }
   function rand(a, b){ return a + Math.random() * (b - a); }
   function tone(freqFrom, freqTo, dur, type, vol, delay){
@@ -2382,51 +2379,29 @@
       tone(540, 310, 0.13, "triangle", 0.15, at);
     }
   }
-  /* ---------- short spoken exclamations ---------- */
-  var heVoice = null;
-  function pickHeVoice(){
-    if (heVoice || !window.speechSynthesis) return heVoice;
-    var voices = [];
-    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
-    for (var i = 0; i < voices.length; i++) {
-      var lang = (voices[i].lang || "").toLowerCase().replace("_", "-");
-      if (lang.indexOf("he") === 0 || lang.indexOf("iw") === 0) {
-        heVoice = voices[i];
-        break;
-      }
-    }
-    return heVoice;
-  }
-  if (window.speechSynthesis && window.speechSynthesis.addEventListener)
-    window.speechSynthesis.addEventListener("voiceschanged", pickHeVoice);
-  pickHeVoice();
-  var lastSpeakAt = 0;
-  function speakShort(text, who, force, minGap){
-    if (muted || document.hidden) return false;
-    var now = Date.now();
-    if (!force && now - lastSpeakAt < (minGap || 650)) return false;
-    var voice = pickHeVoice();
-    if (!voice) return false;
+  /* ---------- future recorded voice clips ----------
+     Empty for now, so nothing is ever spoken. When Oz records
+     clips, map them here by kind and who, for example:
+       VOICE_CLIPS = { win: { mom: "assets/win-mom.mp3", ... },
+                       fail: { dad: "assets/fail-dad.mp3", ... } }
+     and play the file in playVoiceClip, returning true so the
+     fallback blip is skipped. Until then it always returns false
+     and the subtle blip below is all that plays. */
+  var VOICE_CLIPS = {};
+  function playVoiceClip(kind, who){
+    var byWho = VOICE_CLIPS[kind];
+    var src = byWho && (byWho[who] || byWho.any);
+    if (!src || muted || document.hidden) return false;
     try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.voice = voice;
-      u.lang = voice.lang || "he-IL";
-      if (who === "mom") { u.pitch = rand(1.55, 1.95); u.rate = rand(1.12, 1.4); }
-      else if (who === "dad") { u.pitch = rand(0.5, 0.78); u.rate = rand(1.02, 1.3); }
-      else { u.pitch = rand(1.3, 1.75); u.rate = rand(1.15, 1.42); }
-      u.volume = 1;
-      lastSpeakAt = now;
-      window.speechSynthesis.speak(u);
+      var clip = new Audio(src);
+      clip.volume = 1;
+      clip.play();
       return true;
     } catch (e) { return false; }
   }
-  function cancelSpeech(){
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); }
-    catch (e) {}
-  }
-  /* Our own one and two word shouts. Stretched spellings are on
-     purpose: the voice leans into them and it lands funnier. */
+  function cancelSpeech(){ /* no spoken voice to cancel */ }
+  /* Our own one and two word lines. They are shown as text only;
+     nothing reads them out loud. */
   var SHORT_WORDS = {
     win: ["יששש!", "וואו!", "אלופים!", "ככה בדיוק!", "ענק!", "חזק!"],
     fail: ["אוי לא!", "נו באמת!", "מה זה?!", "אוייי!", "חבל!", "די נו!"],
@@ -2443,10 +2418,11 @@
     lastShortWord = word;
     return word;
   }
-  /* Say one short word, or blip if there is no Hebrew voice. */
+  /* Pick the line for the screen; sound is a recorded clip if one
+     exists someday, otherwise just a subtle blip. */
   function shoutShort(kind, who, force, minGap){
     var word = pickShort(kind);
-    if (!speakShort(word, who, force, minGap)) blip(kind);
+    if (!playVoiceClip(kind, who)) blip(kind);
     return word;
   }
   function sndPop(){ tone(520, 980, 0.1, "sine", 0.18); }
@@ -2491,16 +2467,12 @@
     }
   }
   function sndGiggle(){ shoutShort("giggle", "kid", false, 1500); }
-  /* A win gets a quick blip here; the parent shout right after it
-     carries the word. Only a win with no parent after it speaks. */
+  /* A win gets a quick rising blip, never a spoken word. */
   function sndLaugh(big, delay, speak){
     blip("win", delay || 0);
     if (big) blip("win", (delay || 0) + 0.22);
-    if (speak) setTimeout(function(){
-      if (!muted && !document.hidden) shoutShort("win", "kid", true);
-    }, ((delay || 0) + 0.25) * 1000);
   }
-  /* No more crying: a short falling blip, then the parent's word. */
+  /* No crying and no words: just a short falling blip. */
   function sndCry(big){ blip("fail"); if (big) sndBoing(0.24, 0.07); }
   function sndMiss(){ shoutShort("miss", "kid", false, 850); }
   function sndJokeReaction(){
@@ -2518,8 +2490,8 @@
     clearTimeout(parentSoundTimer);
     cancelSpeech();
   }
-  /* Alternates mom and dad. The line on screen is exactly the one
-     short word that gets said, a beat after the blip. */
+  /* Alternates mom and dad. The funny line stays on screen as
+     text; a beat later there is only a subtle blip, no voice. */
   function parentShout(kind){
     var parent = lastParent === "mom" ? "dad"
       : lastParent === "dad" ? "mom"
@@ -2535,7 +2507,7 @@
     clearTimeout(parentSoundTimer);
     parentSoundTimer = setTimeout(function(){
       if (muted || document.hidden) return;
-      if (!speakShort(line, parent, true)) blip(kind);
+      if (!playVoiceClip(kind, parent)) blip(kind);
     }, 320);
     return { label: label, line: line };
   }
@@ -3483,7 +3455,7 @@
       '<p class="tripDesc">' + def.desc(d) + "</p>" +
       (def.joke ? '<div class="tripJoke"><span>' + def.joke + "</span>" +
         '<button class="tripSpeakBtn" id="tripSpeakBtn" type="button" ' +
-        'aria-label="להשמיע את נאיה מגיבה">' +
+        'aria-label="להשמיע צליל קטן">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/></svg>' +
         "</button></div>" : "") +
       '<div class="tripMetaRow"><span class="tripMeta">שלב <b>' + d +
@@ -3559,14 +3531,14 @@
        The peek shrinks as the level rises. */
     var cards = tripStageEl.querySelectorAll(".memCard");
     cards.forEach(function(c){ c.classList.add("flipped"); });
-    var peekSec = Math.max(1.5, 3.6 - d * 0.24);
+    var peekSec = Math.max(1.1, 2.5 - d * 0.17);
     setTripTimer(peekSec, peekSec);
     tripAfter(peekSec * 1000, function(){
       cards.forEach(function(c){ c.classList.remove("flipped"); });
       lock = false;
       setTripGoal("מצאו את כל הזוגות: 0 מתוך " + pairs +
         " · טעות שנייה ומפסידים!");
-      timer = startTripTimer(12 + pairs * 3 - d, function(){
+      timer = startTripTimer(7 + pairs * 2 - Math.ceil(d / 2), function(){
         stageFail("הזמן נגמר והצעצועים עדיין מעורבבים. נאיה מסדרת אותם מחדש ומנסים שוב.");
       });
     });
@@ -3612,7 +3584,7 @@
     });
   }
 
-  /* ----- stage: whack-a-mouse, never Naya (18 seconds) ----- */
+  /* ----- stage: whack-a-mouse, never Naya (15 seconds) ----- */
   function playWhack(d){
     var target = 9 + d;
     var hits = 0, emptySwings = 0;
@@ -3629,12 +3601,12 @@
     var hammer = document.getElementById("tripHammer");
     var holes = Array.prototype.slice.call(
       tripStageEl.querySelectorAll(".whackHole"));
-    var timer = startTripTimer(18, function(){
+    var timer = startTripTimer(15, function(){
       if (hits >= target)
         stageSucceed(tripPoints(d, null) + hits * 5,
           "הכיתם ב" + hits + " עכברים ונאיה נשארה שלמה וצוחקת!");
       else
-        stageFail("נגמרו 18 השניות עם " + hits + " עכברים מתוך " + target +
+        stageFail("נגמרו 15 השניות עם " + hits + " עכברים מתוך " + target +
           ". העכברים עדיין מסתובבים בבית.");
     });
     function swingHammer(e){
@@ -3692,7 +3664,7 @@
           (emptySwings ? " · נשארה טעות אחת" : " · חור ריק זו טעות") +
           " · לא לגעת בנאיה!");
         /* reaching the target wins at once: no dead time until the
-           18 seconds run out, and no chance to bonk Naya after it */
+           15 seconds run out, and no chance to bonk Naya after it */
         if (hits >= target) {
           stageSucceed(tripPoints(d, timer) + hits * 5,
             "הכיתם ב" + hits + " עכברים ונאיה נשארה שלמה וצוחקת!");
@@ -3740,7 +3712,7 @@
     var cols = cells === 9 ? 3 : 4;
     var found = 0, wrongs = 0;
     var decoys = ["mouse", "bear", "duck", "star", "ball", "rattle", "car", "block"];
-    var timer = startTripTimer(22 + rounds * 4 - d, function(){
+    var timer = startTripTimer(Math.round(6 + rounds * 2.2 - d * 0.3), function(){
       stageFail("נאיה התחבאה טוב מדי הפעם. מצאתם אותה " + found +
         " פעמים מתוך " + rounds + ".");
     });
@@ -3820,7 +3792,7 @@
     var prompt = document.getElementById("simonPrompt");
     var padEls = Array.prototype.slice.call(
       tripStageEl.querySelectorAll(".simonPad"));
-    var timer = startTripTimer(48 - d, function(){
+    var timer = startTripTimer(23 - d, function(){
       stageFail("המנגינה של הצעצועים התבלבלה. נאיה מזמזמת ומנסים שוב.");
     });
     setTripGoal("חזרו על רצף של " + len + " צעצועים");
@@ -3894,7 +3866,7 @@
     var basket = document.getElementById("tripBasket");
     var basketX = 0.5; /* fraction of arena width */
     var items = [];
-    var timer = startTripTimer(26, function(){
+    var timer = startTripTimer(14 + d * 0.6, function(){
       stageFail("הצעצועים התפזרו על הרצפה. תפסתם " + caught +
         " מתוך " + target + ".");
     });
@@ -3992,7 +3964,7 @@
     });
   }
 
-  /* ----- stage: change the diaper in 10 seconds ----- */
+  /* ----- stage: change the diaper in 8 seconds ----- */
   function playDiaper(d){
     var allSteps = [
       { id: "dirty", icon: "diaperDirty", label: "להוריד חיתול מלוכלך" },
@@ -4016,9 +3988,9 @@
       { id: "x-car", icon: "car", label: "מכונית" }
     ];
     var at = 0, wrongs = 0;
-    setTripGoal("החליפו חיתול ב־10 שניות לפני שנאיה בורחת!");
-    var timer = startTripTimer(10, function(){
-      stageFail("עברו 10 שניות ונאיה ברחה בזחילה עם חצי חיתול. תופסים אותה ומנסים שוב.");
+    setTripGoal("החליפו חיתול ב־8 שניות לפני שנאיה בורחת!");
+    var timer = startTripTimer(8, function(){
+      stageFail("עברו 8 שניות ונאיה ברחה בזחילה עם חצי חיתול. תופסים אותה ומנסים שוב.");
     });
     function bodySvg(){
       var diaperFill = at === 0 ? "#f3e2c7"
@@ -4098,7 +4070,7 @@
     function updateEscape(){
       var fill = document.getElementById("escapeFill");
       if (!fill) return;
-      var pct = Math.min(100, (10 - timer.left()) / 10 * 100 + wrongs * 9);
+      var pct = Math.min(100, (8 - timer.left()) / 8 * 100 + wrongs * 9);
       fill.style.width = pct + "%";
     }
     tripEvery(200, updateEscape);
@@ -4109,11 +4081,15 @@
   function playSleep(d){
     var strokes = 0, started = false, lastAt = 0, done = false, tooFast = 0;
     /* a really tight window around exactly one second, narrower
-       every level: level 1 allows 0.78 to 1.48 seconds between
-       strokes, level 8 only 0.92 to 1.20. Too early is a mistake
-       (the second wakes her), too late and she wakes at once. */
-    var minGap = 0.76 + d * 0.02;
-    var wakeGap = 1.52 - d * 0.04;
+       every level: level 1 allows 0.85 to 1.28 seconds between
+       strokes, level 8 only 0.94 to 1.10. Too early is a mistake
+       (the second wakes her), too late and she wakes at once.
+       The bar spans a fixed 1.6 seconds, so the green band is
+       drawn at its true, narrow size instead of stretching to
+       fill the rest of the bar. */
+    var minGap = 0.84 + d * 0.012;
+    var wakeGap = 1.30 - d * 0.025;
+    var barSpan = 1.6; /* seconds the whole rhythm bar represents */
     setTripGoal("לטפו את נאיה בדיוק 6 פעמים, ליטוף בכל שנייה בדיוק");
     setTripTimer(wakeGap, wakeGap);
     tripStageEl.innerHTML =
@@ -4148,8 +4124,8 @@
     /* the green zone is the whole counting window: from the fastest
        allowed stroke until she wakes, with the white tick marking
        exactly one second */
-    zone.style.left = (minGap / wakeGap * 100) + "%";
-    zone.style.width = ((wakeGap - minGap) / wakeGap * 100) + "%";
+    zone.style.left = (minGap / barSpan * 100) + "%";
+    zone.style.width = ((wakeGap - minGap) / barSpan * 100) + "%";
     zone.style.setProperty("--ideal",
       ((1 - minGap) / (wakeGap - minGap) * 100) + "%");
     function paint(){
@@ -4172,7 +4148,7 @@
       lastTickAt = nowTick;
       if (!started || done) return;
       var gap = (performance.now() - lastAt) / 1000;
-      var pct = Math.min(100, gap / wakeGap * 100);
+      var pct = Math.min(100, gap / barSpan * 100);
       fill.style.width = pct + "%";
       mark.style.left = pct + "%";
       setTripTimer(Math.max(0, wakeGap - gap), wakeGap);
@@ -4320,7 +4296,7 @@
     }
     function paint(){ place(playerEl, player); place(nayaEl2, naya); place(exitEl, exit); }
     paint();
-    var timer = startTripTimer(16 + d * 2, function(){
+    var timer = startTripTimer(10 + d * 1.25, function(){
       stageFail("הזמן נגמר בתוך המבוך. נאיה עדיין זוחלת אחריכם בין הקירות.");
     });
     var lastMoveAt = 0;
@@ -4456,7 +4432,7 @@
     var meter = document.getElementById("bottleMeter");
     var marks = document.querySelectorAll("#bottleMarks .reactMark");
     var fill = document.getElementById("bottleFill");
-    var timer = startTripTimer(34 - d, function(){
+    var timer = startTripTimer(15 - d * 0.6, function(){
       stageFail("הבקבוק עדיין לא מלא ונאיה רעבה. הצלחתם " + successes +
         " פעמים מתוך 3.");
     });
@@ -4539,7 +4515,7 @@
       '<div class="tripArena" id="pinkArena">' +
       '<div class="arenaHint">ורוד כן, צבע אחר לא, במסתובבת רק כשהלב מופיע!</div></div>';
     var arena = document.getElementById("pinkArena");
-    var timer = startTripTimer(26, function(){
+    var timer = startTripTimer(14.5 + d * 0.55, function(){
       stageFail("הבועות ברחו. פוצצתם " + popped +
         " מתוך " + target + ".");
     });
@@ -4681,7 +4657,7 @@
     var prompt = document.getElementById("clapPrompt");
     var hint = document.getElementById("clapHint");
     var dots = scene.querySelectorAll(".clapDots span");
-    var timer = startTripTimer(46 - d, function(){
+    var timer = startTripTimer(24 - d, function(){
       stageFail("הקצב התבלבל ונאיה מוחאת לבד. מנסים שוב מההתחלה.");
     });
     function paintDots(doneCount){
@@ -4790,7 +4766,7 @@
     var stackEl = document.getElementById("towerStack");
     var movingEl = document.getElementById("towerMoving");
     var colors = ["#ff8fab", "#4aa8e0", "#3ec6a7", "#ffb340", "#b388ff"];
-    var timer = startTripTimer(42 - d, function(){
+    var timer = startTripTimer(21 - d, function(){
       stageFail("המגדל עוד לא גמור ונאיה כבר רוצה להפיל אותו. בניתם " +
         placed + " מתוך " + need + " קוביות.");
     });
@@ -4907,7 +4883,7 @@
     var arena = document.getElementById("pacArena");
     var basket = document.getElementById("pacBasket");
     var basketX = 0.5, items = [];
-    var timer = startTripTimer(27, function(){
+    var timer = startTripTimer(14.5 + d * 0.6, function(){
       stageFail("המוצצים התפזרו על הרצפה. תפסתם " + caught +
         " מתוך " + target + ".");
     });
@@ -5022,7 +4998,7 @@
       '<button class="bigBtn tripBigBtn" id="jumpBtn" type="button">לקפוץ!</button>';
     var arena = document.getElementById("jumpArena");
     var nayaEl3 = document.getElementById("jumpNaya");
-    var timer = startTripTimer(48, function(){
+    var timer = startTripTimer(13.5 + d * 0.65, function(){
       stageFail("נאיה התעייפה מהקפיצות. עברתם " + passed +
         " צעצועים מתוך " + need + ".");
     });
@@ -5227,12 +5203,12 @@
       desc: function(d){
         var pairs = d <= 2 ? 3 : d <= 5 ? 4 : 6;
         return "בהתחלה כל הקלפים פתוחים לרגע, אז זכרו טוב! מצאו <b>" + pairs +
-          " זוגות</b> ב<b>" + (12 + pairs * 3 - d) +
+          " זוגות</b> ב<b>" + (7 + pairs * 2 - Math.ceil(d / 2)) +
           " שניות</b> בלבד. טעות שנייה ומפסידים.";
       }, play: playMemory },
     { id: "whack", icon: "hammer", title: "פטיש העכברים",
       desc: function(d){
-        return "יש לכם <b>18 שניות</b> להכות בפטיש בראש של <b>" + (9 + d) +
+        return "יש לכם <b>15 שניות</b> להכות בפטיש בראש של <b>" + (9 + d) +
           " עכברים</b> מתוך 9 החורים. חבטה בחור ריק היא טעות, ושתי טעויות " +
           "מפסידות. ואם מכים בנאיה, מפסידים מיד!";
       }, play: playWhack },
@@ -5260,7 +5236,7 @@
       }, play: playCatchToys },
     { id: "diaper", icon: "diaperClean", title: "החלפת חיתול מהירה",
       desc: function(){
-        return "יש לכם <b>10 שניות בדיוק</b> להחליף לנאיה חיתול לפי הסדר, " +
+        return "יש לכם <b>8 שניות בדיוק</b> להחליף לנאיה חיתול לפי הסדר, " +
           "אחרת היא בורחת בזחילה! שני פריטים לא נכונים וגם מפסידים.";
       }, play: playDiaper },
     { id: "sleep", icon: "heart", title: "מרדימים את נאיה",
@@ -5327,7 +5303,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.7) ----------
+  /* ---------- PWA (single file, version 3.8) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
