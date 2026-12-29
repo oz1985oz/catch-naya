@@ -1373,7 +1373,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.12</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.13</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1564,7 +1564,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.12</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.13</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1730,7 +1730,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.12";
+  var GAME_VERSION = "3.13";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3902,9 +3902,9 @@
 
   /* ----- stage: catch the falling toys in the basket ----- */
   function playCatchToys(d){
-    var target = 6 + d, caught = 0, mice = 0, dropped = 0;
+    var target = 6 + d, caught = 0;
     setTripGoal("תפסו צעצועים בסל: 0 מתוך " + target +
-      " · צעצוע על הרצפה זו טעות · לא לתפוס עכבר!");
+      " · צעצוע אחד על הרצפה או עכבר אחד בסל ומפסידים!");
     tripStageEl.innerHTML =
       '<div class="tripArena" id="catchArena">' +
       '<div class="tripBasket" id="tripBasket" style="left:50%">' +
@@ -3964,22 +3964,19 @@
             Math.abs(x - basketX) <= basketHalf) {
           item.el.remove();
           if (item.mouse) {
-            mice++;
-            caught = Math.max(0, caught - 1);
+            /* one mouse in the basket loses the stage at once */
             sndMiss();
+            if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
             arena.classList.remove("tripShake");
             void arena.offsetWidth;
             arena.classList.add("tripShake");
-            setTripGoal("אוי, עכבר בסל! עוד טעות אחת ומפסידים · תפסתם " +
-              caught + " מתוך " + target);
-            if (mice + dropped >= 2)
-              stageFail("זו כבר הטעות השנייה והצעצועים התפזרו שוב.");
+            stageFail("אוי, עכבר אחד בסל ומפסידים את השלב! " +
+              "העכבר בורח עם הצעצועים ומנסים שוב.");
           } else {
             caught++;
             sndPop();
             setTripGoal("תפסו צעצועים בסל: " + caught + " מתוך " + target +
-              (mice || dropped ? " · נשארה טעות אחת" : "") +
-              " · לא לתפוס עכבר!");
+              " · צעצוע אחד על הרצפה או עכבר אחד בסל ומפסידים!");
             if (caught >= target)
               stageSucceed(tripPoints(d, timer),
                 "הסל מלא בצעצועים של נאיה. החדר מסודר!");
@@ -3988,22 +3985,16 @@
         }
         if (item.y > 1.08) {
           item.el.remove();
-          /* a toy that hits the floor is a mistake, second one loses.
+          /* one toy that hits the floor loses the stage at once.
              A mouse that falls past is exactly what you wanted. */
           if (!item.mouse && trip && !trip.finished) {
-            dropped++;
             sndMiss();
             if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
             arena.classList.remove("tripShake");
             void arena.offsetWidth;
             arena.classList.add("tripShake");
-            if (dropped + mice >= 2) {
-              stageFail("צעצוע נפל לרצפה וזו כבר הטעות השנייה. " +
-                "נאיה אוספת את הצעצועים ומנסים שוב.");
-            } else {
-              setTripGoal("צעצוע נפל לרצפה! נשארה טעות אחת · תפסתם " +
-                caught + " מתוך " + target);
-            }
+            stageFail("צעצוע אחד נפל לרצפה ומפסידים את השלב! " +
+              "נאיה אוספת את הצעצועים ומנסים שוב.");
           }
           return false;
         }
@@ -5370,8 +5361,8 @@
     { id: "catch", icon: "basket", title: "סל הצעצועים",
       desc: function(d){
         return "צעצועים נופלים מהמדף. תפסו <b>" + (6 + d) +
-          " צעצועים</b> בסל. צעצוע שנופל לרצפה או עכבר בסל הם טעות, " +
-          "ושתי טעויות מפסידות!";
+          " צעצועים</b> בסל. צעצוע אחד שנופל לרצפה או עכבר אחד " +
+          "בסל ומפסידים מיד!";
       }, play: playCatchToys },
     { id: "diaper", icon: "diaperClean", title: "החלפת חיתול מהירה",
       desc: function(){
@@ -5445,7 +5436,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.12) ----------
+  /* ---------- PWA (single file, version 3.13) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
