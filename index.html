@@ -851,6 +851,9 @@
     pointer-events:none;
     filter:drop-shadow(0 8px 14px rgba(90,40,70,.3));}
   .tripBasket svg{width:100%; height:100%; display:block;}
+  /* toy basket is much smaller than the pacifier basket: catching
+     is precision work now, and dodging mice matters */
+  #tripBasket{width:82px; height:45px;}
   .arenaHint{position:absolute; left:0; right:0; bottom:8px; text-align:center;
     font-weight:900; font-size:14.5px; color:var(--ink-soft); pointer-events:none;
     text-shadow:0 1px 0 rgba(255,255,255,.6);}
@@ -1332,6 +1335,7 @@
     .simonGrid{max-width:min(430px,72vh);}
     .tripArena{min-height:170px;}
     .tripBasket{width:92px; height:50px;}
+    #tripBasket{width:66px; height:36px;}
     .fallItem{width:44px; height:44px;}
     .sleepScene{padding:10px 14px 9px;}
     .sleepFace{width:72px; height:72px; border-width:3.5px;}
@@ -1391,7 +1395,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.18</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.19</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1582,7 +1586,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.18</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.19</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1748,7 +1752,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.18";
+  var GAME_VERSION = "3.19";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3352,6 +3356,11 @@
       cut: function(sec){
         left = Math.max(0.05, left - sec);
         setTripTimer(left, seconds);
+      },
+      extend: function(sec){
+        left += sec;
+        lastWhole = Math.ceil(left);
+        setTripTimer(left, seconds);
       }
     };
   }
@@ -3958,7 +3967,10 @@
       var spawnsLeftAfter = Math.floor(Math.max(0,
         (timer.left() - 0.92 / fallSpeed) * 1000) / spawnMs);
       var mustBeToy = (target - caught - liveToys) > spawnsLeftAfter;
-      var isMouse = !mustBeToy && Math.random() < 0.11 + d * 0.01;
+      /* mice rain down too: roughly a third of spawns at level 1,
+         nearly half at level 8 (the supply guarantee above still
+         forces toys when the target needs them) */
+      var isMouse = !mustBeToy && Math.random() < 0.28 + d * 0.022;
       var el = document.createElement("div");
       el.className = "fallItem";
       el.innerHTML = toySvg(isMouse ? "mouse"
@@ -3982,7 +3994,7 @@
       lastTick = now;
       /* catch width matches the basket you see (minus the rim),
          so a toy that visually lands in the basket always counts */
-      var basketHalf = Math.max(30, basket.clientWidth / 2 - 5) /
+      var basketHalf = Math.max(22, basket.clientWidth / 2 - 5) /
         Math.max(280, arena.clientWidth);
       items = items.filter(function(item){
         if (!trip || trip.finished) { item.el.remove(); return false; }
@@ -4922,9 +4934,10 @@
     var prompt = document.getElementById("clapPrompt");
     var hint = document.getElementById("clapHint");
     var dots = scene.querySelectorAll(".clapDots span");
-    /* the clock fits the drawn rhythm: playback plus your repeat,
-       with room for one replay after a mistake, not 16-23 seconds
-       of dead time around a 7 second rhythm */
+    /* the clock fits one full attempt: playback plus your repeat.
+       A first mistake extends it below by a whole second attempt
+       (replay plus repeat), so two attempts always fit without
+       dead time when you get it right the first time */
     var sumGapsSec = gaps.reduce(function(a, b){ return a + b; }, 0) / 1000;
     var timer = startTripTimer(3 + sumGapsSec * 2.6, function(){
       stageFail("הקצב התבלבל ונאיה מוחאת לבד. מנסים שוב מההתחלה.");
@@ -4973,7 +4986,7 @@
       if (taps.length > 0) {
         var gap = now - lastTapAt;
         var want = gaps[taps.length - 1];
-        var tolerance = Math.max(105, want * 0.24);
+        var tolerance = Math.max(145, want * 0.30); /* a little grace */
         if (Math.abs(gap - want) > tolerance) {
           mistakes++;
           sndMiss();
@@ -4986,7 +4999,11 @@
             return;
           }
           listening = false;
-          prompt.innerHTML = "אופס, קצב לא נכון<small>מקשיבים שוב, נשארה טעות אחת</small>";
+          /* guarantee the second attempt fits: the 1s pause, a full
+             replay and a full repeat, even if the mistake came at
+             the very last beat with the clock nearly empty */
+          timer.extend(3 + sumGapsSec * 2.4);
+          prompt.innerHTML = "אופס, קצב לא נכון<small>מקשיבים שוב, נשארה טעות אחת וקיבלתם זמן נוסף</small>";
           hint.textContent = "חכו לקצב…";
           setTripGoal("טעות אחת · מקשיבים שוב");
           tripAfter(1000, playback);
@@ -5551,8 +5568,8 @@
       }, play: playSimon },
     { id: "catch", icon: "basket", title: "סל הצעצועים",
       desc: function(d){
-        return "צעצועים נופלים מהמדף. תפסו <b>" + (6 + d) +
-          " צעצועים</b> בסל. צעצוע אחד שנופל לרצפה או עכבר אחד " +
+        return "צעצועים נופלים מהמדף, וגם <b>המון עכברים</b>. תפסו <b>" + (6 + d) +
+          " צעצועים</b> בסל הקטן. צעצוע אחד שנופל לרצפה או עכבר אחד " +
           "בסל ומפסידים מיד!";
       }, play: playCatchToys },
     { id: "diaper", icon: "diaperClean", title: "החלפת חיתול מהירה",
@@ -5584,7 +5601,7 @@
     { id: "clap", icon: "hand", title: "מחיאות כפיים",
       desc: function(d){
         return "נאיה מוחאת קצב של <b>" + (4 + Math.ceil(d / 2)) +
-          " מחיאות</b>. הקשיבו וחזרו עליו בדיוק באותו קצב. שתי טעויות ומפסידים!";
+          " מחיאות</b>. הקשיבו וחזרו עליו בדיוק באותו קצב. טעות ראשונה מוסיפה זמן לניסיון שני, ושתי טעויות ומפסידים!";
       }, play: playClap },
     { id: "tower", icon: "block", title: "בונים מגדל",
       desc: function(d){
@@ -5630,7 +5647,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.18) ----------
+  /* ---------- PWA (single file, version 3.19) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
