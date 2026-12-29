@@ -1373,7 +1373,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.11</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.12</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1564,7 +1564,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.11</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.12</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1634,7 +1634,7 @@
             <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
             <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
             <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
-            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות, ואם נאיה תופסת את היד במבוך מפסידים את השלב מיד</li>
+            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות, ובמבוך נאיה ממשיכה לזחול גם כשעומדים, ואם היא תופסת את היד מפסידים את השלב מיד</li>
           </ul>
       </div>
     </div>
@@ -1730,7 +1730,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.11";
+  var GAME_VERSION = "3.12";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -4305,8 +4305,10 @@
     }
     var player = at(0, rows - 1);
     var exit = at(cols - 1, 0);
-    /* Naya starts right behind you and crawls along your exact path,
-       always a few steps back; doubling back into her is a foul */
+    /* Naya starts right behind you and crawls along your exact path.
+       She never stops to wait: stand still and she keeps coming
+       until she reaches the hand, and she crawls a bit faster at
+       every level. Doubling back into her is a foul too. */
     var naya = player;
     var trail = [player];
     var nayaIdx = 0;
@@ -4321,7 +4323,7 @@
         "ממה שחשבתם. בפעם הבאה לא חוזרים אחורה לתוכה.");
       return true;
     }
-    setTripGoal("הגיעו לבקבוק! קיר זו טעות, ואם נאיה תופסת את היד מפסידים מיד");
+    setTripGoal("הגיעו לבקבוק! נאיה לא עוצרת גם כשאתם עומדים, ואם היא תופסת את היד מפסידים מיד");
     var boardHtml = '<div class="mazeWrap"><div class="mazeBoard" id="mazeBoard" ' +
       'style="grid-template-columns:repeat(' + cols + ',1fr);' +
       "aspect-ratio:" + cols + "/" + rows + ';">';
@@ -4453,13 +4455,20 @@
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("keyup", onKeyUp);
     });
-    /* Naya follows your trail three steps behind, along the exact
-       cells you walked. Keep moving forward and she never reaches
-       you; backtrack into her, or let her crawl into the hand
-       while you double back, and that meeting is a foul. */
-    tripEvery(320, function(){
+    /* Naya follows your trail along the exact cells you walked,
+       all the way to where you are now: there is no safe lag
+       where she waits. Standing still lets her close the gap
+       cell by cell until she reaches the hand, and her step
+       quickens with the level, from about half a second a cell
+       at level 1 to about a quarter second at level 8. Keep
+       moving forward and she never reaches you; backtrack into
+       her, or stand and let her arrive, and that meeting is
+       a foul. Before your first move she shares your start
+       cell, so there is nothing to catch yet. */
+    var nayaStepMs = Math.max(240, 560 - d * 40);
+    tripEvery(nayaStepMs, function(){
       if (!trip || trip.finished) return;
-      var targetIdx = Math.max(0, trail.length - 1 - 3);
+      var targetIdx = trail.length - 1;
       if (nayaIdx < targetIdx) {
         nayaIdx++;
         naya = trail[nayaIdx];
@@ -4561,9 +4570,19 @@
     });
   }
 
-  /* ----- stage: pink bubbles, colored decoys, rotating hearts ----- */
+  /* ----- stage: pink bubbles, colored decoys, rotating hearts -----
+     Supply is guaranteed, never left to the random roll: at least
+     minPink pink bubbles are live on screen at every moment until
+     the target is met. A pink that is popped or floats away is
+     replaced immediately, and a backstop check refills the floor
+     several times a second, so the clock can only beat a player
+     who was too slow or too careless, never one who simply was
+     not given enough bubbles to pop. The random stream on top of
+     the floor still brings the colored decoys and the rotating
+     hearts, and the timer and target stay as tight as before. */
   function playPinkBubbles(d){
     var target = 7 + d, popped = 0, mistakes = 0;
+    var livePink = 0, minPink = d >= 4 ? 3 : 2;
     var decoyColors = [
       { cls: "bubbleBlue", label: "בועה כחולה" },
       { cls: "bubbleGreen", label: "בועה ירוקה" },
@@ -4613,10 +4632,19 @@
        about a third of a second at level 8 */
     var heartCycleMs = Math.max(1150, 1750 - d * 70);
     var heartOnMs = Math.max(300, 560 - d * 30);
-    function spawn(){
+    /* refill the guaranteed pink floor right away; called the
+       moment a pink is popped or escapes, and again on a short
+       interval as a backstop */
+    function ensureSupply(){
+      if (!trip || trip.finished || !arena.isConnected) return;
+      while (popped < target && livePink < minPink) spawn("pink");
+    }
+    function spawn(forcedKind, startProgress, leftPct){
       if (!arena.isConnected) return;
       var roll = Math.random();
-      var kind = roll < 0.40 ? "pink" : roll < 0.58 ? "spin" : "decoy";
+      var kind = forcedKind ||
+        (roll < 0.30 ? "pink" : roll < 0.52 ? "spin" : "decoy");
+      if (kind === "pink") livePink++;
       var decoy = decoyColors[Math.floor(Math.random() * decoyColors.length)];
       var size = Math.max(52, 86 - d * 4) + Math.random() * 18 +
         (kind === "spin" ? 10 : 0);
@@ -4628,17 +4656,28 @@
         : kind === "spin" ? "בלון מסתובב, לפוצץ רק כשהלב מופיע" : decoy.label);
       b.style.width = size + "px";
       b.style.height = size + "px";
-      var baseLeft = 8 + Math.random() * 84;
+      var baseLeft = leftPct != null ? leftPct : 8 + Math.random() * 84;
+      var startP = startProgress || 0;
       b.style.left = baseLeft + "%";
-      b.style.top = "108%";
+      b.style.top = (108 - startP * 122) + "%";
       b.innerHTML = kind === "pink" ? toySvg("heart")
         : kind === "spin"
           ? '<span class="spinRing"></span><span class="spinHeart">' +
             toySvg("heart") + "</span>"
           : toySvg("star");
       arena.appendChild(b);
-      var born = performance.now();
-      var lastBubbleTick = born;
+      /* a staggered opening bubble is born partway up its rise,
+         so the arena is playable from the first second instead
+         of everyone watching bubbles climb in from below */
+      var born = performance.now() - startP * riseMs;
+      var lastBubbleTick = performance.now();
+      var pinkSettled = false;
+      function settlePink(){
+        if (kind === "pink" && !pinkSettled) {
+          pinkSettled = true;
+          livePink--;
+        }
+      }
       var wobble = Math.random() * Math.PI * 2;
       var heartPhase = Math.random() * heartCycleMs;
       b._heartOn = false;
@@ -4652,7 +4691,11 @@
         }
         lastBubbleTick = nowBubble;
         var p = (nowBubble - born) / riseMs;
-        if (p >= 1) { clearInterval(iv); b.remove(); return; }
+        if (p >= 1) {
+          clearInterval(iv); b.remove();
+          settlePink(); ensureSupply();
+          return;
+        }
         b.style.top = (108 - p * 122) + "%";
         b.style.left = (baseLeft + Math.sin(wobble + p * 7) * 2.4) + "%";
         if (kind === "spin") {
@@ -4669,6 +4712,7 @@
         ensureAudio();
         b.classList.add("popped");
         clearInterval(iv);
+        settlePink();
         tripAfter(180, function(){ b.remove(); });
         if (kind === "pink" || (kind === "spin" && b._heartOn)) {
           popped++;
@@ -4679,6 +4723,7 @@
           if (popped >= target)
             stageSucceed(tripPoints(d, timer),
               "כל הלבבות התפוצצו בדיוק בזמן. נאיה מוחאת כפיים!");
+          else ensureSupply();
         } else if (kind === "spin") {
           bubbleMistake("פוצצתם מסתובבת בלי לב!");
         } else {
@@ -4690,8 +4735,22 @@
         }
       });
     }
-    spawn();
-    tripEvery(Math.max(380, 640 - d * 32), spawn);
+    /* open with the arena already populated at staggered heights,
+       so none of the short clock is spent waiting for the first
+       bubbles to climb in */
+    var slots = shuffleArr([16, 38, 62, 86]);
+    function slotLeft(i){
+      return Math.max(8, Math.min(92,
+        slots[i] + (Math.random() * 10 - 5)));
+    }
+    spawn("pink", 0.46, slotLeft(0));
+    spawn("pink", 0.24, slotLeft(1));
+    if (minPink > 2) spawn("pink", 0.05);
+    spawn("spin", 0.13, slotLeft(2));
+    spawn("decoy", 0, slotLeft(3));
+    ensureSupply();
+    tripEvery(Math.max(380, 640 - d * 32), function(){ spawn(); });
+    tripEvery(150, ensureSupply);
   }
 
   /* ----- stage: clap the rhythm back ----- */
@@ -5290,8 +5349,10 @@
     { id: "maze", icon: "bottle", title: "המבוך של נאיה",
       desc: function(){
         return "מזיזים את היד במבוך קצר ומגיעים לבקבוק. נאיה זוחלת " +
-          "<b>מאחוריכם</b> כל הדרך: היתקלות בקיר היא טעות, שתי " +
-          "היתקלויות מפסידות, ואם נאיה והיד נפגשים, מפסידים מיד!";
+          "<b>אחריכם</b> כל הדרך ולא עוצרת גם כשאתם עומדים, " +
+          "ובכל שלב היא זוחלת קצת מהר יותר: היתקלות בקיר היא " +
+          "טעות, שתי היתקלויות מפסידות, ואם נאיה מגיעה ליד, " +
+          "מפסידים מיד!";
       }, play: playMaze },
     { id: "find", icon: "duck", title: "איפה נאיה?",
       desc: function(d){
@@ -5384,7 +5445,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.11) ----------
+  /* ---------- PWA (single file, version 3.12) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
