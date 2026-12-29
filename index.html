@@ -722,6 +722,13 @@
     box-shadow:0 6px 14px rgba(232,62,114,.4);}
   .tripSpeakBtn svg{width:100%; height:100%; display:block;}
   .tripSpeakBtn:active{transform:scale(.92);}
+  .parentLine{font-size:16.5px; font-weight:900; color:var(--ink);
+    background:rgba(74,168,224,.16); border:2px solid rgba(74,168,224,.45);
+    border-radius:18px; padding:9px 14px; margin:-8px auto 16px;
+    max-width:420px; line-height:1.4; animation:cardIn .45s cubic-bezier(.2,1.5,.4,1);}
+  .parentLine b{color:var(--sky);}
+  .parentLine.fail{background:rgba(255,93,143,.14); border-color:rgba(255,93,143,.5);}
+  .parentLine.fail b{color:var(--pink-deep);}
   .tripMetaRow{display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
     margin:0 auto 18px;}
   .tripMeta{background:rgba(255,120,165,.13); border-radius:99px;
@@ -1363,7 +1370,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.3</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.4</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1554,7 +1561,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.3</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.4</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1720,7 +1727,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.3";
+  var GAME_VERSION = "3.4";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2345,7 +2352,127 @@
     for (var i = 0; i < 5; i++)
       tone(base + (i % 2) * 320 + Math.random() * 120, base + 500, 0.09, "triangle", 0.15, i * 0.085);
   }
-  function sndMiss(){ tone(320, 130, 0.22, "triangle", 0.12); }
+  /* Funny synthesized voices, no audio files: a baby cry on every
+     mistake or strike, a proper laugh on success, and mom or dad
+     shouting (or cheering) in Hebrew through speechSynthesis. The
+     parent alternates, so whoever shouted on the fail is the other
+     one cheering on the win, and the other way round. All of it
+     respects the mute button, and sounds are throttled so rapid
+     mistakes never stack into a wall of crying. */
+  function voiced(points, dur, delay, vol, wave, formant){
+    if (!audioCtx || muted) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var vib = audioCtx.createOscillator();
+    var vibGain = audioCtx.createGain();
+    var filter = audioCtx.createBiquadFilter();
+    var gain = audioCtx.createGain();
+    osc.type = wave || "sawtooth";
+    osc.frequency.setValueAtTime(points[0], t);
+    for (var i = 1; i < points.length; i++)
+      osc.frequency.exponentialRampToValueAtTime(
+        Math.max(60, points[i]), t + dur * i / (points.length - 1));
+    vib.frequency.value = 11 + Math.random() * 5;
+    vibGain.gain.value = points[0] * 0.035;
+    vib.connect(vibGain).connect(osc.frequency);
+    filter.type = "bandpass";
+    filter.frequency.value = formant || 1300;
+    filter.Q.value = 1.1;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.07, dur * 0.3));
+    gain.gain.setValueAtTime(vol, t + Math.max(0.07, dur - 0.09));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(filter).connect(gain).connect(audioCtx.destination);
+    osc.start(t); vib.start(t);
+    osc.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+  }
+  var lastCryAt = 0;
+  function sndCry(big){
+    if (!audioCtx || muted) return;
+    var now = Date.now();
+    if (!big && now - lastCryAt < 900) return;
+    lastCryAt = now;
+    var wails = big ? 3 : 2;
+    for (var i = 0; i < wails; i++) {
+      var base = 700 + Math.random() * 160 - i * 45;
+      voiced([base, base * 1.45, base * 1.3, base * 0.78],
+        big ? 0.42 : 0.34, i * (big ? 0.46 : 0.37),
+        big ? 0.2 : 0.13, "sawtooth", 1500);
+    }
+  }
+  function sndMiss(){ sndCry(false); }
+  var lastLaughAt = 0;
+  function sndLaugh(big, delay){
+    if (!audioCtx || muted) return;
+    var now = Date.now();
+    if (now - lastLaughAt < 700) return;
+    lastLaughAt = now;
+    var has = big ? 9 : 6;
+    for (var i = 0; i < has; i++) {
+      var f = 880 - i * 38 + Math.random() * 70;
+      voiced([f, f * 0.82], 0.1, (delay || 0) + i * 0.115,
+        big ? 0.17 : 0.13, "triangle", 1100);
+    }
+  }
+  var PARENT_LINES = {
+    momFail: ["אוי לא! מי נתן לכם לשמור על נאיה?!",
+      "רגע רגע, זה היה אמור להיות החלק הקל!",
+      "נאיה בורחת ואתם עומדים ככה? קדימה!",
+      "אבא, תראה מה הם עשו עכשיו!"],
+    dadFail: ["אמא, הם שוב פסלו! תביאי חיתול!",
+      "זהו? ככה שומרים על תינוקת?",
+      "נאיה אחת, אפס לכם!",
+      "מישהו פה צריך קפה, ומהר!"],
+    momWin: ["יש! ככה עושים את זה, אלופים!",
+      "נאיה צוחקת ואמא גאה בכם!",
+      "וואו, איזה צוות מנצח אתם!"],
+    dadWin: ["בום! אבא אישר, אתם אלופים!",
+      "יששש! נאיה בידיים טובות!",
+      "ככה בדיוק, בלי פסילות מיותרות!"]
+  };
+  var lastParent = null, parentSpeechTimer = 0;
+  function cancelParentSpeech(){
+    clearTimeout(parentSpeechTimer);
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  /* Picks the other parent than last time, returns the line for
+     display, and speaks it after the cry or laugh has had its
+     moment. Silent when muted or when the device has no speech. */
+  function parentShout(kind){
+    var parent = lastParent === "mom" ? "dad"
+      : lastParent === "dad" ? "mom"
+      : (Math.random() < 0.5 ? "mom" : "dad");
+    lastParent = parent;
+    var lines = PARENT_LINES[parent + (kind === "win" ? "Win" : "Fail")];
+    var line = lines[Math.floor(Math.random() * lines.length)];
+    var label = (parent === "mom" ? "אמא " : "אבא ") +
+      (kind === "win" ? "מעודד" + (parent === "mom" ? "ת" : "") : "צועק" + (parent === "mom" ? "ת" : ""));
+    if (!muted && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      clearTimeout(parentSpeechTimer);
+      parentSpeechTimer = setTimeout(function(){
+        if (muted || document.hidden) return;
+        try {
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(line);
+          utter.lang = "he-IL";
+          var heVoices = window.speechSynthesis.getVoices().filter(function(v){
+            return v.lang && v.lang.toLowerCase().indexOf("he") === 0;
+          });
+          if (heVoices.length)
+            utter.voice = parent === "dad" && heVoices[1] ? heVoices[1] : heVoices[0];
+          utter.pitch = parent === "mom" ? 1.55 : 0.5;
+          utter.rate = parent === "mom" ? 1.12 : 1.02;
+          utter.volume = 1;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }, kind === "win" ? 750 : 950);
+    }
+    return { label: label, line: line };
+  }
+  function parentLineHtml(kind, shout){
+    return '<div class="parentLine' + (kind === "fail" ? " fail" : "") +
+      '"><b>' + shout.label + ':</b> ' + shout.line + "</div>";
+  }
   function sndHeart(){ tone(1318, 1318, 0.12, "sine", 0.16); tone(1760, 1760, 0.2, "sine", 0.16, 0.1); }
   function sndLevel(){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, f, 0.16, "triangle", 0.18, i * 0.09); }); }
   function sndEnd(){ [784, 659, 523, 659, 784, 1046].forEach(function(f, i){ tone(f, f, 0.22, "triangle", 0.18, i * 0.13); }); }
@@ -2561,6 +2688,7 @@
     );
   }
   function startGame(){
+    cancelParentSpeech();
     if (!requireName()) return;
     ensureAudio();
     /* A name typed for the finished round sends it automatically,
@@ -2616,7 +2744,8 @@
     burst(pos.x, pos.y, 90);
     burst(matW * 0.25, matH * 0.3, 40);
     burst(matW * 0.75, matH * 0.3, 40);
-    sndEnd(); sndGiggle();
+    if (catches >= 8) { sndEnd(); sndLaugh(true, 0.35); parentShout("win"); }
+    else { sndCry(true); parentShout("fail"); }
     var priorBest = Math.max(best, knownBestFor(playerName));
     var isBest = score > priorBest && score > 0;
     best = Math.max(priorBest, score);
@@ -2721,7 +2850,6 @@
     if (now > nextTauntOk) {
       nextTauntOk = now + 1600;
       bubble(pos.x, pos.y - nayaSize * 0.62, TAUNTS[tauntIdx++ % TAUNTS.length], true);
-      sndGiggle();
     }
     updateCombo(now);
   }
@@ -2827,6 +2955,7 @@
   var soundBtn = document.getElementById("soundBtn");
   soundBtn.addEventListener("click", function(){
     muted = !muted;
+    if (muted) cancelParentSpeech();
     document.getElementById("soundOnIcon").style.display = muted ? "none" : "";
     document.getElementById("soundOffIcon").style.display = muted ? "" : "none";
     if (!muted) { ensureAudio(); sndPop(); }
@@ -3188,7 +3317,8 @@
     trip.score += points;
     trip.done = trip.stage + 1;
     renderTripHead();
-    sndLevel(); sndGiggle();
+    sndLevel(); sndLaugh(trip.stage >= 7, 0.3);
+    var cheer = parentShout("win");
     if (navigator.vibrate) navigator.vibrate(40);
     var last = trip.stage >= 7;
     tripStageEl.innerHTML =
@@ -3196,6 +3326,7 @@
       '<img class="tripHero" src="' + FACE_CAUGHT + '" alt="נאיה צוחקת" draggable="false" />' +
       '<h2 class="tripTitle">' + (last ? "סיימתם את הטיול!" : "כל הכבוד!") + "</h2>" +
       '<p class="tripDesc">' + msg + "</p>" +
+      parentLineHtml("win", cheer) +
       '<div class="tripMetaRow"><span class="tripMeta">הרווחתם <b>+' + points +
       ' נקודות</b></span><span class="tripMeta">סה״כ <b>' + trip.score +
       "</b></span></div>" +
@@ -3215,7 +3346,8 @@
     clearTripTimers();
     trip.lives--;
     renderTripHead();
-    sndMiss();
+    sndCry(true);
+    var shout = parentShout("fail");
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     var out = trip.lives <= 0;
     tripStageEl.innerHTML =
@@ -3223,6 +3355,7 @@
       '<img class="tripHero" src="' + FACE_BEFORE + '" alt="נאיה" draggable="false" />' +
       '<h2 class="tripTitle">' + (out ? "אוי, נגמרו הפסילות" : "אופס! פסילה אחת") + "</h2>" +
       '<p class="tripDesc">' + msg + "</p>" +
+      parentLineHtml("fail", shout) +
       '<div class="tripMetaRow"><span class="tripMeta">נשארו <b>' +
       Math.max(0, trip.lives) + " פסילות</b></span>" +
       '<span class="tripMeta">הגעתם לשלב <b>' + (trip.stage + 1) +
@@ -3242,7 +3375,7 @@
     renderTripHead();
     setTripGoal("");
     setTripTimer(0, 0);
-    if (won) { sndEnd(); sndGiggle(); }
+    if (won) { sndEnd(); sndLaugh(true, 0.3); }
     tripStageEl.innerHTML =
       '<div class="tripCenter">' +
       '<img class="tripHero" src="' + (won ? FACE_CAUGHT : FACE_BEFORE) +
@@ -3264,6 +3397,7 @@
     document.getElementById("tripMenuBtn").addEventListener("click", closeTrip);
   }
   function showStageIntro(){
+    cancelParentSpeech();
     clearTripTimers();
     trip.finished = false;
     renderTripHead();
@@ -3307,6 +3441,7 @@
       });
   }
   function startTrip(){
+    cancelParentSpeech();
     if (!requireName()) return;
     ensureAudio();
     clearTripTimers();
@@ -3323,6 +3458,7 @@
     showStageIntro();
   }
   function closeTrip(){
+    cancelParentSpeech();
     clearTripTimers();
     trip = null;
     tripOverlay.classList.add("hidden");
@@ -5123,7 +5259,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.3) ----------
+  /* ---------- PWA (single file, version 3.4) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
