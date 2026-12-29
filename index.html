@@ -846,7 +846,9 @@
     transform:translate(-50%,-50%); filter:drop-shadow(0 6px 8px rgba(90,40,70,.25));}
   .fallItem svg{width:100%; height:100%; display:block;}
   .tripBasket{position:absolute; bottom:10px; width:118px; height:64px;
-    transform:translateX(-50%); pointer-events:none;
+    transform:translateX(-50%); transform-origin:50% 100%;
+    transition:transform .28s cubic-bezier(.2,1.4,.4,1);
+    pointer-events:none;
     filter:drop-shadow(0 8px 14px rgba(90,40,70,.3));}
   .tripBasket svg{width:100%; height:100%; display:block;}
   .arenaHint{position:absolute; left:0; right:0; bottom:8px; text-align:center;
@@ -1093,6 +1095,7 @@
     box-shadow:inset 0 3px 8px rgba(120,60,90,.18); cursor:pointer;
     touch-action:manipulation;}
   .bottleZone{position:absolute; top:0; bottom:0; border-radius:8px;
+    transition:left .25s ease, width .25s ease;
     background:rgba(62,198,167,.72);
     border-inline:3.5px solid #1f9478;
     box-shadow:0 0 18px rgba(62,198,167,.55);}
@@ -1370,7 +1373,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.8</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.9</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1561,7 +1564,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.6</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.9</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1631,7 +1634,7 @@
             <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
             <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
             <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
-            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות</li>
+            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות, ואם נאיה תופסת את היד במבוך מפסידים את השלב מיד</li>
           </ul>
       </div>
     </div>
@@ -1727,7 +1730,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.8";
+  var GAME_VERSION = "3.9";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3705,35 +3708,80 @@
     tripEvery(spawnMs, spawn);
   }
 
-  /* ----- stage: find Naya among the toys ----- */
+  /* ----- stage: find Naya among look-alike round faces -----
+     Short clock, the whole board reshuffles fast (Naya always
+     jumps to a new cell), and the decoys are round baby-like
+     faces with ears, bows and cheeks, so the real photo no
+     longer pops out among unrelated toys. */
   function playFind(d){
     var rounds = 3 + Math.ceil(d / 2);
-    var cells = d <= 2 ? 9 : d <= 5 ? 12 : 16;
-    var cols = cells === 9 ? 3 : 4;
-    var found = 0, wrongs = 0;
-    var decoys = ["mouse", "bear", "duck", "star", "ball", "rattle", "car", "block"];
-    var timer = startTripTimer(Math.round(6 + rounds * 2.2 - d * 0.3), function(){
-      stageFail("נאיה התחבאה טוב מדי הפעם. מצאתם אותה " + found +
-        " פעמים מתוך " + rounds + ".");
-    });
+    var cells = d <= 5 ? 12 : 16;
+    var cols = 4;
+    var found = 0, wrongs = 0, prevNayaAt = -1;
+    var timer = startTripTimer(
+      Math.round(2 + rounds * 1.35 - d * 0.1), function(){
+        stageFail("נאיה התחבאה טוב מדי הפעם. מצאתם אותה " + found +
+          " פעמים מתוך " + rounds + ".");
+      });
+    function decoyFace(){
+      var skins = ["#ffd9c4", "#f7c8a8", "#ffe3d0", "#f2bd96", "#ffd0d8"];
+      var hairs = ["#6b4232", "#3d2b26", "#a9744f", "#e83e72", "#4aa8e0"];
+      var skin = skins[Math.floor(Math.random() * skins.length)];
+      var hair = hairs[Math.floor(Math.random() * hairs.length)];
+      var bow = Math.random() < 0.55;
+      var pac = Math.random() < 0.4;
+      return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+        '<circle cx="13" cy="52" r="10" fill="' + skin + '"/>' +
+        '<circle cx="87" cy="52" r="10" fill="' + skin + '"/>' +
+        '<circle cx="50" cy="52" r="44" fill="' + skin +
+        '" stroke="#fff" stroke-width="4"/>' +
+        '<path d="M14 42 Q22 10 50 10 Q78 10 86 42 Q70 24 50 26 ' +
+        'Q30 24 14 42Z" fill="' + hair + '"/>' +
+        (bow
+          ? '<path d="M66 14 L84 4 L84 24Z M66 14 L50 4 L50 24Z" ' +
+            'fill="#ff5d8f"/><circle cx="66" cy="14" r="6" fill="#e83e72"/>'
+          : '<path d="M50 10 Q44 -2 34 2 M50 10 Q56 -2 66 2" ' +
+            'fill="none" stroke="' + hair +
+            '" stroke-width="4" stroke-linecap="round"/>') +
+        '<circle cx="35" cy="52" r="4.6" fill="#4a2438"/>' +
+        '<circle cx="65" cy="52" r="4.6" fill="#4a2438"/>' +
+        '<circle cx="26" cy="66" r="7" fill="#ff9eb8" opacity=".75"/>' +
+        '<circle cx="74" cy="66" r="7" fill="#ff9eb8" opacity=".75"/>' +
+        (pac
+          ? '<ellipse cx="50" cy="72" rx="15" ry="8" fill="#ff8fab" ' +
+            'stroke="#e83e72" stroke-width="3"/><circle cx="50" cy="86" ' +
+            'r="7" fill="none" stroke="#4aa8e0" stroke-width="4"/>'
+          : '<path d="M40 70 Q50 79 60 70" fill="none" ' +
+            'stroke="#a12c55" stroke-width="3.6" stroke-linecap="round"/>') +
+        "</svg>";
+    }
     function round(){
       var roundDone = false;
-      setTripGoal("מצאו את נאיה: " + found + " מתוך " + rounds);
+      setTripGoal("מצאו את נאיה מהר, היא כל הזמן קופצת: " + found +
+        " מתוך " + rounds + (wrongs ? " · נשארה טעות אחת" : ""));
       var nayaAt = Math.floor(Math.random() * cells);
+      if (nayaAt === prevNayaAt)
+        nayaAt = (nayaAt + 1 + Math.floor(Math.random() * (cells - 1))) % cells;
+      prevNayaAt = nayaAt;
       var html = '<div class="tripGrid" style="grid-template-columns:repeat(' +
-        cols + ',1fr); max-width:' + (cols === 3 ? 460 : 560) + 'px;">';
+        cols + ',1fr); max-width:560px;">';
       for (var i = 0; i < cells; i++) {
         var isNaya = i === nayaAt;
         html += '<button class="tripCellBtn tc' + (i % 4) +
           '" type="button" data-naya="' + (isNaya ? "1" : "") +
-          '" aria-label="' + (isNaya ? "נאיה" : "צעצוע") + '">' +
+          '" aria-label="' + (isNaya ? "נאיה" : "פנים דומות") + '">' +
           (isNaya
             ? '<img class="cellFace" src="' + FACE_BEFORE +
               '" alt="נאיה" draggable="false" />'
-            : toySvg(decoys[Math.floor(Math.random() * decoys.length)])) +
+            : decoyFace()) +
           "</button>";
       }
       tripStageEl.innerHTML = html + "</div>";
+      /* no staring at the board: it reshuffles on its own, faster
+         at higher levels and after every find */
+      tripAfter(Math.max(520, 1180 - d * 75 - found * 55), function(){
+        if (!roundDone && trip && !trip.finished) round();
+      });
       tripStageEl.querySelectorAll(".tripCellBtn").forEach(function(btn){
         btn.addEventListener("click", function(){
           if (roundDone || btn.classList.contains("wrongUsed")) return;
@@ -4258,11 +4306,22 @@
     var player = at(0, rows - 1);
     var exit = at(cols - 1, 0);
     /* Naya starts right behind you and crawls along your exact path,
-       always a few steps back, so she can never catch you */
+       always a few steps back; doubling back into her is a foul */
     var naya = player;
     var trail = [player];
     var nayaIdx = 0;
-    setTripGoal("הגיעו לבקבוק! היתקלות בקיר זו טעות, שנייה ומפסידים");
+    /* they start on the same cell; once they have separated, meeting
+       again (backing into her, or her crawling into the hand) is an
+       instant foul, not just a mistake */
+    var separated = false;
+    function checkCollision(){
+      if (player !== naya) { separated = true; return false; }
+      if (!separated) return false;
+      stageFail("נאיה תפסה את היד באמצע המבוך! היא זוחלת מהר " +
+        "ממה שחשבתם. בפעם הבאה לא חוזרים אחורה לתוכה.");
+      return true;
+    }
+    setTripGoal("הגיעו לבקבוק! קיר זו טעות, ואם נאיה תופסת את היד מפסידים מיד");
     var boardHtml = '<div class="mazeWrap"><div class="mazeBoard" id="mazeBoard" ' +
       'style="grid-template-columns:repeat(' + cols + ',1fr);' +
       "aspect-ratio:" + cols + "/" + rows + ';">';
@@ -4336,6 +4395,7 @@
       trail.push(player);
       sndPop();
       paint();
+      if (checkCollision()) return;
       if (bumps === 1)
         setTripGoal("נשארה טעות אחת · הגיעו לבקבוק, נאיה מאחוריכם");
       if (player === exit) {
@@ -4393,9 +4453,10 @@
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("keyup", onKeyUp);
     });
-    /* Naya follows your trail three steps behind: she moves along
-       the exact cells you walked, so she never catches you and
-       never blocks the way ahead. */
+    /* Naya follows your trail three steps behind, along the exact
+       cells you walked. Keep moving forward and she never reaches
+       you; backtrack into her, or let her crawl into the hand
+       while you double back, and that meeting is a foul. */
     tripEvery(320, function(){
       if (!trip || trip.finished) return;
       var targetIdx = Math.max(0, trail.length - 1 - 3);
@@ -4403,6 +4464,7 @@
         nayaIdx++;
         naya = trail[nayaIdx];
         paint();
+        checkCollision();
       }
     });
   }
@@ -4419,7 +4481,7 @@
       '<div class="bottleFillWrap"><div class="bottleFillIcon" id="bottleIcon">' +
       toySvg("bottle") + '</div><div class="bottleFillBar">' +
       '<div id="bottleFill"></div></div></div>' +
-      '<p class="tripPrompt">ממלאים בקבוק לנאיה<small>לחצו בדיוק כשהמחט באזור הירוק. כל הצלחה מהירה יותר!</small></p>' +
+      '<p class="tripPrompt">ממלאים בקבוק לנאיה<small>לחצו בדיוק כשהמחט באזור הירוק. בכל הצלחה הירוק קטן בהרבה והמחט מהירה יותר!</small></p>' +
       '<div class="bottleMeter" id="bottleMeter">' +
       '<div class="bottleZone" id="bottleZone"></div>' +
       '<div class="bottleNeedle" id="bottleNeedle"></div></div>' +
@@ -4437,7 +4499,9 @@
         " פעמים מתוך 3.");
     });
     function newZone(){
-      zoneW = Math.max(0.12, 0.27 - d * 0.011 - successes * 0.028);
+      /* the green shrinks hard after every success: roughly a
+         quarter of the bar, then a sixth, then a sliver */
+      zoneW = Math.max(0.055, 0.25 - d * 0.012 - successes * 0.06);
       zoneStart = 0.06 + Math.random() * (0.88 - zoneW);
       zone.style.left = (zoneStart * 100) + "%";
       zone.style.width = (zoneW * 100) + "%";
@@ -4515,7 +4579,7 @@
       '<div class="tripArena" id="pinkArena">' +
       '<div class="arenaHint">ורוד כן, צבע אחר לא, במסתובבת רק כשהלב מופיע!</div></div>';
     var arena = document.getElementById("pinkArena");
-    var timer = startTripTimer(14.5 + d * 0.55, function(){
+    var timer = startTripTimer(11 + d * 0.35, function(){
       stageFail("הבועות ברחו. פוצצתם " + popped +
         " מתוך " + target + ".");
     });
@@ -4873,16 +4937,25 @@
   /* ----- stage: catch falling pacifiers, avoid the socks ----- */
   function playPacifiers(d){
     var target = 6 + d, caught = 0, socks = 0, dropped = 0;
+    /* the bucket shrinks after every pacifier caught, in looks and
+       in catch width alike, and never grows back (a sock costs a
+       point but does not undo the shrinking) */
+    var totalCaught = 0, basketScale = 1;
     setTripGoal("תפסו מוצצים בסל: 0 מתוך " + target +
-      " · מוצץ על הרצפה זו טעות · לא לתפוס גרביים!");
+      " · הסל קטן אחרי כל מוצץ · לא לתפוס גרביים!");
     tripStageEl.innerHTML =
       '<div class="tripArena" id="pacArena">' +
       '<div class="tripBasket" id="pacBasket" style="left:50%">' +
       toySvg("basket") + "</div>" +
-      '<div class="arenaHint">הזיזו את הסל ימינה ושמאלה</div></div>';
+      '<div class="arenaHint">הזיזו את הסל ימינה ושמאלה, הוא קטן אחרי כל מוצץ!</div></div>';
     var arena = document.getElementById("pacArena");
     var basket = document.getElementById("pacBasket");
     var basketX = 0.5, items = [];
+    function shrinkBasket(){
+      basketScale = Math.max(0.45, 1 - totalCaught * 0.055);
+      basket.style.transform =
+        "translateX(-50%) scale(" + basketScale + ")";
+    }
     var timer = startTripTimer(14.5 + d * 0.6, function(){
       stageFail("המוצצים התפזרו על הרצפה. תפסתם " + caught +
         " מתוך " + target + ".");
@@ -4918,7 +4991,7 @@
       var now = performance.now();
       var dt = Math.min(0.09, (now - lastTick) / 1000);
       lastTick = now;
-      var basketHalf = 44 / Math.max(280, arena.clientWidth);
+      var basketHalf = 44 * basketScale / Math.max(280, arena.clientWidth);
       items = items.filter(function(item){
         if (!trip || trip.finished) { item.el.remove(); return false; }
         item.y += fallSpeed * dt;
@@ -4942,6 +5015,8 @@
               stageFail("זו כבר הטעות השנייה והמוצצים מלוכלכים. מכבסים ומנסים שוב.");
           } else {
             caught++;
+            totalCaught++;
+            shrinkBasket();
             sndPop();
             setTripGoal("תפסו מוצצים בסל: " + caught + " מתוך " + target +
               (socks || dropped ? " · נשארה טעות אחת" : "") +
@@ -5215,13 +5290,16 @@
     { id: "maze", icon: "bottle", title: "המבוך של נאיה",
       desc: function(){
         return "מזיזים את היד במבוך קצר ומגיעים לבקבוק. נאיה זוחלת " +
-          "<b>מאחוריכם</b> כל הדרך, אבל היתקלות בקיר היא טעות, " +
-          "ושתי היתקלויות מפסידות את השלב!";
+          "<b>מאחוריכם</b> כל הדרך: היתקלות בקיר היא טעות, שתי " +
+          "היתקלויות מפסידות, ואם נאיה והיד נפגשים, מפסידים מיד!";
       }, play: playMaze },
     { id: "find", icon: "duck", title: "איפה נאיה?",
       desc: function(d){
-        return "נאיה מתחבאת בין הצעצועים. מצאו אותה <b>" +
-          (3 + Math.ceil(d / 2)) + " פעמים</b>. שתי לחיצות לא נכונות ומפסידים!";
+        var rounds = 3 + Math.ceil(d / 2);
+        return "נאיה מתחבאת בין פנים עגולות שדומות לה, והלוח " +
+          "מתערבב כל הזמן. מצאו אותה <b>" + rounds + " פעמים</b> ב<b>" +
+          Math.round(2 + rounds * 1.35 - d * 0.1) +
+          " שניות</b> בלבד. שתי לחיצות לא נכונות ומפסידים!";
       }, play: playFind },
     { id: "simon", icon: "rattle", title: "מנגינת הצעצועים",
       desc: function(d){
@@ -5247,14 +5325,16 @@
       }, play: playSleep },
     { id: "bottle", icon: "bottle", title: "ממלאים בקבוק",
       desc: function(){
-        return "המחט רצה מצד לצד. עצרו אותה <b>באזור הירוק 3 פעמים</b>, " +
-          "ובכל הצלחה היא תרוץ מהר יותר. שתי החטאות והחלב נשפך!";
+        return "המחט רצה מצד לצד. עצרו אותה <b>באזור הירוק 3 פעמים</b>. " +
+          "בכל הצלחה הירוק <b>קטן בהרבה</b> והמחט רצה מהר יותר. " +
+          "שתי החטאות והחלב נשפך!";
       }, play: playBottle },
     { id: "bubbles", icon: "heart", title: "בועות צבעוניות",
       desc: function(d){
-        return "פוצצו <b>" + (7 + d) + " לבבות</b>: בועות ורודות, ובלונים " +
-          "מסתובבים רק בדיוק כשהלב מופיע עליהם. בועה בצבע אחר אחת " +
-          "ומפסידים מיד, ושתי טעויות אחרות גם מפסידות!";
+        return "פוצצו <b>" + (7 + d) + " לבבות</b> ב<b>" +
+          Math.ceil(11 + d * 0.35) + " שניות</b> בלבד: בועות ורודות, " +
+          "ובלונים מסתובבים רק בדיוק כשהלב מופיע עליהם. בועה בצבע " +
+          "אחר אחת ומפסידים מיד, ושתי טעויות אחרות גם מפסידות!";
       }, play: playPinkBubbles },
     { id: "clap", icon: "hand", title: "מחיאות כפיים",
       desc: function(d){
@@ -5268,8 +5348,9 @@
       }, play: playTower },
     { id: "pacifiers", icon: "pacifier", title: "מוצצים נופלים",
       desc: function(d){
-        return "תפסו <b>" + (6 + d) + " מוצצים</b> בסל שזז ימינה ושמאלה. " +
-          "מוצץ שנופל לרצפה או גרב בסל הם טעות, ושתי טעויות מפסידות!";
+        return "תפסו <b>" + (6 + d) + " מוצצים</b> בסל שזז ימינה ושמאלה, " +
+          "והסל <b>קטן אחרי כל מוצץ</b>. מוצץ שנופל לרצפה או גרב " +
+          "בסל הם טעות, ושתי טעויות מפסידות!";
       }, play: playPacifiers },
     { id: "jump", icon: "star", title: "נאיה קופצת",
       desc: function(d){
@@ -5303,7 +5384,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.8) ----------
+  /* ---------- PWA (single file, version 3.9) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
