@@ -1727,7 +1727,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.6";
+  var GAME_VERSION = "3.7";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -5040,12 +5040,15 @@
       obstacles.push(ob);
     }
     spawn();
-    tripEvery(Math.max(1050, 1600 - d * 65), spawn);
+    /* a bit more range between toys: at the top levels the next toy
+       used to arrive almost the instant she landed, leaving no
+       window to jump again */
+    tripEvery(Math.max(1280, 1780 - d * 65), spawn);
     function jump(){
       if (!trip || trip.finished || airborne) return;
       ensureAudio();
       airborne = true;
-      vy = 690 + d * 8;
+      vy = 730 + d * 8;
       sndPop();
     }
     arena.addEventListener("pointerdown", function(e){
@@ -5061,7 +5064,7 @@
       var dt = Math.min(0.08, (now - lastTick) / 1000);
       lastTick = now;
       if (airborne) {
-        vy -= 1420 * dt;
+        vy -= 1500 * dt;
         jumpY += vy * dt;
         if (jumpY <= 0) { jumpY = 0; vy = 0; airborne = false; }
       }
@@ -5083,8 +5086,10 @@
               "נאיה קפצה מעל כל הצעצועים כמו אלופה!");
           }
         }
-        if (!ob.counted && obLeft < nayaRight - 32 && obRight > nayaLeft + 32 &&
-            jumpY < ob.h - 22) {
+        /* forgiving hitbox, so a jump that visually clears the toy
+           counts even if it is a touch early or late */
+        if (!ob.counted && obLeft < nayaRight - 40 && obRight > nayaLeft + 40 &&
+            jumpY < ob.h - 30) {
           ob.counted = true;
           hits++;
           sndMiss();
@@ -5322,7 +5327,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.6) ----------
+  /* ---------- PWA (single file, version 3.7) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
