@@ -372,6 +372,11 @@
   /* True popups (scores, instructions, pause) sit over the game: a dark
      dimmed backdrop with the game faintly visible behind, so the card
      reads as a floating window rather than a new page. */
+  /* The records popup opens from the trip end screen as well, and
+     the trip layer is fixed at z-index 80, so this popup is fixed
+     above it; otherwise it renders hidden underneath the trip. */
+  #lbOverlay{position:fixed; inset:0; z-index:90;
+    padding-bottom:calc(16px + var(--bottom-pad));}
   #lbOverlay, #howtoOverlay, #pauseOverlay, #installOverlay{
     background:radial-gradient(95% 95% at 50% 42%, rgba(46,13,40,.48), rgba(24,5,22,.82));
     backdrop-filter:blur(3px) saturate(.85);
@@ -598,15 +603,22 @@
   .lbModeTabs{margin-bottom:9px;}
   .lbCaption{margin:-2px 0 9px; font-size:13.5px; font-weight:700;
     color:var(--ink-soft); line-height:1.4;}
-  /* Trip rows: rank, name, stages completed, lives left + time. */
+  /* Trip rows: rank, name, stages completed, lives left + time,
+     and the points that record run earned. */
   .tripLbCols,.tripLbRow{display:grid;
-    grid-template-columns:36px minmax(0,1fr) 54px 104px;
-    align-items:center; column-gap:8px; padding:6px 10px;}
-  .tripLbCols{padding-top:0; padding-bottom:2px; font-size:12.5px;
-    font-weight:900; color:var(--ink-soft);}
+    grid-template-columns:34px minmax(0,1fr) 42px 84px 50px;
+    align-items:center; column-gap:6px; padding:6px 10px;}
+  .tripLbCols{padding-top:0; padding-bottom:2px; font-size:12px;
+    font-weight:900; color:var(--ink-soft); white-space:nowrap;}
   .tripLbCols .cRank{text-align:center;}
   .tripLbCols .cStages{text-align:center;}
   .tripLbCols .cDetail{text-align:left;}
+  .tripLbCols .cPoints{text-align:left;}
+  .lbTripPoints{text-align:left; font-weight:900; font-size:16px;
+    color:#177a63; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .lbTripPoints.none{color:var(--ink-soft); font-weight:700;}
+  :where(:root[data-theme="dark"]) .lbTripPoints{color:#5fe3c0;}
+  :where(:root[data-theme="dark"]) .lbTripPoints.none{color:var(--ink-soft);}
   .lbTripStages{text-align:center; font-weight:900; font-size:16px;
     color:var(--pink-deep); font-variant-numeric:tabular-nums;
     white-space:nowrap;}
@@ -622,6 +634,8 @@
   #tripRetrySendBtn{display:none; max-width:420px; margin:0 auto 12px;}
   #tripRetrySendBtn.show{display:block;}
   .tripEndLb{margin-top:20px; text-align:start;}
+  #tripFireworks{position:fixed; inset:0; z-index:85;
+    pointer-events:none;}
   .tripEndLb .lbList{max-height:none; overflow:visible;}
 
   @media (max-width:560px), (max-height:820px){
@@ -1504,6 +1518,7 @@
   }
   .lbAllBtn:active{transform:scale(.95);}
   #startOverlay .lbList{max-height:none; overflow:visible; gap:2px;}
+  #startOverlay .lbCols,#startOverlay .tripLbCols{padding-inline:6px;}
   #startOverlay .lbRow{background:transparent; padding:4px 6px; font-size:15px;}
   #startOverlay .lbRow.r1,#startOverlay .lbRow.r2,#startOverlay .lbRow.r3{background:transparent;}
   #startOverlay .lbRow.me{background:rgba(255,179,64,.22);}
@@ -1944,7 +1959,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.33</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.34</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2135,6 +2150,7 @@
             </div>
             <button class="lbAllBtn" type="button" data-lb-open="start">לכל השיאים</button>
           </div>
+          <div class="lbCols" id="startLbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
         </section>
@@ -2161,7 +2177,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.33</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.34</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2341,7 +2357,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.33";
+  var GAME_VERSION = "3.34";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2597,8 +2613,13 @@
      trip ranking: stages completed first, then lives (strikes) left,
      then a shorter total play time. Finishers (8 stages) therefore
      always rank above non-finishers, and among finishers fewer
-     strikes and a faster trip win. catches carries the stages and
-     final_speed the play seconds, for display and cross-checking. */
+     strikes and a faster trip win. final_speed carries the play
+     seconds, and catches packs the stages and the points that run
+     earned (stages * 10000 + points, points capped at 9999), so
+     the points show on the trip board without touching the packed
+     ranking score, the classic board, or the trip marker the play
+     reports exclude by. Older trip rows sent catches as the plain
+     stage count, so they decode with no points. */
   var TRIP_MARKER = "טיול";
   function tripRankScore(done, livesLeft, seconds){
     var timePart = Math.max(1, 9999 - Math.round(seconds * 10));
@@ -2627,6 +2648,7 @@
         var secs = parseFloat(row.finalSpeed);
         row.tripSeconds = (isFinite(secs) && secs > 0)
           ? secs : (9999 - (row.score % 10000)) / 10;
+        row.tripPoints = row.catches >= 10000 ? row.catches % 10000 : null;
         row.tripValid = row.tripDone >= 0 && row.tripDone <= 8;
       }
       return row;
@@ -2720,7 +2742,8 @@
       el.className = tripMode ? "tripLbCols" : "lbCols";
       el.innerHTML = tripMode
         ? '<span class="cRank">מקום</span><span>שם</span>' +
-          '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span>'
+          '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span>' +
+          '<span class="cPoints">נקודות</span>'
         : '<span class="cRank">מקום</span><span>שם</span>' +
           '<span class="cLevel">רמה</span><span class="cScore">ניקוד</span>';
     });
@@ -2791,9 +2814,13 @@
           dt.className = "lbTripDetail";
           dt.innerHTML = '<span class="heart" aria-hidden="true">♥</span> ' +
             r.tripLives + " · " + fmtTripTime(r.tripSeconds);
+          var pt = document.createElement("span");
+          pt.className = "lbTripPoints" + (r.tripPoints == null ? " none" : "");
+          pt.textContent = r.tripPoints == null ? "—" : r.tripPoints;
           li.title = r.name + ": " + r.tripDone + " מתוך 8 שלבים, נשארו " +
-            r.tripLives + " פסילות, זמן " + fmtTripTime(r.tripSeconds);
-          li.appendChild(st); li.appendChild(dt);
+            r.tripLives + " פסילות, זמן " + fmtTripTime(r.tripSeconds) +
+            (r.tripPoints == null ? "" : ", " + r.tripPoints + " נקודות");
+          li.appendChild(st); li.appendChild(dt); li.appendChild(pt);
         } else {
           var lvl = document.createElement("span");
           lvl.className = "lbLevel"; lvl.textContent = r.speed || "—";
@@ -4265,7 +4292,12 @@
   function submitTripResult(result){
     if (result.submitted || result.sending) return;
     var existing = tripBestFor(result.name);
-    if (existing && existing.score >= result.rankScore) {
+    /* A tie with an older record that has no points stored is sent
+       anyway, so that record gains its points; the packed catches
+       then puts the new row first among the tied scores. */
+    result.tieUpdate = !!(existing && existing.score === result.rankScore &&
+      existing.tripPoints == null);
+    if (existing && existing.score >= result.rankScore && !result.tieUpdate) {
       result.submitted = true;
       result.sendFailed = false;
       var rank = tripRankFor(result.name);
@@ -4281,11 +4313,12 @@
     setTripSyncNote(result, "שולחים לשיאים…", "");
     /* Optimistic row, replaced by the server rows on success and
        removed if the send finally fails. */
+    var packedCatches = result.done * 10000 + Math.min(9999, result.points);
     var optimistic = {
-      name: result.name, score: result.rankScore, catches: result.done,
+      name: result.name, score: result.rankScore, catches: packedCatches,
       speed: TRIP_MARKER, finalSpeed: result.seconds.toFixed(1),
       isTrip: true, tripDone: result.done, tripLives: result.livesLeft,
-      tripSeconds: result.seconds, tripValid: true
+      tripSeconds: result.seconds, tripPoints: result.points, tripValid: true
     };
     if (Array.isArray(lbRows)) { lbRows.push(optimistic); renderLeaderboard(); }
     function dropOptimistic(){
@@ -4299,7 +4332,7 @@
         "action=add" +
         "&name=" + encodeURIComponent(result.name) +
         "&score=" + encodeURIComponent(result.rankScore) +
-        "&catches=" + encodeURIComponent(result.done) +
+        "&catches=" + encodeURIComponent(packedCatches) +
         "&speed=" + encodeURIComponent(TRIP_MARKER) +
         "&final_speed=" + encodeURIComponent(result.seconds.toFixed(1)) +
         "&version=" + encodeURIComponent(GAME_VERSION),
@@ -4313,7 +4346,8 @@
           renderLeaderboard();
           var rank = tripRankFor(result.name);
           setTripSyncNote(result,
-            (result.hadRecord ? "שיא חדש!" : "נכנסתם לשיאים!") +
+            (result.tieUpdate ? "השיא עודכן!"
+              : result.hadRecord ? "שיא חדש!" : "נכנסתם לשיאים!") +
             (rank ? " מקום " + rank : ""),
             "ok");
         },
@@ -4332,13 +4366,105 @@
       );
     })(1);
   }
+  /* Finishing the whole trip earns fireworks over the summary:
+     rockets rise and burst in the game colours for a few seconds.
+     Pure decoration, so it never blocks taps, cleans itself up,
+     stops early if a new trip starts or the menu opens, and stays
+     off for reduced motion. */
+  var fireworksRaf = 0;
+  function stopTripFireworks(){
+    if (fireworksRaf) cancelAnimationFrame(fireworksRaf);
+    fireworksRaf = 0;
+    var old = document.getElementById("tripFireworks");
+    if (old) old.remove();
+  }
+  function launchTripFireworks(){
+    stopTripFireworks();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var canvas = document.createElement("canvas");
+    canvas.id = "tripFireworks";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    var ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    var colors = ["#ff5d8f", "#ffb340", "#3ec6a7", "#4aa8e0", "#ff8fab", "#ffd166"];
+    var rockets = [], sparks = [];
+    var start = performance.now(), lastLaunch = 0, lastFrame = start;
+    function burst(x, y, color){
+      var n = 56 + Math.floor(Math.random() * 30);
+      for (var i = 0; i < n; i++) {
+        var a = (i / n) * Math.PI * 2 + Math.random() * 0.16;
+        var sp = 1.6 + Math.random() * 3.6;
+        sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 1, decay: 0.008 + Math.random() * 0.012,
+          color: Math.random() < 0.22 ? "#ffffff" : color,
+          r: 1.6 + Math.random() * 2.2 });
+      }
+    }
+    function frame(now){
+      var elapsed = now - start;
+      var dt = Math.min(34, now - lastFrame) / 16.7;
+      lastFrame = now;
+      if (elapsed < 2600 && now - lastLaunch > 300) {
+        lastLaunch = now;
+        rockets.push({ x: W * (0.14 + Math.random() * 0.72), y: H + 8,
+          vy: -(H * 0.011 + Math.random() * H * 0.004),
+          targetY: H * (0.14 + Math.random() * 0.34),
+          color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0,0,0,0.20)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+      rockets = rockets.filter(function(r){
+        r.y += r.vy * dt;
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = r.color;
+        ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath(); ctx.arc(r.x, r.y + 12, 2, 0, Math.PI * 2); ctx.fill();
+        if (r.y <= r.targetY) { burst(r.x, r.y, r.color); return false; }
+        return true;
+      });
+      sparks = sparks.filter(function(sp){
+        sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+        sp.vy += 0.045 * dt; sp.vx *= 0.99; sp.vy *= 0.99;
+        sp.life -= sp.decay * dt;
+        if (sp.life <= 0) return false;
+        ctx.globalAlpha = Math.max(0, sp.life) *
+          (0.72 + 0.28 * Math.sin(now / 55 + sp.x));
+        ctx.fillStyle = sp.color;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+        return true;
+      });
+      ctx.globalAlpha = 1;
+      if (elapsed < 4600 || rockets.length || sparks.length) {
+        fireworksRaf = requestAnimationFrame(frame);
+      } else {
+        stopTripFireworks();
+      }
+    }
+    /* A first burst right away, so the celebration starts with the
+       summary instead of after the first rocket climbs. */
+    burst(W * 0.5, H * 0.24, colors[0]);
+    burst(W * 0.22, H * 0.36, colors[2]);
+    burst(W * 0.78, H * 0.36, colors[1]);
+    fireworksRaf = requestAnimationFrame(frame);
+  }
   function showTripEnd(won){
     clearTripTimers();
     trip.attemptActive = false;
     renderTripHead();
     setTripGoal("");
     setTripTimer(0, 0);
-    if (won) { sndEnd(); sndLaugh(true, 0.3, true); sndApplause(0.4, true); }
+    if (won) {
+      sndEnd(); sndLaugh(true, 0.3, true); sndApplause(0.4, true);
+      if (!trip.celebrated) { trip.celebrated = true; launchTripFireworks(); }
+    }
     /* The result is captured once per trip, so re-showing this
        screen can never submit it twice. Play time counts only the
        stages themselves (see the attempt ticker in showStageIntro),
@@ -4349,7 +4475,7 @@
       var livesLeft = Math.max(0, trip.lives);
       trip.result = {
         name: playerName, done: trip.done, livesLeft: livesLeft,
-        seconds: seconds,
+        seconds: seconds, points: trip.score,
         rankScore: tripRankScore(trip.done, livesLeft, seconds),
         submitted: false, sending: false, sendFailed: false,
         noteText: "", noteCls: ""
@@ -4389,7 +4515,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>' +
       "</span></div>" +
       '<div class="tripLbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span>' +
-      '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span></div>' +
+      '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span>' +
+      '<span class="cPoints">נקודות</span></div>' +
       '<ol class="lbList" id="lbListTripEnd"></ol>' +
       '<p class="lbEmpty" id="lbEmptyTripEnd">טוען לידרבורד…</p>' +
       "</section></div>";
@@ -4455,6 +4582,7 @@
       });
   }
   function startTrip(){
+    stopTripFireworks();
     cancelParentSound();
     if (!requireName()) return;
     ensureAudio();
@@ -4473,6 +4601,7 @@
     showStageIntro();
   }
   function closeTrip(){
+    stopTripFireworks();
     cancelParentSound();
     clearTripTimers();
     trip = null;
