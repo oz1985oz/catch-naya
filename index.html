@@ -1493,12 +1493,34 @@
     #startOverlay .bigBtn{min-height:54px;}
     #startOverlay .lbPanel{margin-top:16px; padding-top:11px;}
   }
+
+  /* ---------- Instructions popup, decluttered (v3.24) ----------
+     Same quiet hierarchy as the main screen, original game colors:
+     pink title, pink mint sky and sun icon dots, one divider before
+     the trip lines. Short bullet lines only. */
+  #howtoOverlay .card{max-width:400px; padding:22px 22px 18px;}
+  #howtoOverlay .popupTitle{font-size:28px; margin-bottom:14px;}
+  #howtoOverlay .howto{gap:10px; margin-bottom:0; font-size:16px;}
+  #howtoOverlay .howto .dot{width:28px; height:28px;}
+  #howtoOverlay .howto .dot svg{width:16px; height:16px;}
+  .howtoTrip{margin-top:16px; padding-top:14px; text-align:start;
+    border-top:1.5px solid rgba(200,120,155,.25);}
+  .howtoTrip h3{margin:0 0 10px; font-size:17px; font-weight:900; color:var(--ink);}
+  .howtoTrip ul{list-style:none; margin:0; padding:0;
+    display:flex; flex-direction:column; gap:8px;
+    font-size:15.5px; font-weight:500;}
+  .howtoTrip li{display:flex; gap:10px; align-items:center;}
+  .howtoTrip .miniDot{flex:none; width:9px; height:9px; border-radius:50%;
+    margin:0 9px;}
+  @media (max-width:560px){
+    #howtoOverlay .card{padding:18px 18px 16px;}
+  }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.23</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.24</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1758,11 +1780,20 @@
         <button class="popupClose" type="button" id="howtoCloseBtn" aria-label="סגירה" title="סגירה">×</button>
         <h2 class="popupTitle" id="howtoTitle">איך משחקים?</h2>
           <ul class="howto">
-            <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
-            <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
-            <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
-            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות, ובמבוך נאיה ממשיכה לזחול גם כשעומדים, ואם היא תופסת את היד מפסידים את השלב מיד. בסוף הטיול התוצאה נכנסת אוטומטית לשיאי הטיול, שמדורגים לפי שלבים שהושלמו, פסילות שנשארו וזמן</li>
+            <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>לוחצים על נאיה כדי לתפוס אותה</li>
+            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>אותה נקודה ננעלת לחצי שנייה</li>
+            <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב על השטיח מוסיף שלוש שניות</li>
+            <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>כל תפיסה מאיצה אותה ומגדילה ניקוד</li>
           </ul>
+          <div class="howtoTrip">
+            <h3>בוא נצא לטיול</h3>
+            <ul>
+              <li><span class="miniDot" style="background:var(--sun)"></span>שמונה שלבים קצרים בסדר משתנה</li>
+              <li><span class="miniDot" style="background:var(--pink)"></span>שלוש פסילות לכל הטיול</li>
+              <li><span class="miniDot" style="background:var(--mint)"></span>טעות אחת או שתיים מפסידות שלב</li>
+              <li><span class="miniDot" style="background:var(--sky)"></span>בסוף התוצאה נכנסת לשיאי הטיול</li>
+            </ul>
+          </div>
       </div>
     </div>
   </main>
@@ -1857,7 +1888,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.23";
+  var GAME_VERSION = "3.24";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
