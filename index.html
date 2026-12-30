@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="נאיה זוחלת על השטיח וצוחקת. תפסו אותה לפני שהזמן נגמר!" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff3f6" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241423" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b0f26" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1792,12 +1792,108 @@
     .jumpCloud{background:rgba(255,255,255,.32);}
     .jumpGround{box-shadow:inset 0 5px 0 rgba(255,255,255,.18);}
   }
+
+  /* ---------- Trip end, short and simple (v3.31) ----------
+     One short line under the title, the four numbers in a single
+     quiet row instead of pills wrapping over three lines, and the
+     green record line down to a few words. The photo steps down a
+     size so the whole result fits without pushing the buttons. */
+  .tripEndCenter .tripHero{width:92px; height:92px; border-width:4px;}
+  .tripEndCenter .tripTitle{margin:8px 0 2px;}
+  .tripEndCenter .tripDesc{margin-bottom:14px; font-size:16.5px;}
+  .tripEndStats{display:grid; grid-template-columns:repeat(4,1fr);
+    gap:7px; max-width:420px; margin:0 auto 14px;}
+  .tripEndStat{background:rgba(255,120,165,.10); border-radius:16px;
+    padding:9px 2px 7px;}
+  .tripEndStat b{display:block; font-size:19px; font-weight:900;
+    line-height:1.15; color:var(--pink-deep); white-space:nowrap;
+    font-variant-numeric:tabular-nums;}
+  .tripEndStat span{display:block; margin-top:1px; font-size:12.5px;
+    font-weight:800; color:var(--ink-soft);}
+  #tripSyncNote:empty{display:none;}
+  #tripSyncNote.ok{font-size:18px;}
+  .tripEndLb{margin-top:16px;}
+  @media (prefers-color-scheme: dark){
+    .tripEndStat{background:rgba(255,120,165,.09);}
+    .tripEndStat b{color:#ff8fab;}
+  }
+  @media (max-width:380px){
+    .tripEndStat b{font-size:17px;}
+  }
+
+  /* ---------- Dark mode, visible designer pass (v3.31) ----------
+     The earlier night pass only tuned text shades, so at a glance
+     nothing had changed. This one is meant to be seen: a deeper
+     violet night behind everything with the game colours glowing
+     softly in the corners, cards lifted a clear step above the
+     background with a pink edge, mat tiles in saturated night
+     versions of their daylight colours, and the two game cards
+     unmistakably pink against mint. Same palette, real night. */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1b0f26;
+      --bg2:#2e1538;
+      --ink:#fff0f6;
+      --ink-soft:#e9bcd2;
+      --card:rgba(84,45,82,.96);
+      --card-border:rgba(255,143,171,.34);
+      --pink:#ff6b9d;
+      --mint:#45d9b8;
+      --sky:#5cb8f0;
+      --tile0:#74365a; --tile1:#21614d; --tile2:#27587c; --tile3:#75571f;
+      --tile-line:rgba(255,255,255,.20);
+      --rug:rgba(255,255,255,.10);
+      --shadow:0 14px 36px rgba(0,0,0,.55);
+    }
+    body{background:
+      radial-gradient(115% 75% at 88% 0%, rgba(255,93,143,.30), transparent 55%),
+      radial-gradient(110% 80% at 6% 100%, rgba(62,198,167,.24), transparent 55%),
+      radial-gradient(80% 55% at 50% 115%, rgba(255,179,64,.13), transparent 60%),
+      linear-gradient(165deg, #241233 0%, var(--bg) 48%, #140a1e 100%);}
+    #tripOverlay{background:
+      radial-gradient(110% 75% at 88% 0%, rgba(255,179,64,.30), transparent 55%),
+      radial-gradient(110% 85% at 6% 100%, rgba(62,198,167,.32), transparent 55%),
+      radial-gradient(85% 60% at 50% 0%, rgba(255,93,143,.18), transparent 60%),
+      linear-gradient(165deg, #251239 0%, var(--bg) 50%, #12091d 100%);}
+    .overlay{background:
+      radial-gradient(95% 90% at 50% 28%, rgba(112,44,96,.55), rgba(20,9,28,.88));}
+    .card,#tripStage{
+      background:linear-gradient(170deg, rgba(98,54,94,.97), rgba(72,38,72,.97));
+      border-color:rgba(255,143,171,.38);
+      box-shadow:0 28px 64px rgba(0,0,0,.60),
+        inset 0 1px 0 rgba(255,255,255,.16),
+        0 0 0 1px rgba(255,93,143,.10);}
+    /* HUD sits one step below the cards, still clear of the night */
+    .stat,#timerWrap,.iconBtn,.tripPill,.tripLives,#tripQuitBtn,#versionBadge{
+      background:rgba(56,32,62,.92);
+      border-color:rgba(255,143,171,.28);}
+    #mat{box-shadow:0 18px 44px rgba(0,0,0,.55),
+      inset 0 0 0 3px rgba(255,143,171,.30);}
+    .classicCard{background:linear-gradient(160deg,
+        rgba(255,93,143,.30), rgba(255,93,143,.14));
+      border-color:rgba(255,123,166,.65);}
+    .tripCard{background:linear-gradient(160deg,
+        rgba(62,198,167,.30), rgba(62,198,167,.13));
+      border-color:rgba(95,227,192,.62);}
+    .bigBtn{background:linear-gradient(135deg,#ff85ae,#f0447c);
+      box-shadow:0 16px 36px rgba(240,68,124,.55),
+        inset 0 -4px 0 rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);}
+    .ghostBtn{background:rgba(255,255,255,.05);
+      border-color:rgba(255,143,171,.55);}
+    .nameInput{background:rgba(24,12,30,.55);
+      border-color:rgba(255,143,171,.50);}
+    .tripEndStat{background:rgba(255,120,165,.15);
+      box-shadow:inset 0 0 0 1.5px rgba(255,143,171,.28);}
+    .lbRow{background:rgba(255,255,255,.06);}
+    .tripDot{background:rgba(255,255,255,.18);}
+    .tripTimerBar,#timerBar,.speedBar{background:rgba(255,255,255,.16);}
+  }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.30</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.31</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2014,7 +2110,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.30</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.31</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2194,7 +2290,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.30";
+  var GAME_VERSION = "3.31";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -4022,10 +4118,9 @@
     if (retry && trip && trip.result === result)
       retry.classList.toggle("show", !!result.sendFailed);
   }
-  function tripResultSummary(r){
-    return r.done + " מתוך 8 שלבים, נשארו " + r.livesLeft +
-      " פסילות, זמן " + fmtTripTime(r.seconds);
-  }
+  /* The green line stays one short line (v3.31): the stats grid
+     right above it already shows stages, lives, time and points,
+     so the note only says what happened to the record. */
   function submitTripResult(result){
     if (result.submitted || result.sending) return;
     var existing = tripBestFor(result.name);
@@ -4034,9 +4129,7 @@
       result.sendFailed = false;
       var rank = tripRankFor(result.name);
       setTripSyncNote(result,
-        "התוצאה הפעם (" + tripResultSummary(result) +
-        ") לא שברה את שיא הטיול שלכם, אז הוא נשאר כמו שהוא" +
-        (rank ? " — מקום " + rank + " בשיאי הטיול." : "."),
+        "השיא שלכם נשאר" + (rank ? ". מקום " + rank : ""),
         "ok");
       renderLeaderboard();
       return;
@@ -4044,7 +4137,7 @@
     result.hadRecord = !!existing;
     result.sending = true;
     result.sendFailed = false;
-    setTripSyncNote(result, "שולחים את תוצאת הטיול לשיאי הטיול…", "");
+    setTripSyncNote(result, "שולחים לשיאים…", "");
     /* Optimistic row, replaced by the server rows on success and
        removed if the send finally fails. */
     var optimistic = {
@@ -4079,15 +4172,13 @@
           renderLeaderboard();
           var rank = tripRankFor(result.name);
           setTripSyncNote(result,
-            (result.hadRecord ? "שיא טיול חדש! " : "נכנסתם לשיאי הטיול! ") +
-            tripResultSummary(result) +
-            (rank ? " — מקום " + rank + "." : "."),
+            (result.hadRecord ? "שיא חדש!" : "נכנסתם לשיאים!") +
+            (rank ? " מקום " + rank : ""),
             "ok");
         },
         function(){
           if (attempt < 3) {
-            setTripSyncNote(result,
-              "שליחת תוצאת הטיול נכשלה — מנסים שוב אוטומטית…", "warn");
+            setTripSyncNote(result, "מנסים שוב…", "warn");
             setTimeout(function(){ send(attempt + 1); }, 2500);
             return;
           }
@@ -4095,8 +4186,7 @@
           result.sendFailed = true;
           dropOptimistic();
           renderLeaderboard();
-          setTripSyncNote(result,
-            "שליחת תוצאת הטיול לשיאים נכשלה. אפשר לנסות שוב.", "warn");
+          setTripSyncNote(result, "השליחה נכשלה", "warn");
         }
       );
     })(1);
@@ -4127,24 +4217,26 @@
     var result = trip.result;
     lbMode = "trip"; /* back at the menu, the trip records stay open */
     tripStageEl.innerHTML =
-      '<div class="tripCenter">' +
+      '<div class="tripCenter tripEndCenter">' +
       '<img class="tripHero" src="' + (won ? FACE_CAUGHT : FACE_BEFORE) +
       '" alt="נאיה" draggable="false" />' +
       '<h2 class="tripTitle">' +
       (won ? "איזה טיול מדהים!" : "הטיול נגמר הפעם") + "</h2>" +
       '<p class="tripDesc">' + (won
-        ? "עברתם את כל 8 השלבים ונאיה מאושרת. אתם צוות טיולים אמיתי!"
-        : "נאיה עדיין צוחקת ורוצה לצאת שוב. בפעם הבאה תגיעו רחוק יותר!") +
+        ? "כל השלבים הושלמו!"
+        : "נאיה רוצה לצאת שוב!") +
       "</p>" +
-      '<div class="tripMetaRow">' +
-      '<span class="tripMeta">שלבים שהושלמו <b>' + trip.done + " מתוך 8</b></span>" +
-      '<span class="tripMeta">פסילות שנשארו <b>' + result.livesLeft +
-      "</b></span>" +
-      '<span class="tripMeta">זמן <b>' + fmtTripTime(result.seconds) +
-      "</b></span>" +
-      '<span class="tripMeta">נקודות <b>' + trip.score + "</b></span></div>" +
+      '<div class="tripEndStats">' +
+      '<div class="tripEndStat"><b>' + trip.done +
+      "/8</b><span>שלבים</span></div>" +
+      '<div class="tripEndStat"><b>' + result.livesLeft +
+      "</b><span>פסילות</span></div>" +
+      '<div class="tripEndStat"><b>' + fmtTripTime(result.seconds) +
+      "</b><span>זמן</span></div>" +
+      '<div class="tripEndStat"><b>' + trip.score +
+      "</b><span>נקודות</span></div></div>" +
       '<p id="tripSyncNote" role="status"></p>' +
-      '<button class="ghostBtn" id="tripRetrySendBtn" type="button">שליחה חוזרת לשיאי הטיול</button>' +
+      '<button class="ghostBtn" id="tripRetrySendBtn" type="button">נסו שוב</button>' +
       '<button class="bigBtn tripBigBtn" id="tripAgainBtn" type="button">יוצאים לטיול שוב</button>' +
       '<button class="ghostBtn tripGhostBtn" id="tripMenuBtn" type="button">חזרה לתפריט</button>' +
       '<section class="lbPanel tripEndLb" aria-label="שיאי טיול">' +
@@ -4155,7 +4247,6 @@
       '<button class="lbIconBtn lbRefreshBtn" type="button" id="tripLbRefreshBtn" aria-label="רענון" title="רענון">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>' +
       "</span></div>" +
-      '<p class="lbCaption">מדורג לפי שלבים שהושלמו, אחר כך פסילות שנשארו, ואז זמן קצר יותר.</p>' +
       '<div class="tripLbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span>' +
       '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span></div>' +
       '<ol class="lbList" id="lbListTripEnd"></ol>' +
