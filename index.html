@@ -566,6 +566,36 @@
   #syncNote.ok{color:#1f9478; font-size:17px; font-weight:900;}
   @media (prefers-color-scheme: dark){ #syncNote.ok{color:#4fe3bb;} }
   #syncNote.warn{color:#c46a00;}
+  /* Mode switch between the classic records and the trip records,
+     shown on the start panel and in the full records popup. */
+  .lbModeTabs{margin-bottom:9px;}
+  .lbCaption{margin:-2px 0 9px; font-size:13.5px; font-weight:700;
+    color:var(--ink-soft); line-height:1.4;}
+  /* Trip rows: rank, name, stages completed, lives left + time. */
+  .tripLbCols,.tripLbRow{display:grid;
+    grid-template-columns:36px minmax(0,1fr) 54px 104px;
+    align-items:center; column-gap:8px; padding:6px 10px;}
+  .tripLbCols{padding-top:0; padding-bottom:2px; font-size:12.5px;
+    font-weight:900; color:var(--ink-soft);}
+  .tripLbCols .cRank{text-align:center;}
+  .tripLbCols .cStages{text-align:center;}
+  .tripLbCols .cDetail{text-align:left;}
+  .lbTripStages{text-align:center; font-weight:900; font-size:16px;
+    color:var(--pink-deep); font-variant-numeric:tabular-nums;
+    white-space:nowrap;}
+  .lbTripDetail{text-align:left; font-weight:800; font-size:14.5px;
+    color:var(--ink-soft); font-variant-numeric:tabular-nums;
+    white-space:nowrap;}
+  .lbTripDetail .heart{color:var(--pink-deep);}
+  #tripSyncNote{margin:0 auto 12px; max-width:440px; font-weight:700;
+    font-size:15.5px; color:var(--ink-soft); line-height:1.45;}
+  #tripSyncNote.ok{color:#1f9478; font-size:17px; font-weight:900;}
+  @media (prefers-color-scheme: dark){ #tripSyncNote.ok{color:#4fe3bb;} }
+  #tripSyncNote.warn{color:#c46a00;}
+  #tripRetrySendBtn{display:none; max-width:420px; margin:0 auto 12px;}
+  #tripRetrySendBtn.show{display:block;}
+  .tripEndLb{margin-top:20px; text-align:start;}
+  .tripEndLb .lbList{max-height:none; overflow:visible;}
 
   @media (max-width:560px), (max-height:820px){
     .overlay{padding:10px;}
@@ -1395,7 +1425,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.21</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.22</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1554,12 +1584,17 @@
         </div>
         <button class="bigBtn" id="startBtn">יאללה, מתחילים!</button>
         <button id="tripBtn" type="button">בוא נצא לטיול<small>8 שלבים קצרים · 3 פסילות · בלי הרבה טעויות</small></button>
-        <section class="lbPanel" aria-label="התופסים המוצלחים">
+        <section class="lbPanel" aria-label="שיאים">
+          <div class="lbTabs lbModeTabs" role="tablist" aria-label="בחירת סוג שיאים">
+            <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-mode="classic">שיאים קלאסיים</button>
+            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-mode="trip">שיאי טיול</button>
+          </div>
           <div class="lbHead">
-            <span class="lbTitle">התופסים המוצלחים</span>
+            <span class="lbTitle" id="startLbTitle">התופסים המוצלחים</span>
             <span class="lbHeadActions"><button class="lbIconBtn lbTrophyBtn" type="button" data-lb-open="start" aria-label="לכל השיאים" title="לכל השיאים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button><button class="lbIconBtn lbRefreshBtn" type="button" data-lb-refresh aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></span>
           </div>
-          <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
+          <p class="lbCaption" id="startLbCaption" hidden>מדורג לפי שלבים שהושלמו, אחר כך פסילות שנשארו, ואז זמן קצר יותר.</p>
+          <div class="lbCols" id="startLbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListStart"></ol>
           <p class="lbEmpty" id="lbEmptyStart">טוען לידרבורד…</p>
         </section>
@@ -1586,7 +1621,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.21</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.22</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -1629,18 +1664,23 @@
     <div class="overlay hidden" id="lbOverlay">
       <div class="card">
         <button class="popupClose" type="button" id="lbCloseBtn" aria-label="סגירה" title="סגירה">×</button>
-        <section class="lbPanel" style="margin-top:0" aria-label="התופסים המוצלחים">
+        <section class="lbPanel" style="margin-top:0" aria-label="שיאים">
           <div class="lbHead">
-            <span class="lbTitle">התופסים המוצלחים</span>
+            <span class="lbTitle" id="fullLbTitle">התופסים המוצלחים</span>
             <button class="lbIconBtn lbRefreshBtn" type="button" data-lb-refresh aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
           </div>
-          <div class="lbTabs" role="tablist" aria-label="סינון שיאים לפי מהירות">
+          <div class="lbTabs lbModeTabs" role="tablist" aria-label="בחירת סוג שיאים">
+            <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-mode="classic">שיאים קלאסיים</button>
+            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-mode="trip">שיאי טיול</button>
+          </div>
+          <p class="lbCaption" id="fullLbCaption" hidden>מדורג לפי שלבים שהושלמו, אחר כך פסילות שנשארו, ואז זמן קצר יותר.</p>
+          <div class="lbTabs" id="lbSpeedTabs" role="tablist" aria-label="סינון שיאים לפי מהירות">
             <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-tab="all">כל השיאים</button>
             <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="רגועה">רגוע</button>
             <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="מהירה">מהיר</button>
             <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-tab="טורבו">טורבו</button>
           </div>
-          <div class="lbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
+          <div class="lbCols" id="fullLbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span><span class="cLevel">רמה</span><span class="cScore">ניקוד</span></div>
           <ol class="lbList" id="lbListFull"></ol>
           <p class="lbEmpty" id="lbEmptyFull">טוען לידרבורד…</p>
         </section>
@@ -1656,7 +1696,7 @@
             <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.6c1.2.4 1.9 1.7 1.5 3L17.4 19a3 3 0 0 1-2.9 2.2h-2.6A4 4 0 0 1 8.6 20L5.4 15c-.6-1-.3-2.3.7-2.9.9-.5 2-.2 2.6.7L9 13z"/></svg></span>תפסו את נאיה בלחיצה — אותה נקודה ננעלת לחצי שנייה, והיא בורחת מיד!</li>
             <li><span class="dot" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.6 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4c2.6 0 4.7 1.8 4.7 4.6C21.5 12 19 15.5 12 21z"/></svg></span>לב שמופיע על השטיח נותן עוד שלוש שניות</li>
             <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>בכל תפיסה נאיה מאיצה ב־10% — והנקודות גדלות עם המהירות!</li>
-            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות, ובמבוך נאיה ממשיכה לזחול גם כשעומדים, ואם היא תופסת את היד מפסידים את השלב מיד</li>
+            <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.5 17.5 15.5 6.5" stroke-dasharray="2.5 3"/></svg></span>בוא נצא לטיול: 8 שלבים קצרים בסדר רנדומלי, הרמה עולה בכל שלב, ויש רק 3 פסילות לכל הטיול. בכל שלב טעות שנייה מפסידה, ובחלק מהשלבים אפילו טעות אחת. גם חבטה בחור ריק, היתקלות בקיר במבוך, לחיצה ריקה בבועות וצעצוע שנופל לרצפה נחשבים טעות, ובמבוך נאיה ממשיכה לזחול גם כשעומדים, ואם היא תופסת את היד מפסידים את השלב מיד. בסוף הטיול התוצאה נכנסת אוטומטית לשיאי הטיול, שמדורגים לפי שלבים שהושלמו, פסילות שנשארו וזמן</li>
           </ul>
       </div>
     </div>
@@ -1752,7 +1792,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.21";
+  var GAME_VERSION = "3.22";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -1811,7 +1851,7 @@
   function leaderboardBestFor(name){
     var key = lbNameKey(name), found = 0;
     if (Array.isArray(lbRows)) lbRows.forEach(function(r){
-      if (lbNameKey(r.name) === key && r.score > found) found = r.score;
+      if (!r.isTrip && lbNameKey(r.name) === key && r.score > found) found = r.score;
     });
     return found;
   }
@@ -1957,17 +1997,46 @@
   function lbNameKey(name){
     return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
   }
+  /* Trip records share the same sheet/endpoint as the classic board,
+     told apart by a distinct speed marker ("טיול") so the classic
+     board, tabs and personal best never see them. A trip result is
+     packed into the numeric score so plain descending order IS the
+     trip ranking: stages completed first, then lives (strikes) left,
+     then a shorter total play time. Finishers (8 stages) therefore
+     always rank above non-finishers, and among finishers fewer
+     strikes and a faster trip win. catches carries the stages and
+     final_speed the play seconds, for display and cross-checking. */
+  var TRIP_MARKER = "טיול";
+  function tripRankScore(done, livesLeft, seconds){
+    var timePart = Math.max(1, 9999 - Math.round(seconds * 10));
+    return done * 100000 + livesLeft * 10000 + timePart;
+  }
+  function fmtTripTime(seconds){
+    var total = Math.max(0, Math.round(seconds));
+    var m = Math.floor(total / 60), sec = total % 60;
+    return m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
   function normalizeLbRows(rows){
     if (!Array.isArray(rows)) return null;
     var sorted = rows.map(function(r){
       r = r || {};
-      return {
+      var row = {
         name: String(r.name || "").trim().replace(/\s+/g, " "),
         score: parseInt(r.score, 10) || 0,
         catches: parseInt(r.catches, 10) || 0,
         speed: String(r.speed || "").trim(),
         finalSpeed: String(r.final_speed != null ? r.final_speed : (r.finalSpeed || "")).trim()
       };
+      row.isTrip = row.speed === TRIP_MARKER;
+      if (row.isTrip) {
+        row.tripDone = Math.floor(row.score / 100000);
+        row.tripLives = Math.min(3, Math.floor((row.score % 100000) / 10000));
+        var secs = parseFloat(row.finalSpeed);
+        row.tripSeconds = (isFinite(secs) && secs > 0)
+          ? secs : (9999 - (row.score % 10000)) / 10;
+        row.tripValid = row.tripDone >= 0 && row.tripDone <= 8;
+      }
+      return row;
     }).filter(function(r){ return r.name && r.score > 0; })
       .sort(function(a, b){ return b.score - a.score || b.catches - a.catches; });
     /* Keep every score the endpoint sends: each view dedupes to one
@@ -1980,9 +2049,13 @@
      a starting-speed label ("רגועה" / "מהירה" / "טורבו") exactly as
      stored on each row. */
   var lbTab = "all";
+  /* Which records the start panel and the full popup are showing:
+     "classic" (התופסים המוצלחים) or "trip" (שיאי טיול). The classic
+     end panel always shows classic records. */
+  var lbMode = "classic";
   function lbViewRows(tab, limit){
     var rows = (lbRows || []).filter(function(r){
-      return tab === "all" || r.speed === tab;
+      return !r.isTrip && (tab === "all" || r.speed === tab);
     });
     /* Always highest score first, whatever order the sheet sent, and
        only each name's best score in this view: after sorting desc,
@@ -1997,19 +2070,80 @@
     });
     return best.slice(0, limit);
   }
+  /* Trip records: best result per name, ranked by the packed score
+     (stages, then lives left, then time — see tripRankScore). */
+  function tripViewRows(limit){
+    var rows = (lbRows || []).filter(function(r){
+      return r.isTrip && r.tripValid;
+    }).sort(function(a, b){ return b.score - a.score; });
+    var seen = {}, best = [];
+    rows.forEach(function(r){
+      var key = lbNameKey(r.name);
+      if (seen[key]) return;
+      seen[key] = true;
+      best.push(r);
+    });
+    return best.slice(0, limit);
+  }
+  function tripBestFor(name){
+    var key = lbNameKey(name), found = null;
+    (lbRows || []).forEach(function(r){
+      if (r.isTrip && r.tripValid && lbNameKey(r.name) === key &&
+          (!found || r.score > found.score)) found = r;
+    });
+    return found;
+  }
+  function tripRankFor(name){
+    var key = lbNameKey(name), view = tripViewRows(1000);
+    for (var i = 0; i < view.length; i++)
+      if (lbNameKey(view[i].name) === key) return i + 1;
+    return 0;
+  }
   function renderLeaderboard(){
     document.querySelectorAll("[data-lb-tab]").forEach(function(btn){
       var sel = btn.getAttribute("data-lb-tab") === lbTab;
       btn.classList.toggle("sel", sel);
       btn.setAttribute("aria-selected", sel ? "true" : "false");
     });
-    /* Start/end panels: top 10 overall. Full screen: the selected
-       tab, up to 50. */
-    [["lbListStart", "lbEmptyStart", "all", 10],
-     ["lbListEnd", "lbEmptyEnd", "all", 10],
-     ["lbListFull", "lbEmptyFull", lbTab, 50]].forEach(function(ids){
-      var list = document.getElementById(ids[0]);
-      var empty = document.getElementById(ids[1]);
+    document.querySelectorAll("[data-lb-mode]").forEach(function(btn){
+      var sel = btn.getAttribute("data-lb-mode") === lbMode;
+      btn.classList.toggle("sel", sel);
+      btn.setAttribute("aria-selected", sel ? "true" : "false");
+    });
+    /* Titles, ranking caption, column headers and the classic speed
+       tabs follow the selected mode. */
+    var tripMode = lbMode === "trip";
+    ["startLbTitle", "fullLbTitle"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.textContent = tripMode ? "שיאי טיול" : "התופסים המוצלחים";
+    });
+    ["startLbCaption", "fullLbCaption"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.hidden = !tripMode;
+    });
+    ["startLbCols", "fullLbCols"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.className = tripMode ? "tripLbCols" : "lbCols";
+      el.innerHTML = tripMode
+        ? '<span class="cRank">מקום</span><span>שם</span>' +
+          '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span>'
+        : '<span class="cRank">מקום</span><span>שם</span>' +
+          '<span class="cLevel">רמה</span><span class="cScore">ניקוד</span>';
+    });
+    var speedTabs = document.getElementById("lbSpeedTabs");
+    if (speedTabs) speedTabs.style.display = tripMode ? "none" : "";
+    /* Start panel and full popup follow the mode tabs; the classic
+       end panel is always classic; the trip end panel (built when a
+       trip finishes) is always trip records, top 10. */
+    [["lbListStart", "lbEmptyStart", lbMode, 10],
+     ["lbListEnd", "lbEmptyEnd", "classic", 10],
+     ["lbListFull", "lbEmptyFull", lbMode, 50],
+     ["lbListTripEnd", "lbEmptyTripEnd", "trip", 10]].forEach(function(cfg){
+      var list = document.getElementById(cfg[0]);
+      var empty = document.getElementById(cfg[1]);
+      if (!list || !empty) return;
+      var mode = cfg[2];
       list.textContent = "";
       if (lbRows === null) {
         empty.textContent = lbNotConnected ? "הלידרבורד יחובר בקרוב — התוצאות יופיעו כאן."
@@ -2017,11 +2151,14 @@
         empty.style.display = "";
         return;
       }
-      var view = lbViewRows(ids[2], ids[3]);
+      var view = mode === "trip" ? tripViewRows(cfg[3])
+        : lbViewRows(cfg[0] === "lbListFull" ? lbTab : "all", cfg[3]);
       if (!view.length) {
-        empty.textContent = ids[2] === "all"
-          ? "עדיין אין תוצאות בלידרבורד — היו הראשונים!"
-          : "עדיין אין שיאים ב" + ids[2] + " — היו הראשונים!";
+        empty.textContent = mode === "trip"
+          ? "עדיין אין שיאי טיול — צאו לטיול והיו הראשונים!"
+          : (cfg[0] === "lbListFull" && lbTab !== "all")
+            ? "עדיין אין שיאים ב" + lbTab + " — היו הראשונים!"
+            : "עדיין אין תוצאות בלידרבורד — היו הראשונים!";
         empty.style.display = "";
         return;
       }
@@ -2029,16 +2166,17 @@
       var meHighlighted = false;
       view.forEach(function(r, idx){
         var li = document.createElement("li");
-        li.className = "lbRow" + (idx < 3 ? " r" + (idx + 1) : "");
-        /* Highlight this player's best row in the tab being shown,
-           even when the round just played was not a new record. */
-        if (!meHighlighted && lastSubmitted &&
-            lbNameKey(r.name) === lbNameKey(lastSubmitted.name)) {
+        li.className = (mode === "trip" ? "tripLbRow lbRow" : "lbRow") +
+          (idx < 3 ? " r" + (idx + 1) : "");
+        /* Highlight this player's own record: on the classic board the
+           name just submitted, on the trip board the current name. */
+        var meName = mode === "trip" ? playerName
+          : (lastSubmitted ? lastSubmitted.name : "");
+        if (!meHighlighted && meName &&
+            lbNameKey(r.name) === lbNameKey(meName)) {
           li.className += " me";
           meHighlighted = true;
         }
-        /* Rank (right), name, level (middle), score (far left).
-           The sheet keeps every other field as is. */
         var rk = document.createElement("span");
         rk.className = "lbRank"; rk.textContent = idx + 1;
         rk.setAttribute("aria-label", "מקום " + (idx + 1));
@@ -2048,11 +2186,25 @@
            CSS; the full name stays in the title tooltip. */
         nm.title = r.name;
         nm.dir = "auto";
-        var lvl = document.createElement("span");
-        lvl.className = "lbLevel"; lvl.textContent = r.speed || "—";
-        var sc = document.createElement("span");
-        sc.className = "lbScore"; sc.textContent = r.score;
-        li.appendChild(rk); li.appendChild(nm); li.appendChild(lvl); li.appendChild(sc);
+        li.appendChild(rk); li.appendChild(nm);
+        if (mode === "trip") {
+          var st = document.createElement("span");
+          st.className = "lbTripStages";
+          st.textContent = r.tripDone + "/8";
+          var dt = document.createElement("span");
+          dt.className = "lbTripDetail";
+          dt.innerHTML = '<span class="heart" aria-hidden="true">♥</span> ' +
+            r.tripLives + " · " + fmtTripTime(r.tripSeconds);
+          li.title = r.name + ": " + r.tripDone + " מתוך 8 שלבים, נשארו " +
+            r.tripLives + " פסילות, זמן " + fmtTripTime(r.tripSeconds);
+          li.appendChild(st); li.appendChild(dt);
+        } else {
+          var lvl = document.createElement("span");
+          lvl.className = "lbLevel"; lvl.textContent = r.speed || "—";
+          var sc = document.createElement("span");
+          sc.className = "lbScore"; sc.textContent = r.score;
+          li.appendChild(lvl); li.appendChild(sc);
+        }
         list.appendChild(li);
       });
     });
@@ -2097,13 +2249,21 @@
       renderLeaderboard();
     });
   });
-  /* "כל השיאים" opens the full leaderboard screen. From the start
-     panel it lands on the all-records tab; from the end panel it keeps
-     the tab for the speed just played (set in submitScore). */
+  document.querySelectorAll("[data-lb-mode]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      lbMode = btn.getAttribute("data-lb-mode") === "trip" ? "trip" : "classic";
+      renderLeaderboard();
+    });
+  });
+  /* The trophy opens the full records screen. From the start panel it
+     keeps the mode selected there (classic lands on the all-records
+     tab); from the classic end panel it is always classic records and
+     keeps the tab for the speed just played (set in submitScore). */
   var lbOverlay = document.getElementById("lbOverlay");
   document.querySelectorAll("[data-lb-open]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      if (btn.getAttribute("data-lb-open") === "start") lbTab = "all";
+      if (btn.getAttribute("data-lb-open") === "end") lbMode = "classic";
+      else if (lbMode === "classic") lbTab = "all";
       renderLeaderboard();
       lbOverlay.classList.remove("hidden");
     });
@@ -2159,7 +2319,7 @@
           /* Rows are sorted highest first, so the first match is this
              name's record across all speeds. */
           rows.forEach(function(r){
-            if (!mine && lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
+            if (!mine && !r.isTrip && lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
           });
         }
         /* A name's record is its highest score, together with the speed
@@ -2177,7 +2337,8 @@
         if (data && Array.isArray(data.rows)) {
           var equalRows = 0;
           data.rows.forEach(function(r){
-            if (r && lbNameKey(r.name) === lbNameKey(payload.name) &&
+            if (r && String(r.speed || "").trim() !== TRIP_MARKER &&
+                lbNameKey(r.name) === lbNameKey(payload.name) &&
                 (parseInt(r.score, 10) || 0) === payload.score) equalRows++;
           });
           tiedOlder = equalRows > 1;
@@ -3213,10 +3374,12 @@
      play(d) below receives that level (1-8) and scales its
      targets, speeds, counts and timers from it. A failed
      stage costs one life and is retried; losing the last life ends
-     the trip. This layer is fully separate from the classic game:
-     it never touches the classic score, timer, leaderboard rows or
-     start tracking, and closing it returns to the start screen
-     exactly as it was. The name gate still applies. */
+     the trip. This layer is separate from the classic game: it never
+     touches the classic score, timer or records. At the end of a
+     trip (win or lose) the result goes automatically to the trip
+     records (שיאי טיול), ranked by stages completed, then strikes
+     left, then total play time; see TRIP_MARKER. The name gate
+     still applies, and quitting mid-trip records nothing. */
   var tripOverlay = document.getElementById("tripOverlay");
   var tripStageEl = document.getElementById("tripStage");
   var tripGoalEl = document.getElementById("tripGoal");
@@ -3370,6 +3533,7 @@
   function stageSucceed(points, msg){
     if (!trip || trip.finished) return;
     trip.finished = true;
+    trip.attemptActive = false;
     clearTripTimers();
     trip.score += points;
     trip.done = trip.stage + 1;
@@ -3400,6 +3564,7 @@
   function stageFail(msg){
     if (!trip || trip.finished) return;
     trip.finished = true;
+    trip.attemptActive = false;
     clearTripTimers();
     trip.lives--;
     renderTripHead();
@@ -3427,12 +3592,130 @@
       else showStageIntro();
     });
   }
+  /* ---------- Trip records submission ----------
+     One automatic send per finished trip, under the entered name.
+     Only a result that beats the name's existing trip record is
+     sent: the board shows one record per name anyway, and this
+     keeps the shared sheet (whose list read is capped) from filling
+     with trip rows that could crowd out classic records. A local
+     optimistic row shows the result in the top 10 at once; the add
+     response (or a reload) then replaces it with the server rows. */
+  function setTripSyncNote(result, text, cls){
+    result.noteText = text;
+    result.noteCls = cls || "";
+    var note = document.getElementById("tripSyncNote");
+    if (note && trip && trip.result === result) {
+      note.textContent = text;
+      note.className = cls || "";
+    }
+    var retry = document.getElementById("tripRetrySendBtn");
+    if (retry && trip && trip.result === result)
+      retry.classList.toggle("show", !!result.sendFailed);
+  }
+  function tripResultSummary(r){
+    return r.done + " מתוך 8 שלבים, נשארו " + r.livesLeft +
+      " פסילות, זמן " + fmtTripTime(r.seconds);
+  }
+  function submitTripResult(result){
+    if (result.submitted || result.sending) return;
+    var existing = tripBestFor(result.name);
+    if (existing && existing.score >= result.rankScore) {
+      result.submitted = true;
+      result.sendFailed = false;
+      var rank = tripRankFor(result.name);
+      setTripSyncNote(result,
+        "התוצאה הפעם (" + tripResultSummary(result) +
+        ") לא שברה את שיא הטיול שלכם, אז הוא נשאר כמו שהוא" +
+        (rank ? " — מקום " + rank + " בשיאי הטיול." : "."),
+        "ok");
+      renderLeaderboard();
+      return;
+    }
+    result.hadRecord = !!existing;
+    result.sending = true;
+    result.sendFailed = false;
+    setTripSyncNote(result, "שולחים את תוצאת הטיול לשיאי הטיול…", "");
+    /* Optimistic row, replaced by the server rows on success and
+       removed if the send finally fails. */
+    var optimistic = {
+      name: result.name, score: result.rankScore, catches: result.done,
+      speed: TRIP_MARKER, finalSpeed: result.seconds.toFixed(1),
+      isTrip: true, tripDone: result.done, tripLives: result.livesLeft,
+      tripSeconds: result.seconds, tripValid: true
+    };
+    if (Array.isArray(lbRows)) { lbRows.push(optimistic); renderLeaderboard(); }
+    function dropOptimistic(){
+      if (Array.isArray(lbRows)) {
+        var i = lbRows.indexOf(optimistic);
+        if (i >= 0) lbRows.splice(i, 1);
+      }
+    }
+    (function send(attempt){
+      leaderboardRequest(
+        "action=add" +
+        "&name=" + encodeURIComponent(result.name) +
+        "&score=" + encodeURIComponent(result.rankScore) +
+        "&catches=" + encodeURIComponent(result.done) +
+        "&speed=" + encodeURIComponent(TRIP_MARKER) +
+        "&final_speed=" + encodeURIComponent(result.seconds.toFixed(1)) +
+        "&version=" + encodeURIComponent(GAME_VERSION),
+        function(data){
+          result.sending = false;
+          result.submitted = true;
+          result.sendFailed = false;
+          var rows = normalizeLbRows(data && data.rows);
+          if (rows !== null) { lbRows = rows; lbError = false; }
+          else { dropOptimistic(); setTimeout(loadLeaderboard, 800); }
+          renderLeaderboard();
+          var rank = tripRankFor(result.name);
+          setTripSyncNote(result,
+            (result.hadRecord ? "שיא טיול חדש! " : "נכנסתם לשיאי הטיול! ") +
+            tripResultSummary(result) +
+            (rank ? " — מקום " + rank + "." : "."),
+            "ok");
+        },
+        function(){
+          if (attempt < 3) {
+            setTripSyncNote(result,
+              "שליחת תוצאת הטיול נכשלה — מנסים שוב אוטומטית…", "warn");
+            setTimeout(function(){ send(attempt + 1); }, 2500);
+            return;
+          }
+          result.sending = false;
+          result.sendFailed = true;
+          dropOptimistic();
+          renderLeaderboard();
+          setTripSyncNote(result,
+            "שליחת תוצאת הטיול לשיאים נכשלה. אפשר לנסות שוב.", "warn");
+        }
+      );
+    })(1);
+  }
   function showTripEnd(won){
     clearTripTimers();
+    trip.attemptActive = false;
     renderTripHead();
     setTripGoal("");
     setTripTimer(0, 0);
     if (won) { sndEnd(); sndLaugh(true, 0.3, true); sndApplause(0.4, true); }
+    /* The result is captured once per trip, so re-showing this
+       screen can never submit it twice. Play time counts only the
+       stages themselves (see the attempt ticker in showStageIntro),
+       not the intro and feedback screens, and pauses while the tab
+       is hidden, like the stage timers. */
+    if (!trip.result) {
+      var seconds = Math.max(0.1, trip.playMs / 1000);
+      var livesLeft = Math.max(0, trip.lives);
+      trip.result = {
+        name: playerName, done: trip.done, livesLeft: livesLeft,
+        seconds: seconds,
+        rankScore: tripRankScore(trip.done, livesLeft, seconds),
+        submitted: false, sending: false, sendFailed: false,
+        noteText: "", noteCls: ""
+      };
+    }
+    var result = trip.result;
+    lbMode = "trip"; /* back at the menu, the trip records stay open */
     tripStageEl.innerHTML =
       '<div class="tripCenter">' +
       '<img class="tripHero" src="' + (won ? FACE_CAUGHT : FACE_BEFORE) +
@@ -3445,18 +3728,51 @@
       "</p>" +
       '<div class="tripMetaRow">' +
       '<span class="tripMeta">שלבים שהושלמו <b>' + trip.done + " מתוך 8</b></span>" +
-      '<span class="tripMeta">נקודות <b>' + trip.score + "</b></span>" +
-      '<span class="tripMeta">פסילות שנשארו <b>' + Math.max(0, trip.lives) +
-      "</b></span></div>" +
+      '<span class="tripMeta">פסילות שנשארו <b>' + result.livesLeft +
+      "</b></span>" +
+      '<span class="tripMeta">זמן <b>' + fmtTripTime(result.seconds) +
+      "</b></span>" +
+      '<span class="tripMeta">נקודות <b>' + trip.score + "</b></span></div>" +
+      '<p id="tripSyncNote" role="status"></p>' +
+      '<button class="ghostBtn" id="tripRetrySendBtn" type="button">שליחה חוזרת לשיאי הטיול</button>' +
       '<button class="bigBtn tripBigBtn" id="tripAgainBtn" type="button">יוצאים לטיול שוב</button>' +
-      '<button class="ghostBtn tripGhostBtn" id="tripMenuBtn" type="button">חזרה לתפריט</button></div>';
+      '<button class="ghostBtn tripGhostBtn" id="tripMenuBtn" type="button">חזרה לתפריט</button>' +
+      '<section class="lbPanel tripEndLb" aria-label="שיאי טיול">' +
+      '<div class="lbHead"><span class="lbTitle">שיאי טיול</span>' +
+      '<span class="lbHeadActions">' +
+      '<button class="lbIconBtn lbTrophyBtn" type="button" id="tripLbOpenBtn" aria-label="לכל שיאי הטיול" title="לכל שיאי הטיול">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button>' +
+      '<button class="lbIconBtn lbRefreshBtn" type="button" id="tripLbRefreshBtn" aria-label="רענון" title="רענון">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>' +
+      "</span></div>" +
+      '<p class="lbCaption">מדורג לפי שלבים שהושלמו, אחר כך פסילות שנשארו, ואז זמן קצר יותר.</p>' +
+      '<div class="tripLbCols" aria-hidden="true"><span class="cRank">מקום</span><span>שם</span>' +
+      '<span class="cStages">שלבים</span><span class="cDetail">פסילות וזמן</span></div>' +
+      '<ol class="lbList" id="lbListTripEnd"></ol>' +
+      '<p class="lbEmpty" id="lbEmptyTripEnd">טוען לידרבורד…</p>' +
+      "</section></div>";
     document.getElementById("tripAgainBtn").addEventListener("click", startTrip);
     document.getElementById("tripMenuBtn").addEventListener("click", closeTrip);
+    document.getElementById("tripLbOpenBtn").addEventListener("click", function(){
+      lbMode = "trip";
+      renderLeaderboard();
+      lbOverlay.classList.remove("hidden");
+    });
+    document.getElementById("tripLbRefreshBtn")
+      .addEventListener("click", loadLeaderboard);
+    document.getElementById("tripRetrySendBtn").addEventListener("click", function(){
+      result.sendFailed = false;
+      submitTripResult(result);
+    });
+    setTripSyncNote(result, result.noteText, result.noteCls);
+    renderLeaderboard();
+    submitTripResult(result);
   }
   function showStageIntro(){
     cancelParentSound();
     clearTripTimers();
     trip.finished = false;
+    trip.attemptActive = false;
     renderTripHead();
     var def = trip.order[trip.stage];
     var d = trip.stage + 1;
@@ -3486,6 +3802,13 @@
         ensureAudio(); sndPop();
         cancelParentSound();
         trip.finished = false;
+        /* Total play time for the trip records: only while a stage
+           is actually being played (retries included), never on the
+           intro/feedback screens; tripEvery skips hidden-tab time. */
+        trip.attemptActive = true;
+        tripEvery(200, function(){
+          if (trip && trip.attemptActive) trip.playMs += 200;
+        });
         def.play(d);
       });
   }
@@ -3496,6 +3819,7 @@
     clearTripTimers();
     trip = {
       stage: 0, done: 0, lives: 3, score: 0, finished: false,
+      playMs: 0, attemptActive: false, result: null,
       order: shuffleArr(TRIP_GAMES).slice(0, 8) /* 8 drawn, no repeats */
     };
     document.getElementById("startOverlay").classList.add("hidden");
@@ -3515,6 +3839,7 @@
     faceImg.src = FACE_BEFORE;
     nayaEl.classList.remove("caught");
     document.getElementById("startOverlay").classList.remove("hidden");
+    renderLeaderboard();
     loadLeaderboard();
   }
   document.getElementById("tripBtn").addEventListener("click", startTrip);
@@ -5683,7 +6008,7 @@
   };
   TRIP_GAMES.forEach(function(g){ g.joke = TRIP_JOKES[g.id] || ""; });
 
-  /* ---------- PWA (single file, version 3.21) ----------
+  /* ---------- PWA (single file, version 3.22) ----------
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
