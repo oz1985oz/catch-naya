@@ -2127,7 +2127,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.44</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.45</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2345,7 +2345,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.44</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.45</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2525,7 +2525,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.44";
+  var GAME_VERSION = "3.45";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -6199,137 +6199,216 @@
   function playMaze(d){
     var cols = d <= 2 ? 7 : d <= 5 ? 8 : 9;
     var rows = d <= 2 ? 5 : d <= 5 ? 6 : 7;
-    /* perfect maze by recursive backtracker */
-    var cells = [];
-    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++)
-      cells.push({ x: x, y: y, seen: false,
-        wall: { n: true, e: true, s: true, w: true } });
-    function at(cx, cy){
-      return (cx < 0 || cy < 0 || cx >= cols || cy >= rows)
-        ? null : cells[cy * cols + cx];
-    }
     var dirs = [
       { dx: 0, dy: -1, side: "n", opp: "s" },
       { dx: 1, dy: 0, side: "e", opp: "w" },
       { dx: 0, dy: 1, side: "s", opp: "n" },
       { dx: -1, dy: 0, side: "w", opp: "e" }
     ];
-    var stack = [cells[0]];
-    cells[0].seen = true;
-    while (stack.length) {
-      var cur = stack[stack.length - 1];
-      var opts = dirs.filter(function(dir){
-        var n = at(cur.x + dir.dx, cur.y + dir.dy);
-        return n && !n.seen;
-      });
-      if (!opts.length) { stack.pop(); continue; }
-      var dir = opts[Math.floor(Math.random() * opts.length)];
-      var nxt = at(cur.x + dir.dx, cur.y + dir.dy);
-      cur.wall[dir.side] = false;
-      nxt.wall[dir.opp] = false;
-      nxt.seen = true;
-      stack.push(nxt);
+    var cells, player, exit, pathLen, naya, trail;
+    var distFromPlayer, distFromExit;
+    function at(cx, cy){
+      return (cx < 0 || cy < 0 || cx >= cols || cy >= rows)
+        ? null : cells[cy * cols + cx];
     }
-    /* braid the maze: knock a wall out of most dead ends so there
-       is usually a loop to escape through. In a perfect maze a
-       dead end is a guaranteed head-on collision with Naya coming
-       up the only corridor behind you, with no move that saves
-       you; with loops, meeting her is your mistake, not the
-       maze's. The start and exit cells keep their shape. */
-    cells.forEach(function(c){
-      var open = dirs.filter(function(dir){ return !c.wall[dir.side]; });
-      if (open.length !== 1 || Math.random() < 0.3) return;
-      if ((c.x === 0 && c.y === rows - 1) ||
-          (c.x === cols - 1 && c.y === 0)) return;
-      var closed = dirs.filter(function(dir){
-        return c.wall[dir.side] && at(c.x + dir.dx, c.y + dir.dy);
-      });
-      if (!closed.length) return;
-      var knock = closed[Math.floor(Math.random() * closed.length)];
-      c.wall[knock.side] = false;
-      at(c.x + knock.dx, c.y + knock.dy).wall[knock.opp] = false;
-    });
-    var player = at(0, rows - 1);
-    var exit = at(cols - 1, 0);
+    function key(c){ return c.y * cols + c.x; }
     /* breadth-first distances through the open corridors */
     function bfsDist(from){
       var dist = {}, queue = [from];
-      dist[from.y * cols + from.x] = 0;
+      dist[key(from)] = 0;
       while (queue.length) {
         var cur = queue.shift();
-        var curDist = dist[cur.y * cols + cur.x];
+        var curDist = dist[key(cur)];
         dirs.forEach(function(dir){
           if (cur.wall[dir.side]) return;
           var n = at(cur.x + dir.dx, cur.y + dir.dy);
-          if (n && dist[n.y * cols + n.x] === undefined) {
-            dist[n.y * cols + n.x] = curDist + 1;
+          if (n && dist[key(n)] === undefined) {
+            dist[key(n)] = curDist + 1;
             queue.push(n);
           }
         });
       }
       return dist;
     }
-    var distFromPlayer = bfsDist(player);
-    var distFromExit = bfsDist(exit);
-    /* shortest path length, so the clock fits the maze that was
-       actually drawn instead of a fixed guess: a long draw gets
-       more time, a short draw does not get dead time */
-    var pathLen = distFromPlayer[exit.y * cols + exit.x] || (cols + rows);
-    /* Naya does NOT start on the hand's cell. She starts a few
-       corridors behind you, off your shortest route to the bottle
-       so she chases from behind instead of blocking you head-on,
-       and she only starts crawling after your first step, so you
-       get a moment to look at the maze. From then on she never
+    function onRoute(c){
+      return distFromPlayer[key(c)] + distFromExit[key(c)] === pathLen;
+    }
+    /* Naya must start behind you, never in your way. Her start
+       cell has to sit in a side pocket off your starting cells:
+       every corridor from her to the bottle leads back through
+       your start or your first step, so she is not on the way
+       to the bottle at all, not even on a longer way round, and
+       her crawl out of the pocket joins your route only behind
+       you. A random maze often has no such pocket a fair gap
+       behind you, and the old fallback then dropped her right
+       on the route ahead, blocking the corridor, so the maze
+       is redrawn until it has one. That takes a handful of
+       draws on a board this size and the player never sees it.
+       She only starts crawling after your first step, so you
+       get a moment to look at the maze; from then on she never
        stops: stand still and she keeps coming until she reaches
        the hand, a bit faster at every level. */
     var startGap = d <= 5 ? 6 : 5;
-    var nayaCandidates = cells.filter(function(c){
-      var dp = distFromPlayer[c.y * cols + c.x];
-      var de = distFromExit[c.y * cols + c.x];
-      return c !== player && c !== exit &&
-        dp >= startGap && dp <= startGap + 2 &&
-        dp + de > pathLen; /* not on the shortest route */
-    });
-    if (!nayaCandidates.length) {
-      nayaCandidates = cells.filter(function(c){
-        var dp = distFromPlayer[c.y * cols + c.x];
-        return c !== player && c !== exit && dp >= startGap - 1;
-      });
-    }
-    if (!nayaCandidates.length) nayaCandidates = [at(0, 0)];
-    nayaCandidates.sort(function(a, b){
-      var da = Math.abs(distFromPlayer[a.y * cols + a.x] - startGap);
-      var db = Math.abs(distFromPlayer[b.y * cols + b.x] - startGap);
-      if (da !== db) return da - db;
-      return distFromExit[b.y * cols + b.x] -
-        distFromExit[a.y * cols + a.x];
-    });
-    var naya = nayaCandidates[
-      Math.floor(Math.random() * Math.min(3, nayaCandidates.length))];
-    /* her trail starts at her own cell and runs through the
-       corridors to your start cell; every step you take extends
-       it, and she crawls along it behind you. Following your
-       trail (instead of beelining to you) means she can never
-       pop up in front of you head-on: the only way to meet her
-       is to backtrack into her or stand still and let her
-       close the starting gap. */
-    var trail = [naya];
-    (function(){
-      var cur = naya;
-      while (cur !== player) {
-        var curDist = distFromPlayer[cur.y * cols + cur.x];
-        var next = null;
-        dirs.forEach(function(dir){
-          if (cur.wall[dir.side]) return;
-          var nb = at(cur.x + dir.dx, cur.y + dir.dy);
-          if (nb && distFromPlayer[nb.y * cols + nb.x] === curDist - 1)
-            next = nb;
+    for (var attempt = 0; ; attempt++) {
+      /* perfect maze by recursive backtracker */
+      cells = [];
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++)
+        cells.push({ x: x, y: y, seen: false,
+          wall: { n: true, e: true, s: true, w: true } });
+      var stack = [cells[0]];
+      cells[0].seen = true;
+      while (stack.length) {
+        var cur = stack[stack.length - 1];
+        var opts = dirs.filter(function(dir){
+          var n = at(cur.x + dir.dx, cur.y + dir.dy);
+          return n && !n.seen;
         });
-        if (!next) break;
-        cur = next;
-        trail.push(cur);
+        if (!opts.length) { stack.pop(); continue; }
+        var dir = opts[Math.floor(Math.random() * opts.length)];
+        var nxt = at(cur.x + dir.dx, cur.y + dir.dy);
+        cur.wall[dir.side] = false;
+        nxt.wall[dir.opp] = false;
+        nxt.seen = true;
+        stack.push(nxt);
       }
-    })();
+      /* braid the maze: knock a wall out of most dead ends so there
+         is usually a loop to escape through. In a perfect maze a
+         dead end is a guaranteed head-on collision with Naya coming
+         up the only corridor behind you, with no move that saves
+         you; with loops, meeting her is your mistake, not the
+         maze's. The start and exit cells keep their shape. */
+      cells.forEach(function(c){
+        var open = dirs.filter(function(dir){ return !c.wall[dir.side]; });
+        if (open.length !== 1 || Math.random() < 0.3) return;
+        if ((c.x === 0 && c.y === rows - 1) ||
+            (c.x === cols - 1 && c.y === 0)) return;
+        var closed = dirs.filter(function(dir){
+          return c.wall[dir.side] && at(c.x + dir.dx, c.y + dir.dy);
+        });
+        if (!closed.length) return;
+        var knock = closed[Math.floor(Math.random() * closed.length)];
+        c.wall[knock.side] = false;
+        at(c.x + knock.dx, c.y + knock.dy).wall[knock.opp] = false;
+      });
+      player = at(0, rows - 1);
+      exit = at(cols - 1, 0);
+      distFromPlayer = bfsDist(player);
+      distFromExit = bfsDist(exit);
+      /* shortest path length, so the clock fits the maze that was
+         actually drawn instead of a fixed guess: a long draw gets
+         more time, a short draw does not get dead time */
+      pathLen = distFromPlayer[key(exit)] || (cols + rows);
+      /* every cell that can reach the bottle without passing
+         your start or your first step on the route; Naya's
+         pocket must lie outside this region, so no corridor
+         from her to the bottle avoids your starting cells */
+      var ahead = {}, aheadQueue = [exit];
+      ahead[key(exit)] = true;
+      while (aheadQueue.length) {
+        var acur = aheadQueue.shift();
+        dirs.forEach(function(dir){
+          if (acur.wall[dir.side]) return;
+          var n = at(acur.x + dir.dx, acur.y + dir.dy);
+          if (!n || ahead[key(n)]) return;
+          if (onRoute(n) && distFromPlayer[key(n)] <= 1) return;
+          ahead[key(n)] = true;
+          aheadQueue.push(n);
+        });
+      }
+      /* for each cell, the furthest point along your route,
+         counted in steps from your start, that a shortest crawl
+         from that cell to your start is forced to join the
+         route at; 0 or 1 means it joins behind you */
+      var joinAt = {};
+      joinAt[key(player)] = 0;
+      cells.slice().sort(function(a, b){
+        return distFromPlayer[key(a)] - distFromPlayer[key(b)];
+      }).forEach(function(c){
+        if (c === player) return;
+        var best = Infinity;
+        dirs.forEach(function(dir){
+          if (c.wall[dir.side]) return;
+          var n = at(c.x + dir.dx, c.y + dir.dy);
+          if (!n || distFromPlayer[key(n)] !== distFromPlayer[key(c)] - 1)
+            return;
+          var join = Math.max(onRoute(n) ? distFromPlayer[key(n)] : 0,
+            joinAt[key(n)]);
+          if (join < best) best = join;
+        });
+        joinAt[key(c)] = best;
+      });
+      var nayaCandidates = cells.filter(function(c){
+        var dp = distFromPlayer[key(c)];
+        return c !== player && c !== exit &&
+          dp >= startGap && dp <= startGap + 2 &&
+          !onRoute(c) && !ahead[key(c)] && joinAt[key(c)] <= 1;
+      });
+      var inPocket = nayaCandidates.length > 0;
+      if (!inPocket && attempt >= 400) {
+        /* unreachable in practice, since a pocket turns up
+           within a few draws; even then she stays off your
+           route and joins it as far behind you as this maze
+           allows, so she still cannot block the way */
+        nayaCandidates = cells.filter(function(c){
+          return c !== player && c !== exit &&
+            distFromPlayer[key(c)] >= 3 && !onRoute(c);
+        }).sort(function(a, b){
+          return joinAt[key(a)] - joinAt[key(b)] ||
+            Math.abs(distFromPlayer[key(a)] - startGap) -
+            Math.abs(distFromPlayer[key(b)] - startGap);
+        }).slice(0, 1);
+      }
+      if (!nayaCandidates.length && attempt >= 5000) {
+        /* a maze with no cell off the route at all; keep the
+           game moving with the cell furthest from your start */
+        nayaCandidates = cells.filter(function(c){
+          return c !== player && c !== exit;
+        }).sort(function(a, b){
+          return distFromPlayer[key(b)] - distFromPlayer[key(a)];
+        }).slice(0, 1);
+      }
+      if (!nayaCandidates.length) continue;
+      if (inPocket) {
+        nayaCandidates.sort(function(a, b){
+          var da = Math.abs(distFromPlayer[key(a)] - startGap);
+          var db = Math.abs(distFromPlayer[key(b)] - startGap);
+          if (da !== db) return da - db;
+          return distFromExit[key(b)] - distFromExit[key(a)];
+        });
+        naya = nayaCandidates[
+          Math.floor(Math.random() * Math.min(3, nayaCandidates.length))];
+      } else {
+        naya = nayaCandidates[0];
+      }
+      /* her trail starts at her own cell and runs through the
+         corridors to your start cell, joining your route only
+         at your start or your first step; every step you take
+         extends it, and she crawls along it behind you.
+         Following your trail (instead of beelining to you)
+         means she can never pop up in front of you head-on:
+         the only way to meet her is to backtrack into her,
+         wander into her pocket, or stand still and let her
+         close the starting gap. */
+      trail = [naya];
+      var tcur = naya;
+      while (tcur !== player) {
+        var tnext = null, tjoin = Infinity;
+        dirs.forEach(function(dir){
+          if (tcur.wall[dir.side]) return;
+          var nb = at(tcur.x + dir.dx, tcur.y + dir.dy);
+          if (!nb ||
+              distFromPlayer[key(nb)] !== distFromPlayer[key(tcur)] - 1)
+            return;
+          var join = Math.max(onRoute(nb) ? distFromPlayer[key(nb)] : 0,
+            joinAt[key(nb)]);
+          if (join < tjoin) { tjoin = join; tnext = nb; }
+        });
+        if (!tnext) break;
+        tcur = tnext;
+        trail.push(tcur);
+      }
+      break;
+    }
     var nayaIdx = 0;
     var chaseStarted = false;
     var chaseStartAt = 0;
