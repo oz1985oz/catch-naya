@@ -2127,7 +2127,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.43</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.44</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2345,7 +2345,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.43</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.44</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2525,7 +2525,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.43";
+  var GAME_VERSION = "3.44";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2609,7 +2609,7 @@
     if (navigator.share) {
       navigator.share({
         title: "תפסו את נאיה",
-        text: "בואו לשחק בתפסו את נאיה! תופסים אותה על השטיח, יוצאים לטיול של שמונה שלבים ומתחרים על השיאים.",
+        text: "משחקים עם נאיה. משחקים תופסת או יוצאים לטיול. בואו לשבור את השיא.",
         url: SHARE_URL
       }).catch(function(err){
         /* a cancelled share sheet is not a failure to fix */
