@@ -2116,7 +2116,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.40</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.41</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2334,7 +2334,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.40</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.41</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2514,7 +2514,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.40";
+  var GAME_VERSION = "3.41";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3598,10 +3598,12 @@
   }
 
   /* ---------- audio ---------- */
-  /* No spoken voice for now: the funny lines stay on screen as
-     text, and the sound is only short, subtle nonverbal blips.
-     Oz will record real voice clips later; playVoiceClip below is
-     the single hook they plug into. */
+  /* Short recorded Hebrew voice clips (v3.41) cheer the big
+     moments: game start, stage win or fail, trip end, a new
+     record and every few catches. Each clip rides on a little
+     synthesized brass sting, trumpets for happy moments and a
+     sad trombone for fails, like the exclamations in
+     "חדר וחצי". Small in-game sounds stay subtle blips. */
   var audioCtx = null, muted = false, masterGain = null, noiseBuffer = null;
   function ensureAudio(){
     if (!audioCtx) {
@@ -3653,29 +3655,168 @@
       tone(540, 310, 0.13, "triangle", 0.15, at);
     }
   }
-  /* ---------- future recorded voice clips ----------
-     Empty for now, so nothing is ever spoken. When Oz records
-     clips, map them here by kind and who, for example:
-       VOICE_CLIPS = { win: { mom: "assets/win-mom.mp3", ... },
-                       fail: { dad: "assets/fail-dad.mp3", ... } }
-     and play the file in playVoiceClip, returning true so the
-     fallback blip is skipped. Until then it always returns false
-     and the subtle blip below is all that plays. */
-  var VOICE_CLIPS = {};
-  function playVoiceClip(kind, who){
-    var byWho = VOICE_CLIPS[kind];
-    var src = byWho && (byWho[who] || byWho.any);
-    if (!src || muted || document.hidden) return false;
-    try {
-      var clip = new Audio(src);
-      clip.volume = 1;
-      clip.play();
-      return true;
-    } catch (e) { return false; }
+  /* ---------- recorded voice clips with brass accompaniment ----------
+     One folder of short clips per moment; a random clip plays
+     each time, never the same one twice in a row for that
+     moment. The instrument sting is synthesized here so the
+     voice files stay clean: a trumpet arpeggio into a soft
+     piano chord for happy moments, a descending trombone for
+     sad ones, always quieter than the voice itself. If a clip
+     cannot load (offline before it was ever fetched), the old
+     blip plays instead so the moment is never silent. */
+  var VOICE_CLIPS = {
+    catchStart: ["catch-start-yaalla", "catch-start-ani-ba",
+      "catch-start-mi-tofes", "catch-start-rutsu"],
+    tripStart: ["trip-start-bo-netze", "trip-start-yotsim",
+      "trip-start-muchana", "trip-start-shmone"],
+    caught: ["caught-tafasti", "caught-hine-hi", "caught-od-pam"],
+    stageWin: ["stage-win-yes", "stage-win-kol-hakavod",
+      "stage-win-mamshichim", "stage-win-merutza", "stage-win-od-shlav"],
+    stageFail: ["stage-fail-oy-lo", "stage-fail-psila",
+      "stage-fail-kimat", "stage-fail-barcha", "stage-fail-lo-nora"],
+    tripWin: ["trip-win-siyamnu", "trip-win-alufim",
+      "trip-win-kol-hashmone"],
+    tripLose: ["trip-lose-nigmar", "trip-lose-ayefa",
+      "trip-lose-bapaam"],
+    record: ["record-shi-chadash", "record-mi-yachol"]
+  };
+  var VOICE_MOOD = {
+    catchStart: "happy", tripStart: "happy", caught: "toot",
+    stageWin: "happy", stageFail: "sad",
+    tripWin: "big", tripLose: "sad", record: "big"
+  };
+  var voiceCache = {}, lastVoiceName = {}, voiceAudio = null,
+      voiceTimer = 0, voicesPreloaded = false;
+  function voiceClipEl(name){
+    var src = "assets/voices/" + name + ".mp3";
+    if (!voiceCache[src]) {
+      var el = new Audio(src);
+      el.preload = "auto";
+      voiceCache[src] = el;
+    }
+    return voiceCache[src];
   }
-  function cancelSpeech(){ /* no spoken voice to cancel */ }
-  /* Our own one and two word lines. They are shown as text only;
-     nothing reads them out loud. */
+  /* Fetch every clip once, staggered, after the first game
+     starts: from then on they play instantly and from the
+     browser cache even if the connection drops mid-game. */
+  function preloadVoices(){
+    if (voicesPreloaded) return;
+    voicesPreloaded = true;
+    var names = [];
+    Object.keys(VOICE_CLIPS).forEach(function(kind){
+      VOICE_CLIPS[kind].forEach(function(n){ names.push(n); });
+    });
+    names.forEach(function(name, i){
+      setTimeout(function(){ try { voiceClipEl(name).load(); } catch (e) {} },
+        i * 160);
+    });
+  }
+  /* One brass note: two slightly detuned saws through a lowpass,
+     so it reads as a trumpet or trombone rather than a synth. */
+  function brassNote(freq, delay, dur, vol, glideTo){
+    if (!audioCtx || muted) return;
+    var t = audioCtx.currentTime + delay;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 0.8;
+    filter.frequency.setValueAtTime(900, t);
+    filter.frequency.exponentialRampToValueAtTime(2400, t + 0.05);
+    filter.frequency.exponentialRampToValueAtTime(1300, t + dur);
+    var gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.035);
+    gain.gain.setValueAtTime(vol, t + Math.max(0.04, dur - 0.07));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    filter.connect(gain).connect(masterGain || audioCtx.destination);
+    [-4, 4].forEach(function(cents){
+      var osc = audioCtx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, t);
+      if (glideTo)
+        osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+      osc.detune.value = cents;
+      osc.connect(filter);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    });
+  }
+  /* A soft piano-ish chord that rings under the voice. */
+  function pianoChord(freqs, delay, dur, vol){
+    freqs.forEach(function(f){
+      tone(f, f, dur, "triangle", vol, delay);
+      tone(f * 2, f * 2, dur * 0.6, "sine", vol * 0.35, delay);
+    });
+  }
+  /* Plays the sting for the mood and returns how long to wait
+     before the voice joins in. */
+  function instrumentSting(mood){
+    if (mood === "sad") {
+      brassNote(392, 0, 0.2, 0.13, 370);
+      brassNote(349, 0.18, 0.2, 0.13, 330);
+      brassNote(311, 0.36, 0.42, 0.14, 233);
+      pianoChord([233, 294, 349], 0.4, 1.5, 0.045);
+      return 620;
+    }
+    if (mood === "toot") {
+      brassNote(784, 0, 0.13, 0.1);
+      brassNote(1046, 0.11, 0.2, 0.11);
+      return 190;
+    }
+    var big = mood === "big";
+    brassNote(523, 0, 0.16, 0.13);
+    brassNote(659, 0.11, 0.16, 0.13);
+    brassNote(784, 0.22, 0.2, 0.14);
+    if (big) {
+      brassNote(1046, 0.34, 0.34, 0.15);
+      brassNote(784, 0.52, 0.16, 0.11);
+      brassNote(1046, 0.64, 0.4, 0.14);
+    }
+    pianoChord([262, 330, 392, 523], big ? 0.36 : 0.24, 1.7, 0.05);
+    return big ? 780 : 360;
+  }
+  function voicePlaying(){
+    return !!(voiceAudio && !voiceAudio.ended && !voiceAudio.paused);
+  }
+  function playVoice(kind){
+    var names = VOICE_CLIPS[kind];
+    if (!names || muted || document.hidden) return false;
+    /* A catch cheer never talks over a bigger moment. */
+    if (kind === "caught" && (voicePlaying() || voiceTimer)) return false;
+    ensureAudio();
+    var name = names[Math.floor(Math.random() * names.length)];
+    if (name === lastVoiceName[kind] && names.length > 1)
+      name = names[(names.indexOf(name) + 1) % names.length];
+    lastVoiceName[kind] = name;
+    cancelSpeech();
+    var wait = instrumentSting(VOICE_MOOD[kind] || "happy");
+    voiceTimer = setTimeout(function(){
+      voiceTimer = 0;
+      if (muted || document.hidden) return;
+      var clip = voiceClipEl(name);
+      voiceAudio = clip;
+      try {
+        clip.currentTime = 0;
+        clip.volume = 1;
+        var p = clip.play();
+        if (p && p.catch) p.catch(function(){
+          blip(VOICE_MOOD[kind] === "sad" ? "fail" : "win");
+        });
+      } catch (e) {
+        blip(VOICE_MOOD[kind] === "sad" ? "fail" : "win");
+      }
+    }, wait);
+    return true;
+  }
+  function cancelSpeech(){
+    clearTimeout(voiceTimer);
+    voiceTimer = 0;
+    if (voiceAudio) {
+      try { voiceAudio.pause(); } catch (e) {}
+      voiceAudio = null;
+    }
+  }
+  /* Our own one and two word lines for the small moments,
+     shown as text with only a blip; the recorded clips above
+     cover the big moments. */
   var SHORT_WORDS = {
     win: ["יששש!", "וואו!", "אלופים!", "ככה בדיוק!", "ענק!", "חזק!"],
     fail: ["אוי לא!", "נו באמת!", "מה זה?!", "אוייי!", "חבל!", "די נו!"],
@@ -3692,11 +3833,10 @@
     lastShortWord = word;
     return word;
   }
-  /* Pick the line for the screen; sound is a recorded clip if one
-     exists someday, otherwise just a subtle blip. */
+  /* Pick the line for the screen with a subtle blip. */
   function shoutShort(kind, who, force, minGap){
     var word = pickShort(kind);
-    if (!playVoiceClip(kind, who)) blip(kind);
+    blip(kind);
     return word;
   }
   function sndPop(){ tone(520, 980, 0.1, "sine", 0.18); }
@@ -3764,9 +3904,10 @@
     clearTimeout(parentSoundTimer);
     cancelSpeech();
   }
-  /* Alternates mom and dad. The funny line stays on screen as
-     text; a beat later there is only a subtle blip, no voice. */
-  function parentShout(kind){
+  /* Alternates mom and dad for the on-screen line. The sound
+     is the recorded clip the caller plays; quiet skips the
+     fallback blip so the two never overlap. */
+  function parentShout(kind, quiet){
     var parent = lastParent === "mom" ? "dad"
       : lastParent === "dad" ? "mom"
       : (Math.random() < 0.5 ? "mom" : "dad");
@@ -3779,9 +3920,9 @@
     var label = (parent === "mom" ? "אמא " : "אבא ") +
       (kind === "win" ? "מעודד" + (parent === "mom" ? "ת" : "") : "צועק" + (parent === "mom" ? "ת" : ""));
     clearTimeout(parentSoundTimer);
-    parentSoundTimer = setTimeout(function(){
+    if (!quiet) parentSoundTimer = setTimeout(function(){
       if (muted || document.hidden) return;
-      if (!playVoiceClip(kind, parent)) blip(kind);
+      blip(kind);
     }, 320);
     return { label: label, line: line };
   }
@@ -4034,7 +4175,8 @@
     tripOverlay.classList.add("hidden");
     state = "playing";
     showBanner("תפסו את נאיה!", "היא כבר זוחלת...");
-    sndLevel();
+    preloadVoices();
+    playVoice("catchStart");
   }
   function endGame(){
     state = "over";
@@ -4045,10 +4187,11 @@
     burst(pos.x, pos.y, 90);
     burst(matW * 0.25, matH * 0.3, 40);
     burst(matW * 0.75, matH * 0.3, 40);
-    if (catches >= 8) { sndEnd(); sndLaugh(true, 0.35); sndApplause(0.4, true); parentShout("win"); }
-    else { sndCry(true); parentShout("fail"); }
     var priorBest = Math.max(best, knownBestFor(playerName));
     var isBest = score > priorBest && score > 0;
+    if (isBest) { playVoice("record"); sndApplause(1.2, true); parentShout("win", true); }
+    else if (catches >= 8) { playVoice("stageWin"); sndApplause(1.0, true); parentShout("win", true); }
+    else { playVoice("stageFail"); parentShout("fail", true); }
     best = Math.max(priorBest, score);
     rememberBest(playerName, best);
     document.getElementById("newBest").classList.toggle("show", isBest);
@@ -4133,14 +4276,18 @@
     vel.y = (escY / escLen) * escSpd;
     bubble(pos.x, pos.y - nayaSize * 0.62, GIGGLES[giggleIdx++ % GIGGLES.length], false);
     floatScore(x, y - 18, "+" + points, caughtAtMult >= 1.6);
-    sndPop(); sndGiggle();
+    sndPop();
+    /* A recorded cheer every sixth catch, never over another
+       clip; the other catches keep the little giggle blip. */
+    var cheered = catches % 6 === 0 && playVoice("caught");
+    if (!cheered) sndGiggle();
     if (navigator.vibrate) navigator.vibrate(35);
     var newLevel = Math.floor(catches / 4) + 1;
     if (newLevel > level) {
       level = newLevel;
       updateNayaSize();
       showBanner("שלב " + level + "!", LEVEL_LINES[(level - 2) % LEVEL_LINES.length]);
-      sndLevel();
+      if (!cheered) sndLevel();
       burst(pos.x, pos.y, 46);
     }
     updateHud(); updateCombo(now);
@@ -4674,8 +4821,9 @@
     trip.score += points;
     trip.done = trip.stage + 1;
     renderTripHead();
-    sndLevel(); sndLaugh(trip.stage >= 7, 0.3); sndApplause(0.35, trip.stage >= 7);
-    var cheer = parentShout("win");
+    playVoice("stageWin");
+    sndApplause(1.1, trip.stage >= 7);
+    var cheer = parentShout("win", true);
     if (navigator.vibrate) navigator.vibrate(40);
     var last = trip.stage >= 7;
     tripStageEl.innerHTML =
@@ -4704,8 +4852,8 @@
     clearTripTimers();
     trip.lives--;
     renderTripHead();
-    sndBoing(0, 0.09); sndCry(true);
-    var shout = parentShout("fail");
+    playVoice("stageFail");
+    var shout = parentShout("fail", true);
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     var out = trip.lives <= 0;
     tripStageEl.innerHTML =
@@ -4883,9 +5031,13 @@
     renderTripHead();
     setTripGoal("");
     setTripTimer(0, 0);
-    if (won) {
-      sndEnd(); sndLaugh(true, 0.3, true); sndApplause(0.4, true);
-      if (!trip.celebrated) { trip.celebrated = true; launchTripFireworks(); }
+    if (!trip.endVoicePlayed) {
+      trip.endVoicePlayed = true;
+      playVoice(won ? "tripWin" : "tripLose");
+      if (won) sndApplause(1.3, true);
+    }
+    if (won && !trip.celebrated) {
+      trip.celebrated = true; launchTripFireworks();
     }
     /* The result is captured once per trip, so re-showing this
        screen can never submit it twice. Play time counts only the
@@ -5071,8 +5223,11 @@
     document.getElementById("pauseOverlay").classList.add("hidden");
     tripOverlay.classList.remove("hidden");
     state = "trip";
-    sndLevel();
+    preloadVoices();
+    /* Intro first: it cancels leftover voice, so the trip-start
+       clip is played after it and survives. */
     showStageIntro();
+    playVoice("tripStart");
   }
   function closeTrip(){
     stopTripFireworks();
