@@ -2127,7 +2127,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.42</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.43</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2345,7 +2345,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.42</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.43</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2525,7 +2525,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.42";
+  var GAME_VERSION = "3.43";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3742,7 +3742,7 @@
     tripWin: "big", tripLose: "sad", record: "big"
   };
   var voiceCache = {}, lastVoiceName = {}, voiceAudio = null,
-      voiceTimer = 0, voicesPreloaded = false;
+      voiceTimer = 0, voiceSeq = 0, voicesPreloaded = false;
   function voiceClipEl(name){
     var src = "assets/voices/" + name + ".mp3";
     if (!voiceCache[src]) {
@@ -3752,21 +3752,44 @@
     }
     return voiceCache[src];
   }
-  /* Fetch every clip once, staggered, after the first game
-     starts: from then on they play instantly and from the
-     browser cache even if the connection drops mid-game. */
+  /* Fetch every clip once, staggered, starting at the first
+     touch or key press on the menu, so the start-of-game clip
+     is already here when a game begins instead of buffering
+     under the sting; from then on they play instantly and from
+     the browser cache even if the connection drops mid-game.
+     Start clips go first. A clip that is playing, queued to
+     play, already loaded or already on its way is never
+     load()ed again: load() resets the element, which used to
+     cut the trip-start clip off mid-word (v3.43), because its
+     preload slot fell after the voice had already begun.
+     While a voice is pending or playing the rest wait their
+     turn, so the clip being heard gets the connection. */
   function preloadVoices(){
     if (voicesPreloaded) return;
     voicesPreloaded = true;
     var names = [];
-    Object.keys(VOICE_CLIPS).forEach(function(kind){
-      VOICE_CLIPS[kind].forEach(function(n){ names.push(n); });
+    ["tripStart", "catchStart", "stageWin", "stageFail",
+     "caught", "tripWin", "tripLose", "record"].forEach(function(kind){
+      (VOICE_CLIPS[kind] || []).forEach(function(n){ names.push(n); });
     });
     names.forEach(function(name, i){
-      setTimeout(function(){ try { voiceClipEl(name).load(); } catch (e) {} },
-        i * 160);
+      var tries = 0;
+      (function attempt(){
+        setTimeout(function(){
+          var el = voiceClipEl(name);
+          if (el === voiceAudio || !el.paused ||
+              el.readyState >= 3 || el.networkState === 2) return;
+          if ((voiceTimer || voicePlaying()) && tries++ < 8) {
+            attempt();
+            return;
+          }
+          try { el.load(); } catch (e) {}
+        }, tries ? 900 : i * 160);
+      })();
     });
   }
+  document.addEventListener("pointerdown", preloadVoices, { once: true });
+  document.addEventListener("keydown", preloadVoices, { once: true });
   /* One brass note: two slightly detuned saws through a lowpass,
      so it reads as a trumpet or trombone rather than a synth. */
   function brassNote(freq, delay, dur, vol, glideTo){
@@ -3843,26 +3866,73 @@
       name = names[(names.indexOf(name) + 1) % names.length];
     lastVoiceName[kind] = name;
     cancelSpeech();
+    var seq = voiceSeq;
+    /* Claim the clip before the sting, not after it: fetching
+       starts at once, so the sting doubles as buffering time,
+       and preloadVoices can see this element is spoken for and
+       leave it alone instead of resetting it mid-word. */
+    var clip = voiceClipEl(name);
+    voiceAudio = clip;
+    if (clip.readyState === 0) { try { clip.load(); } catch (e) {} }
     var wait = instrumentSting(VOICE_MOOD[kind] || "happy");
     voiceTimer = setTimeout(function(){
       voiceTimer = 0;
-      if (muted || document.hidden) return;
-      var clip = voiceClipEl(name);
-      voiceAudio = clip;
+      if (seq !== voiceSeq) return;
+      if (muted || document.hidden) {
+        if (voiceAudio === clip) voiceAudio = null;
+        return;
+      }
+      startVoiceClip(kind, clip, seq);
+    }, wait);
+    return true;
+  }
+  /* Play only once the whole short clip is buffered, so a slow
+     connection delays the line a moment instead of stuttering
+     through it and swallowing the end. If buffering drags past
+     the cap, play what has arrived rather than holding the
+     moment hostage; a clip that fails falls back to the blip,
+     so the moment is never silent. */
+  function startVoiceClip(kind, clip, seq){
+    var done = false, giveUp = 0;
+    function stale(){
+      return seq !== voiceSeq || muted || document.hidden;
+    }
+    function cleanup(){
+      clip.removeEventListener("canplaythrough", ready);
+      clip.removeEventListener("error", failed);
+      clearTimeout(giveUp);
+    }
+    function ready(){
+      if (done) return;
+      done = true;
+      cleanup();
+      if (stale()) return;
       try {
         clip.currentTime = 0;
         clip.volume = 1;
         var p = clip.play();
         if (p && p.catch) p.catch(function(){
-          blip(VOICE_MOOD[kind] === "sad" ? "fail" : "win");
+          if (!stale()) blip(VOICE_MOOD[kind] === "sad" ? "fail" : "win");
         });
       } catch (e) {
         blip(VOICE_MOOD[kind] === "sad" ? "fail" : "win");
       }
-    }, wait);
-    return true;
+    }
+    function failed(){
+      if (done) return;
+      done = true;
+      cleanup();
+      if (!stale()) blip(VOICE_MOOD[kind] === "sad" ? "fail" : "win");
+    }
+    if (clip.error) { failed(); return; }
+    if (clip.readyState >= 4) { ready(); return; }
+    clip.addEventListener("canplaythrough", ready);
+    clip.addEventListener("error", failed);
+    giveUp = setTimeout(ready, 1600);
+    if (clip.readyState === 0) { try { clip.load(); } catch (e) {} }
   }
   function cancelSpeech(){
+    voiceSeq++;
     clearTimeout(voiceTimer);
     voiceTimer = 0;
     if (voiceAudio) {
