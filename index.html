@@ -1517,12 +1517,10 @@
     transition:transform .12s ease, opacity .15s ease, filter .15s ease;
   }
   #startOverlay .gameStart:active{transform:scale(.98);}
-  /* No name yet: only the play pill waits, dimmed. The game names
-     and explanations stay fully readable so the choice is clear
-     before a name is written. */
+  /* No name yet: only the play button waits. The game names and
+     explanations stay fully readable so the choice is clear before
+     a name is written. */
   #startOverlay .gameStart.noName{opacity:1; filter:none; box-shadow:none;}
-  #startOverlay .gameStart.noName .playPill{opacity:.45; filter:saturate(.3);
-    box-shadow:none;}
   /* The trip button keeps its old id, so its old quiet-door rules
      are reset here to the shared game card row. */
   #startOverlay #tripBtn.gameStart{min-height:0; margin:0; padding:2px;
@@ -1540,12 +1538,44 @@
     font-size:24px; line-height:1.15;}
   .gameDesc{display:block; margin-top:2px; font-size:14.5px; font-weight:600;
     line-height:1.35; color:var(--ink-soft);}
-  .playPill{flex:none; color:#fff; font-size:15px; font-weight:900;
-    padding:9px 16px; border-radius:99px;}
+  /* Play button (v3.28): it used to be a small floating pill that
+     turned grey and washed out while no name was written, so it
+     read as a dead tag rather than the way in. Now it stands as
+     tall as the game icon, squared off like it at the
+     other end so the two bookend the text, with a forward arrow
+     (pointing left, the RTL way onward) saying "tap to go".
+     Waiting for a name it stays in the game's own colour as an
+     outlined button on a light surface, and fills solid the
+     moment a name is written. */
+  .playPill{flex:none; align-self:center; height:52px; min-width:92px;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    color:#fff; font-size:15.5px; font-weight:900; line-height:1;
+    padding:0 12px; border-radius:16px; border:2px solid transparent;
+    transition:background .2s ease, color .2s ease, border-color .2s ease,
+      box-shadow .2s ease, transform .12s ease;}
+  .playPill svg{width:16px; height:16px; flex:none;}
   .classicCard .playPill{background:linear-gradient(135deg,var(--pink),var(--pink-deep));
     box-shadow:0 8px 18px rgba(232,62,114,.35), inset 0 -3px 0 rgba(0,0,0,.12);}
   .tripCard .playPill{background:linear-gradient(135deg,#2b8fc7,#1f9478);
     box-shadow:0 8px 18px rgba(31,148,120,.35), inset 0 -3px 0 rgba(0,0,0,.12);}
+  .classicCard .gameStart.noName .playPill{background:rgba(255,255,255,.62);
+    color:var(--pink-deep); border-color:rgba(232,62,114,.45); box-shadow:none;}
+  .tripCard .gameStart.noName .playPill{background:rgba(255,255,255,.62);
+    color:#177a63; border-color:rgba(31,148,120,.50); box-shadow:none;}
+  @media (hover:hover){
+    #startOverlay .gameStart:hover .playPill{transform:translateX(-2px);}
+  }
+  #startOverlay .gameStart:active .playPill{transform:scale(.96);}
+  @media (prefers-reduced-motion: reduce){
+    .playPill{transition:none;}
+    #startOverlay .gameStart:hover .playPill{transform:none;}
+  }
+  @media (prefers-color-scheme: dark){
+    .classicCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
+      color:#ff8fab; border-color:rgba(255,123,166,.55);}
+    .tripCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
+      color:#5fe3c0; border-color:rgba(62,198,167,.55);}
+  }
   .speedRow{display:flex; align-items:center; gap:10px;
     margin-top:10px; padding-top:10px;
     border-top:1.5px solid rgba(255,93,143,.25);}
@@ -1584,12 +1614,14 @@
     #startOverlay .nameInput{min-height:46px; margin-bottom:10px;}
     .gamePick{gap:9px;}
     .gameCard{padding:9px;}
-    #startOverlay .gameStart{gap:9px;}
+    #startOverlay .gameStart{gap:8px;}
     .gameIcon{width:44px; height:44px; border-radius:14px;}
     .gameIcon svg{width:24px; height:24px;}
-    .gameTitle{font-size:20.5px;}
-    .gameDesc{font-size:13.5px;}
-    .playPill{font-size:13.5px; padding:7px 12px;}
+    .gameTitle{font-size:18.5px; white-space:nowrap;}
+    .gameDesc{font-size:13px;}
+    .playPill{height:44px; min-width:84px; font-size:14.5px; padding:0 8px;
+      border-radius:14px; gap:4px;}
+    .playPill svg{width:15px; height:15px;}
     .speedRow,.tripDotsRow{margin-top:8px; padding-top:8px;}
     #startOverlay .speedRow .diffBtn{min-height:36px;}
     .tripDotsRow{min-height:45px;}
@@ -1836,7 +1868,7 @@
                 <span class="gameTitle">תופסים את נאיה</span>
                 <span class="gameDesc">יש 45 שניות לתפוס אותה</span>
               </span>
-              <span class="playPill">משחקים</span>
+              <span class="playPill">משחקים<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></span>
             </button>
             <div class="speedRow">
               <span class="speedLabel" id="speedLabel">מהירות</span>
@@ -1854,7 +1886,7 @@
                 <span class="gameTitle">בוא נצא לטיול</span>
                 <span class="gameDesc">שמונה שלבים, שלוש פסילות</span>
               </span>
-              <span class="playPill">משחקים</span>
+              <span class="playPill">משחקים<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></span>
             </button>
             <div class="tripDotsRow" aria-hidden="true">
               <span class="stageDots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
@@ -2075,7 +2107,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.27";
+  var GAME_VERSION = "3.28";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
