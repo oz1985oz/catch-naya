@@ -2104,7 +2104,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.36</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.37</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2322,7 +2322,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.36</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.37</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2502,7 +2502,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.36";
+  var GAME_VERSION = "3.37";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -4727,6 +4727,51 @@
         def.play(d);
       });
   }
+  /* Which stages a minigame may appear in (v3.37): a game can
+     carry stages: [first, last], both included; no stages means
+     any of the 8. The 8 games are drawn first, exactly as
+     before, so a restricted game shows up just as often and only
+     its placement is limited. Restricted games are seated first,
+     narrowest window first, each on a random free stage inside
+     its window, so they land evenly across the window instead of
+     piling onto its last stage; the rest fill the gaps shuffled.
+     A seating that collides is retried, and a drawn set that
+     cannot be seated at all (possible once more games get
+     windows) is redrawn. */
+  function placeTripStages(games){
+    var restricted = games.filter(function(g){ return g.stages; })
+      .sort(function(a, b){
+        return (a.stages[1] - a.stages[0]) - (b.stages[1] - b.stages[0]);
+      });
+    var rest = games.filter(function(g){ return !g.stages; });
+    for (var attempt = 0; attempt < 80; attempt++) {
+      var order = [null, null, null, null, null, null, null, null];
+      var ok = true;
+      for (var i = 0; i < restricted.length && ok; i++) {
+        var g = restricted[i], free = [];
+        for (var s = g.stages[0]; s <= g.stages[1]; s++)
+          if (!order[s - 1]) free.push(s);
+        if (!free.length) ok = false;
+        else order[free[Math.floor(Math.random() * free.length)] - 1] = g;
+      }
+      if (!ok) continue;
+      var shuffled = shuffleArr(rest), r = 0;
+      for (var k = 0; k < 8; k++)
+        if (!order[k]) order[k] = shuffled[r++];
+      return order;
+    }
+    return null;
+  }
+  function drawTripOrder(){
+    for (var attempt = 0; attempt < 60; attempt++) {
+      var order = placeTripStages(shuffleArr(TRIP_GAMES).slice(0, 8));
+      if (order) return order;
+    }
+    /* Unreachable with the current windows; keeps a trip
+       startable no matter how windows are divided later. */
+    return placeTripStages(shuffleArr(TRIP_GAMES).slice(0, 8)) ||
+      shuffleArr(TRIP_GAMES).slice(0, 8);
+  }
   function startTrip(){
     stopTripFireworks();
     cancelParentSound();
@@ -4736,7 +4781,7 @@
     trip = {
       stage: 0, done: 0, lives: 3, score: 0, finished: false,
       playMs: 0, attemptActive: false, result: null,
-      order: shuffleArr(TRIP_GAMES).slice(0, 8) /* 8 drawn, no repeats */
+      order: drawTripOrder() /* 8 drawn, no repeats, windows kept */
     };
     document.getElementById("startOverlay").classList.add("hidden");
     document.getElementById("endOverlay").classList.add("hidden");
@@ -6877,7 +6922,7 @@
           " זוגות</b> ב<b>" + (3 + pairs * 2 - Math.ceil(d / 2)) +
           " שניות</b> בלבד. טעות שנייה ומפסידים.";
       }, play: playMemory },
-    { id: "whack", icon: "hammer", title: "פטיש העכברים",
+    { id: "whack", icon: "hammer", title: "פטיש העכברים", stages: [3, 6],
       desc: function(d){
         return "יש לכם <b>15 שניות</b> להכות בפטיש בראש של <b>" + (9 + d) +
           " עכברים</b> מתוך 9 החורים. חבטה בחור ריק היא טעות, ושתי טעויות " +
@@ -6937,7 +6982,7 @@
           "ובלונים מסתובבים רק בדיוק כשהלב מופיע עליהם. בועה בצבע " +
           "אחר אחת ומפסידים מיד, ושתי טעויות אחרות גם מפסידות!";
       }, play: playPinkBubbles },
-    { id: "clap", icon: "hand", title: "מחיאות כפיים",
+    { id: "clap", icon: "hand", title: "מחיאות כפיים", stages: [3, 6],
       desc: function(d){
         return "נאיה מוחאת קצב של <b>" + (4 + Math.ceil(d / 2)) +
           " מחיאות</b>. הקשיבו וחזרו עליו בדיוק באותו קצב. טעות ראשונה מוסיפה זמן לניסיון שני, ושתי טעויות ומפסידים!";
@@ -6953,7 +6998,7 @@
           "והסל <b>קטן אחרי כל מוצץ</b>. מוצץ שנופל לרצפה או גרב " +
           "בסל הם טעות, ושתי טעויות מפסידות!";
       }, play: playPacifiers },
-    { id: "jump", icon: "star", title: "נאיה קופצת",
+    { id: "jump", icon: "star", title: "נאיה קופצת", stages: [1, 3],
       desc: function(d){
         return "נאיה רצה וקופצת! לחצו כדי לקפוץ מעל <b>" +
           (5 + Math.ceil(d / 2)) +
@@ -7141,6 +7186,9 @@
     version: function(){ return GAME_VERSION; },
     tapLockUntil: function(){ return tapLock.until; },
     startTrip: startTrip,
+    drawTripOrder: function(){
+      return drawTripOrder().map(function(g){ return g.id; });
+    },
     trip: function(){ return trip ? { stage: trip.stage, done: trip.done,
       lives: trip.lives, score: trip.score,
       order: trip.order.map(function(g){ return g.id; }) } : null; }
