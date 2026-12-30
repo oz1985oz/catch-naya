@@ -1593,7 +1593,7 @@
      always clear whose records are showing. */
   #startOverlay .lbHead{gap:10px;}
   .startLbTabs{flex:1; margin:0;}
-  .startLbTabs .lbTab{min-height:36px; font-size:13.5px; padding-inline:4px;}
+  .startLbTabs .lbTab{min-height:36px; font-size:15px; padding-inline:4px;}
   #startOverlay .lbAllBtn{flex:none; white-space:nowrap; font-size:14px;}
   .lbTab[data-lb-mode="trip"].sel{
     background:linear-gradient(135deg,#2b8fc7,#1f9478);
@@ -1893,7 +1893,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.31</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.32</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2079,8 +2079,8 @@
         <section class="lbPanel" aria-label="שיאים">
           <div class="lbHead">
             <div class="lbTabs startLbTabs" role="tablist" aria-label="שיאים לפי משחק">
-              <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-mode="classic">תופסים את נאיה</button>
-              <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-mode="trip">בוא נצא לטיול</button>
+              <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-mode="classic">תופסת</button>
+              <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-mode="trip">טיול</button>
             </div>
             <button class="lbAllBtn" type="button" data-lb-open="start">לכל השיאים</button>
           </div>
@@ -2110,7 +2110,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.31</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.32</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2159,8 +2159,8 @@
             <button class="lbIconBtn lbRefreshBtn" type="button" data-lb-refresh aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
           </div>
           <div class="lbTabs lbModeTabs" role="tablist" aria-label="בחירת סוג שיאים">
-            <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-mode="classic">תופסים את נאיה</button>
-            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-mode="trip">שיאי טיול</button>
+            <button class="lbTab sel" type="button" role="tab" aria-selected="true" data-lb-mode="classic">תופסת</button>
+            <button class="lbTab" type="button" role="tab" aria-selected="false" data-lb-mode="trip">טיול</button>
           </div>
           <p class="lbCaption" id="fullLbCaption" hidden>מדורג לפי שלבים שהושלמו, אחר כך פסילות שנשארו, ואז זמן קצר יותר.</p>
           <div class="lbTabs" id="lbSpeedTabs" role="tablist" aria-label="סינון שיאים לפי מהירות">
@@ -2290,7 +2290,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.31";
+  var GAME_VERSION = "3.32";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
