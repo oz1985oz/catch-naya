@@ -44,8 +44,8 @@
       --bg2:#331a30;
       --ink:#ffe9f1;
       --ink-soft:#d9a8bf;
-      --card:rgba(58,32,54,.85);
-      --card-border:rgba(255,255,255,.14);
+      --card:rgba(64,36,60,.94);
+      --card-border:rgba(255,255,255,.16);
       --tile0:#5b2f47; --tile1:#274d40; --tile2:#27455e; --tile3:#5e4a26;
       --tile-line:rgba(255,255,255,.12);
       --rug:rgba(255,255,255,.08);
@@ -1538,22 +1538,20 @@
     font-size:24px; line-height:1.15;}
   .gameDesc{display:block; margin-top:2px; font-size:14.5px; font-weight:600;
     line-height:1.35; color:var(--ink-soft);}
-  /* Play button (v3.28): it used to be a small floating pill that
-     turned grey and washed out while no name was written, so it
-     read as a dead tag rather than the way in. Now it stands as
-     tall as the game icon, squared off like it at the
-     other end so the two bookend the text, with a forward arrow
-     (pointing left, the RTL way onward) saying "tap to go".
-     Waiting for a name it stays in the game's own colour as an
-     outlined button on a light surface, and fills solid the
-     moment a name is written. */
-  .playPill{flex:none; align-self:center; height:52px; min-width:92px;
-    display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    color:#fff; font-size:15.5px; font-weight:900; line-height:1;
+  /* Play button (v3.28, arrow removed v3.30): it used to be a
+     small floating pill that turned grey and washed out while no
+     name was written, so it read as a dead tag rather than the
+     way in. Now it stands as tall as the game icon, squared off
+     like it at the other end so the two bookend the text, and
+     the word alone carries it. Waiting for a name it stays in
+     the game's own colour as an outlined button on a light
+     surface, and fills solid the moment a name is written. */
+  .playPill{flex:none; align-self:center; height:52px; min-width:76px;
+    display:inline-flex; align-items:center; justify-content:center;
+    color:#fff; font-size:16.5px; font-weight:900; line-height:1;
     padding:0 12px; border-radius:16px; border:2px solid transparent;
     transition:background .2s ease, color .2s ease, border-color .2s ease,
       box-shadow .2s ease, transform .12s ease;}
-  .playPill svg{width:16px; height:16px; flex:none;}
   .classicCard .playPill{background:linear-gradient(135deg,var(--pink),var(--pink-deep));
     box-shadow:0 8px 18px rgba(232,62,114,.35), inset 0 -3px 0 rgba(0,0,0,.12);}
   .tripCard .playPill{background:linear-gradient(135deg,#2b8fc7,#1f9478);
@@ -1562,13 +1560,9 @@
     color:var(--pink-deep); border-color:rgba(232,62,114,.45); box-shadow:none;}
   .tripCard .gameStart.noName .playPill{background:rgba(255,255,255,.62);
     color:#177a63; border-color:rgba(31,148,120,.50); box-shadow:none;}
-  @media (hover:hover){
-    #startOverlay .gameStart:hover .playPill{transform:translateX(-2px);}
-  }
   #startOverlay .gameStart:active .playPill{transform:scale(.96);}
   @media (prefers-reduced-motion: reduce){
     .playPill{transition:none;}
-    #startOverlay .gameStart:hover .playPill{transform:none;}
   }
   @media (prefers-color-scheme: dark){
     .classicCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
@@ -1619,9 +1613,8 @@
     .gameIcon svg{width:24px; height:24px;}
     .gameTitle{font-size:18.5px; white-space:nowrap;}
     .gameDesc{font-size:13px;}
-    .playPill{height:44px; min-width:84px; font-size:14.5px; padding:0 8px;
-      border-radius:14px; gap:4px;}
-    .playPill svg{width:15px; height:15px;}
+    .playPill{height:44px; min-width:70px; font-size:15.5px; padding:0 8px;
+      border-radius:14px;}
     .speedRow,.tripDotsRow{margin-top:8px; padding-top:8px;}
     #startOverlay .speedRow .diffBtn{min-height:36px;}
     .tripDotsRow{min-height:45px;}
@@ -1705,12 +1698,106 @@
   @media (max-width:560px){
     #howtoOverlay .card{padding:18px 18px 16px;}
   }
+
+  /* ---------- Dark mode, full designer pass (v3.30) ----------
+     Audited screen by screen: main menu, popups, HUD, mat, end
+     screen and every trip stage. The plum palette and the
+     original game colours stay; what changes is that every
+     accent carrying text steps up to its night shade (deep pink
+     on a dark card was under 4:1, the trip joke barely 2:1),
+     light washes that glowed on dark surfaces calm down, and
+     quiet tracks and dots get just enough light to be seen.
+     This block sits last so it wins over earlier rules. */
+  @media (prefers-color-scheme: dark){
+    /* Text accents in their night shades, everywhere they appear */
+    .nameHint,.lbTitle,.statsGrid .num,.tripTitle,.tripPrompt,
+    #tripStagePill,#tripScorePill b,.lbTripStages,
+    .lbTripDetail .heart{color:#ff8fab;}
+    #tripTimerNum,.parentLine b{color:#8fcdf5;}
+    #timerWrap.low #timerNum,#tripTimerNum.low{color:#ff7b7b;}
+    #syncNote.warn,#tripSyncNote.warn{color:#ffb340;}
+    .balanceWind.show{color:#8fcdf5;}
+    /* The joke bubble: light pink words on a calmer sun wash */
+    .tripJoke{color:#ffb3c9; background:rgba(255,179,64,.16);
+      border-color:rgba(255,179,64,.45);}
+    .tripJoke::after{border-inline-end-color:rgba(255,179,64,.45);
+      border-bottom-color:rgba(255,179,64,.45);}
+    /* Medal rows: a tint, not a slab, so names stay readable */
+    .lbRow.r1{background:rgba(255,209,102,.18);}
+    .lbRow.r2{background:rgba(180,195,212,.16);}
+    .lbRow.r3{background:rgba(222,152,102,.17);}
+    .lbRow.me{background:rgba(255,179,64,.20);}
+    .lbRank{background:rgba(255,120,165,.20);}
+    /* On the mat: floating score, ripples and the taunt bubble
+       were tuned for pale tiles and sank into the dark ones */
+    .floatScore{color:#ff8fab;
+      text-shadow:0 2px 0 rgba(36,18,36,.85), 0 4px 14px rgba(255,93,143,.45);}
+    .floatScore.gold{color:#ffb340;}
+    .ripple{border-color:rgba(255,143,171,.75);}
+    .tapLockRing{border-color:rgba(255,143,171,.65);
+      background:rgba(255,255,255,.06);}
+    .bubble.taunt{box-shadow:0 8px 22px rgba(0,0,0,.5),
+      inset 0 0 0 1.5px rgba(255,143,171,.45);}
+    #naya .groundShadow{
+      background:radial-gradient(closest-side, rgba(0,0,0,.5), transparent 72%);}
+    /* Photo rings soften a touch against the night */
+    .card .heroFace,.tripHero,#naya .face,.tripCellBtn .cellFace,
+    .whackCritter .cellFace,.reactNaya,.diaperNaya img,
+    .balanceNaya img,.jumpNaya img,.mazeNaya img,.sleepFace{
+      border-color:rgba(255,233,241,.92);}
+    /* Quiet tracks, dots and spent lives: visible, not glowing */
+    .tripDot{background:rgba(255,255,255,.14);}
+    .tripLives .lifeHeart.lost{opacity:.38;}
+    .escapeBar,.bottleFillBar{background:rgba(255,255,255,.14);}
+    .diaperStepDot{background:rgba(255,255,255,.10);}
+    .reactMark{background:rgba(255,255,255,.12); color:var(--ink-soft);}
+    .reactMark.ok{background:var(--mint); color:#fff;}
+    .reactMark.no{background:#ff6b6b; color:#fff;}
+    .clapDots span{background:rgba(255,255,255,.08);}
+    .howtoTrip .miniDot{opacity:.85;}
+    .howtoTrip{border-top-color:rgba(255,123,166,.28);}
+    #startOverlay .lbPanel{border-top-color:rgba(255,123,166,.28);}
+    .popupClose{background:rgba(255,120,165,.18); color:#ffb3c9;}
+    /* Trip arenas: the white daylight wash becomes moonlight */
+    .tripArena{background:
+      radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.13), transparent 60%),
+      linear-gradient(180deg, var(--tile2), var(--tile0));}
+    .towerArena{background:
+      radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.13), transparent 60%),
+      linear-gradient(180deg, var(--tile2), var(--tile1));}
+    .diaperScene,.clapScene,.balanceStage{
+      box-shadow:inset 0 -7px 14px rgba(0,0,0,.22),
+        inset 0 4px 10px rgba(255,255,255,.08);}
+    .diaperScene{background:
+      radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.13), transparent 62%),
+      linear-gradient(170deg, var(--tile3), var(--tile0));}
+    .clapScene{background:
+      radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.13), transparent 62%),
+      linear-gradient(170deg, var(--tile0), var(--tile3));}
+    .balanceStage{background:
+      radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.13), transparent 62%),
+      linear-gradient(180deg, var(--tile3), var(--tile0));}
+    .arenaHint{color:#e8c3d4; text-shadow:0 1px 6px rgba(0,0,0,.55);}
+    .tripCellBtn{box-shadow:inset 0 -5px 12px rgba(0,0,0,.20),
+      inset 0 3px 8px rgba(255,255,255,.09);}
+    .whackHole{box-shadow:inset 0 -7px 14px rgba(0,0,0,.24),
+      inset 0 4px 10px rgba(255,255,255,.10);}
+    .reactTrack{box-shadow:inset 0 -7px 14px rgba(0,0,0,.22),
+      inset 0 4px 10px rgba(255,255,255,.09);}
+    .mazeBoard{box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),
+      inset 0 -8px 18px rgba(0,0,0,.28), 0 14px 32px rgba(0,0,0,.4);}
+    /* The bottle meter was a pastel slab; at night it is tiles */
+    .bottleMeter{background:linear-gradient(90deg,var(--tile0),var(--tile3),var(--tile2));
+      box-shadow:inset 0 3px 8px rgba(0,0,0,.35);}
+    .jumpCloud{background:rgba(255,255,255,.32);}
+    .jumpGround{box-shadow:inset 0 5px 0 rgba(255,255,255,.18);}
+  }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.27</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.30</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -1868,7 +1955,7 @@
                 <span class="gameTitle">תופסים את נאיה</span>
                 <span class="gameDesc">יש 45 שניות לתפוס אותה</span>
               </span>
-              <span class="playPill">התחל<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></span>
+              <span class="playPill">התחל</span>
             </button>
             <div class="speedRow">
               <span class="speedLabel" id="speedLabel">מהירות</span>
@@ -1886,7 +1973,7 @@
                 <span class="gameTitle">בוא נצא לטיול</span>
                 <span class="gameDesc">שמונה שלבים, שלוש פסילות</span>
               </span>
-              <span class="playPill">התחל<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></span>
+              <span class="playPill">התחל</span>
             </button>
             <div class="tripDotsRow" aria-hidden="true">
               <span class="stageDots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
@@ -1927,7 +2014,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.22</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.30</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2107,7 +2194,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.29";
+  var GAME_VERSION = "3.30";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
