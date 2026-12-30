@@ -123,9 +123,20 @@
   #themeBtn:active{transform:scale(.94);}
   #themeBtn svg{width:16px; height:16px; flex:none; color:var(--sun);}
   :where(:root[data-theme="dark"]) #themeBtn svg{color:#ffd166;}
+  /* Share sits at the far end of the top row, next to install
+     when that shows; the auto margin on it pushes both over. */
+  #shareBtn{
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    margin-inline-start:auto;
+    font-family:inherit; font-size:13.5px; font-weight:900;
+    color:var(--pink-deep); background:var(--card);
+    border:1.5px solid var(--card-border); border-radius:99px;
+    padding:4px 13px; box-shadow:var(--shadow); min-height:30px;
+  }
+  #shareBtn:active{transform:scale(.94);}
+  #shareBtn svg{width:16px; height:16px; flex:none;}
   #installBtn{
     display:none; align-items:center; gap:6px; cursor:pointer;
-    margin-inline-start:auto;
     font-family:inherit; font-size:13.5px; font-weight:900; color:#fff;
     background:linear-gradient(135deg,var(--pink),var(--pink-deep));
     border:0; border-radius:99px; padding:5px 14px;
@@ -2116,7 +2127,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.41</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.42</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2334,7 +2345,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.41</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.42</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2514,7 +2525,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.41";
+  var GAME_VERSION = "3.42";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2561,6 +2572,51 @@
       if (!themeChosen) applyTheme(e.matches ? "dark" : "light", false);
     });
   }
+
+  /* ---------- Share button (top row) ----------
+     Always shares the public family link, never whatever address
+     this copy happens to be opened from, so the link works for
+     whoever receives it. Native share sheet where there is one,
+     otherwise the link is copied and the button says so. */
+  var SHARE_URL = "https://oz1985oz.github.io/catch-naya/";
+  var shareBtn = document.getElementById("shareBtn");
+  var shareBtnText = document.getElementById("shareBtnText");
+  var shareResetTimer = null;
+  function shareCopied(){
+    shareBtnText.textContent = "הקישור הועתק!";
+    clearTimeout(shareResetTimer);
+    shareResetTimer = setTimeout(function(){
+      shareBtnText.textContent = "שיתוף";
+    }, 2000);
+  }
+  function copyShareLink(){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SHARE_URL).then(shareCopied,
+        function(){ legacyCopyShareLink(); });
+    } else legacyCopyShareLink();
+  }
+  function legacyCopyShareLink(){
+    var ta = document.createElement("textarea");
+    ta.value = SHARE_URL;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { if (document.execCommand("copy")) shareCopied(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  shareBtn.addEventListener("click", function(){
+    if (navigator.share) {
+      navigator.share({
+        title: "תפסו את נאיה",
+        text: "בואו לשחק בתפסו את נאיה! תופסים אותה על השטיח, יוצאים לטיול של שמונה שלבים ומתחרים על השיאים.",
+        url: SHARE_URL
+      }).catch(function(err){
+        /* a cancelled share sheet is not a failure to fix */
+        if (!err || err.name !== "AbortError") copyShareLink();
+      });
+    } else copyShareLink();
+  });
 
   /* ---------- Leaderboard (private sheet, like Sofia) ----------
      The sheet itself is private and its id never appears in the game.
@@ -5583,6 +5639,12 @@
     var seq = [];
     for (var i = 0; i < len; i++) seq.push(Math.floor(Math.random() * 4));
     var inputAt = 0, mistakes = 0, listening = false;
+    /* At level 8 the clock is 10 seconds and one playback alone
+       takes about 3.8 of them, so a replay after a mistake can
+       never really fit: the second chance was an illusion the
+       timer always cut short. The last stage is honest instead,
+       one wrong note ends it, and the intro card says so. */
+    var maxMistakes = d >= 8 ? 1 : 2;
     tripStageEl.innerHTML =
       '<p class="tripPrompt" id="simonPrompt">הקשיבו לצעצועים<small>הם ישמיעו רצף, ואז תחזרו עליו</small></p>' +
       '<div class="tripGrid simonGrid">' +
@@ -5597,7 +5659,8 @@
     var timer = startTripTimer(16 - d * 0.75, function(){
       stageFail("המנגינה של הצעצועים התבלבלה. נאיה מזמזמת ומנסים שוב.");
     });
-    setTripGoal("חזרו על רצף של " + len + " צעצועים");
+    setTripGoal("חזרו על רצף של " + len + " צעצועים" +
+      (maxMistakes === 1 ? " · טעות אחת ומפסידים" : ""));
     function lightPad(idx, ms){
       padEls[idx].classList.add("lit");
       tone(notes[idx], notes[idx], 0.24, "triangle", 0.18);
@@ -5637,8 +5700,10 @@
         } else {
           mistakes++;
           sndMiss();
-          if (mistakes >= 2) {
-            stageFail("שני צלילים לא נכונים והמנגינה התפרקה. הצעצועים מתחילים מחדש.");
+          if (mistakes >= maxMistakes) {
+            stageFail(maxMistakes === 1
+              ? "צליל אחד לא נכון בשלב האחרון והמנגינה התפרקה. הצעצועים מתחילים מחדש."
+              : "שני צלילים לא נכונים והמנגינה התפרקה. הצעצועים מתחילים מחדש.");
             return;
           }
           /* lock input until the replay starts, so taps during the
@@ -7393,7 +7458,9 @@
     { id: "simon", icon: "rattle", title: "מנגינת הצעצועים",
       desc: function(d){
         return "הצעצועים מנגנים רצף של <b>" + (3 + Math.ceil(d / 2)) +
-          " צלילים</b>. הקשיבו וחזרו עליו בדיוק. שתי טעויות ומפסידים.";
+          " צלילים</b>. הקשיבו וחזרו עליו בדיוק. " +
+          (d >= 8 ? "<b>טעות אחת ומפסידים!</b>"
+                  : "שתי טעויות ומפסידים.");
       }, play: playSimon },
     { id: "catch", icon: "basket", title: "סל הצעצועים",
       desc: function(d){
