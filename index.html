@@ -1310,7 +1310,10 @@
   .jumpGround{position:absolute; left:0; right:0; bottom:0; height:44px;
     background:linear-gradient(180deg,#8fd18a,#63b96b);
     box-shadow:inset 0 5px 0 rgba(255,255,255,.45);}
-  .jumpNaya{position:absolute; left:14%; bottom:40px; width:76px; z-index:3;
+  /* Naya waits at the very start of the track (the left edge the
+     toys run toward), so every toy is visible for its whole
+     crossing and the jump itself can stay short and snappy */
+  .jumpNaya{position:absolute; left:5%; bottom:40px; width:76px; z-index:3;
     text-align:center; will-change:transform;}
   .jumpNaya img{width:72px; height:72px; border-radius:50%; object-fit:cover;
     border:4px solid #fff; box-shadow:0 8px 18px rgba(120,40,80,.35);
@@ -2101,7 +2104,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.35</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.36</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2319,7 +2322,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.35</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.36</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2499,7 +2502,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.35";
+  var GAME_VERSION = "3.36";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -6547,22 +6550,24 @@
   }
 
   /* ----- stage: Naya jumps over the toys -----
-     Rebalanced after real play showed most attempts failing here
-     at every level. The old numbers asked for 7 to 14 perfect
-     jumps in a row, one hit and out, with a timing window of
-     roughly 240 to 340ms per toy on a phone and taps swallowed
-     while airborne, so even level 1 was close to a coin flip.
-     Now: 6 to 9 toys, a longer and higher jump, lower toys, a
-     more forgiving hitbox and a buffered tap before landing.
-     The window a tap can land in is about 450 to 520ms at level
-     1 narrowing to about 390 to 460ms at level 8 on a phone
-     width arena, the toys still arrive faster and closer
-     together as the level rises, and one hit still ends it. */
+     Naya stands at the start of the track, at the left edge, so
+     each toy crosses almost the whole arena before it reaches
+     her: about 2.4 seconds of warning at level 1, 1.4 at level
+     8. That long look is what lets the jump itself be short.
+     The cadence is the level: as d rises the toys run faster,
+     arrive closer together, and the jump gets quicker and a
+     touch lower, so the rhythm tightens on every axis at once.
+     Air time falls from about 0.84s at level 1 to 0.66s at
+     level 8 (it used to float for a full second), the gap
+     between toys from about 1.5s to about 1.0s, and even the
+     shortest jittered gap still leaves her grounded for a beat
+     between jumps. Lower toys and a forgiving hitbox keep the
+     tap window fair despite the shorter jump: roughly 430ms
+     against the tallest toy at level 1, 360ms at level 8, on a
+     phone width arena. One hit still ends it. */
   function playJump(d){
     var need = 5 + Math.ceil(d / 2), passed = 0, spawned = 0;
-    /* toys cross from the edge to Naya in about 2.1 seconds at
-       level 1 down to 1.4 at level 8 */
-    var speed = 0.40 + d * 0.033; /* arena widths per second */
+    var speed = 0.36 + d * 0.037; /* arena widths per second */
     var jumpY = 0, vy = 0, airborne = false, bufferedAt = 0;
     var obstacles = [];
     setTripGoal("קפצו מעל הצעצועים: 0 מתוך " + need);
@@ -6586,15 +6591,21 @@
        air time and shrinks only the height. */
     var jumpScale = Math.min(1, Math.max(0.55,
       (arena.clientHeight || 360) / 360));
-    var launchVy = (740 + d * 7) * jumpScale;
-    var gravity = (1430 + d * 58) * jumpScale;
+    /* the jump is described by the two numbers that matter, how
+       long she is up and how high she gets, and both shrink as
+       the level rises; launch speed and gravity follow from
+       them (peak = vy^2 / 2g, air time = 2vy / g) */
+    var airTime = 0.866 - d * 0.026; /* 0.84s at level 1, 0.66s at 8 */
+    var peak = (181 - d * 3) * jumpScale; /* 178px down to 157px */
+    var launchVy = 4 * peak / airTime;
+    var gravity = 8 * peak / (airTime * airTime);
     /* the clock is sized to the run itself: the last toy needed
        spawns at the slowest jitter, crosses the arena and passes,
        plus a breath. No dead seconds after the run is decided,
        and never less time than the toys need to arrive */
-    var spawnMs = 1800 - d * 72;
+    var spawnMs = 1565 - d * 68; /* cadence: 1.50s at level 1, 1.02s at 8 */
     var timer = startTripTimer(
-      (need - 1) * spawnMs * 1.2 / 1000 + 0.98 / speed + 0.9, function(){
+      (need - 1) * spawnMs * 1.18 / 1000 + 1.02 / speed + 0.9, function(){
       stageFail("נאיה התעייפה מהקפיצות. עברתם " + passed +
         " צעצועים מתוך " + need + ".");
     });
@@ -6613,8 +6624,11 @@
          three stands noticeably taller, so the jump has to be
          timed for the toy that is actually coming */
       var tall = Math.random() < 0.30;
-      var h = (42 + d * 2 + Math.random() * 8 +
-        (tall ? 10 + Math.random() * 8 : 0)) * jumpScale;
+      /* toys sit lower than they used to, and grow only slowly
+         with the level: a shorter jump spends less time high
+         enough to clear them, so the height gives some back */
+      var h = (34 + d * 1.6 + Math.random() * 6 +
+        (tall ? 8 + Math.random() * 6 : 0)) * jumpScale;
       var ob = { el: el, x: 1.06, counted: false, h: h };
       el.style.height = ob.h + "px";
       el.style.left = (ob.x * 100) + "%";
@@ -6628,7 +6642,10 @@
        ever spawn */
     (function scheduleSpawn(){
       if (spawned >= need) return;
-      tripAfter(spawnMs * (0.94 + Math.random() * 0.26), function(){
+      /* the jitter stays narrow enough that even the closest
+         pair leaves a grounded beat: at level 8 the shortest
+         gap is about 0.97s against 0.66s in the air */
+      tripAfter(spawnMs * (0.95 + Math.random() * 0.23), function(){
         spawn();
         scheduleSpawn();
       });
@@ -6671,8 +6688,8 @@
       var dt = Math.min(0.08, (now - lastTick) / 1000);
       lastTick = now;
       if (airborne) {
-        /* about a full second in the air at level 1 down to 0.84
-           at level 8, peaking near 188px down to 167px before
+        /* a short hop: 0.84s in the air at level 1 down to 0.66s
+           at level 8, peaking near 178px down to 157px before
            arena scaling. The step is integrated exactly, so the
            jump she makes is the jump the numbers describe */
         jumpY += vy * dt - 0.5 * gravity * dt * dt;
@@ -6684,7 +6701,7 @@
         }
       }
       nayaEl3.style.transform = "translateY(" + (-jumpY) + "px) rotate(" +
-        (airborne ? Math.max(-8, Math.min(9, -vy * 0.012)) : 0) + "deg)";
+        (airborne ? Math.max(-8, Math.min(9, -vy * 0.009)) : 0) + "deg)";
       /* collision is measured on the rectangles actually drawn on
          screen (her body against the toy), not on guessed offsets */
       var bodyRect = nayaEl3.querySelector(".jumpBody")
@@ -6698,9 +6715,9 @@
            shaved off. She fails only once her body really reaches
            the toy, never on a graze */
         if (!ob.counted &&
-            obRect.left + 11 < bodyRect.right - 7 &&
-            obRect.right - 11 > bodyRect.left + 7 &&
-            obRect.top + 17 * jumpScale < bodyRect.bottom &&
+            obRect.left + 14 < bodyRect.right - 10 &&
+            obRect.right - 14 > bodyRect.left + 10 &&
+            obRect.top + 19 * jumpScale < bodyRect.bottom &&
             obRect.bottom > bodyRect.top) {
           ob.counted = true;
           sndMiss();
