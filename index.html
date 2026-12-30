@@ -5,8 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="נאיה זוחלת על השטיח וצוחקת. תפסו אותה לפני שהזמן נגמר!" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff3f6" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b0f26" />
+<meta name="theme-color" id="themeColorLight" media="(prefers-color-scheme: light)" content="#fff3f6" />
+<meta name="theme-color" id="themeColorDark" media="(prefers-color-scheme: dark)" content="#1b0f26" />
+<script>
+  /* Theme: the device setting by default, or the mode picked with
+     the toggle at the top. Set before first paint so a dark mode
+     phone that chose the light game never flashes night colours. */
+  (function(){
+    var saved = null;
+    try { saved = localStorage.getItem("catchNayaTheme"); } catch (e) {}
+    document.documentElement.dataset.theme =
+      saved === "light" || saved === "dark" ? saved
+      : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark" : "light";
+  })();
+</script>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -19,8 +32,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Secular+One&display=swap" rel="stylesheet" />
 <style>
+  /* Light is the base palette. Every dark rule in this sheet is
+     scoped to :root[data-theme="dark"] (through :where, so its
+     specificity and order are exactly what the old
+     prefers-color-scheme blocks had), which is what lets the
+     toggle at the top override the device setting both ways. */
   :root{
-    color-scheme: light dark;
+    color-scheme: light;
     --bg:#fff3f6;
     --bg2:#ffe3ec;
     --ink:#4a2438;
@@ -38,8 +56,8 @@
     --shadow:0 10px 30px rgba(190,60,110,.18);
     --bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
-  @media (prefers-color-scheme: dark){
-    :root{
+  :root[data-theme="dark"]{
+    color-scheme: dark;
       --bg:#241423;
       --bg2:#331a30;
       --ink:#ffe9f1;
@@ -51,7 +69,6 @@
       --rug:rgba(255,255,255,.08);
       --shadow:0 10px 30px rgba(0,0,0,.45);
     }
-  }
   /* touch-action:manipulation kills double-tap zoom on iPhone (Safari
      ignores user-scalable=no); scrolling still works, and #mat keeps
      its stricter touch-action:none. A JS guard below covers webviews
@@ -83,9 +100,21 @@
   }
 
   /* ---------- HUD ---------- */
-  #versionBar{display:flex; justify-content:space-between; align-items:center; margin-bottom:-4px;}
+  #versionBar{display:flex; align-items:center; gap:8px; margin-bottom:-4px;
+    position:relative; z-index:45;}
+  #themeBtn{
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    font-family:inherit; font-size:13.5px; font-weight:900;
+    color:var(--ink-soft); background:var(--card);
+    border:1.5px solid var(--card-border); border-radius:99px;
+    padding:4px 13px; box-shadow:var(--shadow); min-height:30px;
+  }
+  #themeBtn:active{transform:scale(.94);}
+  #themeBtn svg{width:16px; height:16px; flex:none; color:var(--sun);}
+  :where(:root[data-theme="dark"]) #themeBtn svg{color:#ffd166;}
   #installBtn{
     display:none; align-items:center; gap:6px; cursor:pointer;
+    margin-inline-start:auto;
     font-family:inherit; font-size:13.5px; font-weight:900; color:#fff;
     background:linear-gradient(135deg,var(--pink),var(--pink-deep));
     border:0; border-radius:99px; padding:5px 14px;
@@ -339,9 +368,7 @@
     background:radial-gradient(90% 90% at 50% 30%, rgba(255,240,246,.55), rgba(255,214,230,.78));
     backdrop-filter:blur(5px);
   }
-  @media (prefers-color-scheme: dark){
-    .overlay{background:radial-gradient(90% 90% at 50% 30%, rgba(60,30,58,.6), rgba(36,18,36,.85));}
-  }
+  :where(:root[data-theme="dark"]) .overlay{background:radial-gradient(90% 90% at 50% 30%, rgba(60,30,58,.6), rgba(36,18,36,.85));}
   /* True popups (scores, instructions, pause) sit over the game: a dark
      dimmed backdrop with the game faintly visible behind, so the card
      reads as a floating window rather than a new page. */
@@ -482,7 +509,7 @@
     text-align:center; padding:8px 14px; outline:none;
     user-select:text; -webkit-user-select:text;
   }
-  @media (prefers-color-scheme: dark){ .nameInput{background:rgba(255,255,255,.08);} }
+  :where(:root[data-theme="dark"]) .nameInput{background:rgba(255,255,255,.08);}
   .nameInput:focus{border-color:var(--pink); box-shadow:0 0 0 4px rgba(255,93,143,.18);}
   .nameInput::placeholder{color:var(--ink-soft); font-weight:500;}
   .nameHint{display:none; margin:-8px 0 12px; text-align:start;
@@ -564,7 +591,7 @@
     font-weight:700; font-size:15px; background:rgba(255,120,165,.08); border-radius:13px;}
   #syncNote{margin:0 0 14px; font-weight:700; font-size:15px; color:var(--ink-soft);}
   #syncNote.ok{color:#1f9478; font-size:17px; font-weight:900;}
-  @media (prefers-color-scheme: dark){ #syncNote.ok{color:#4fe3bb;} }
+  :where(:root[data-theme="dark"]) #syncNote.ok{color:#4fe3bb;}
   #syncNote.warn{color:#c46a00;}
   /* Mode switch between the classic records and the trip records,
      shown on the start panel and in the full records popup. */
@@ -590,7 +617,7 @@
   #tripSyncNote{margin:0 auto 12px; max-width:440px; font-weight:700;
     font-size:15.5px; color:var(--ink-soft); line-height:1.45;}
   #tripSyncNote.ok{color:#1f9478; font-size:17px; font-weight:900;}
-  @media (prefers-color-scheme: dark){ #tripSyncNote.ok{color:#4fe3bb;} }
+  :where(:root[data-theme="dark"]) #tripSyncNote.ok{color:#4fe3bb;}
   #tripSyncNote.warn{color:#c46a00;}
   #tripRetrySendBtn{display:none; max-width:420px; margin:0 auto 12px;}
   #tripRetrySendBtn.show{display:block;}
@@ -1425,8 +1452,7 @@
      One hierarchy: who you are, how fast, play. The trip is a quiet
      second door, records are a top-3 preview with one link to the
      full table, and the game HUD behind the menu stops competing. */
-  body:has(#startOverlay:not(.hidden)) #hud,
-  body:has(#startOverlay:not(.hidden)) #versionBar{
+  body:has(#startOverlay:not(.hidden)) #hud{
     opacity:.45; filter:saturate(.55);
   }
   #hud,#versionBar{transition:opacity .25s ease, filter .25s ease;}
@@ -1564,20 +1590,16 @@
   @media (prefers-reduced-motion: reduce){
     .playPill{transition:none;}
   }
-  @media (prefers-color-scheme: dark){
-    .classicCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
+  :where(:root[data-theme="dark"]) .classicCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
       color:#ff8fab; border-color:rgba(255,123,166,.55);}
-    .tripCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
+  :where(:root[data-theme="dark"]) .tripCard .gameStart.noName .playPill{background:rgba(255,255,255,.07);
       color:#5fe3c0; border-color:rgba(62,198,167,.55);}
-  }
   .speedRow{display:flex; align-items:center; gap:10px;
     margin-top:10px; padding-top:10px;
     border-top:1.5px solid rgba(255,93,143,.25);}
   .speedLabel{flex:none; font-size:14px; font-weight:900; color:var(--ink-soft);}
   #startOverlay .speedRow .diffRow{flex:1; margin:0; background:rgba(255,255,255,.55);}
-  @media (prefers-color-scheme: dark){
-    #startOverlay .speedRow .diffRow{background:rgba(255,255,255,.08);}
-  }
+  :where(:root[data-theme="dark"]) #startOverlay .speedRow .diffRow{background:rgba(255,255,255,.08);}
   #startOverlay .speedRow .diffBtn{min-height:38px;}
   .tripDotsRow{display:flex; align-items:center; min-height:49px;
     margin-top:10px; padding-top:10px;
@@ -1629,39 +1651,45 @@
      sit in a dark track with a lit selected pill, and the trip
      backdrop glows calm down. Same colors as the light game, tuned
      for night. */
-  @media (prefers-color-scheme: dark){
-    .card{box-shadow:0 24px 60px rgba(0,0,0,.55),
+  :where(:root[data-theme="dark"]) .card{box-shadow:0 24px 60px rgba(0,0,0,.55),
       inset 0 1px 0 rgba(255,255,255,.10);}
-    .card h1,.popupTitle,#scoreStat .value,.lbScore,.lbAllBtn,
-    .tripMeta b,.parentLine.fail b{color:#ff8fab;}
-    #levelStat .value,#endStartSpeedWrap b{color:#8fcdf5;}
-    #endVersionWrap b{color:#5fe3c0;}
-    .classicCard{background:rgba(255,93,143,.16);
+  :where(:root[data-theme="dark"]) .card h1,
+  :where(:root[data-theme="dark"]) .popupTitle,
+  :where(:root[data-theme="dark"]) #scoreStat .value,
+  :where(:root[data-theme="dark"]) .lbScore,
+  :where(:root[data-theme="dark"]) .lbAllBtn,
+  :where(:root[data-theme="dark"]) .tripMeta b,
+  :where(:root[data-theme="dark"]) .parentLine.fail b{color:#ff8fab;}
+  :where(:root[data-theme="dark"]) #levelStat .value,
+  :where(:root[data-theme="dark"]) #endStartSpeedWrap b{color:#8fcdf5;}
+  :where(:root[data-theme="dark"]) #endVersionWrap b{color:#5fe3c0;}
+  :where(:root[data-theme="dark"]) .classicCard{background:rgba(255,93,143,.16);
       border-color:rgba(255,123,166,.50);}
-    .tripCard{background:rgba(62,198,167,.15);
+  :where(:root[data-theme="dark"]) .tripCard{background:rgba(62,198,167,.15);
       border-color:rgba(62,198,167,.52);}
-    .speedRow{border-top-color:rgba(255,123,166,.35);}
-    .tripDotsRow{border-top-color:rgba(62,198,167,.40);}
-    #startOverlay .speedRow .diffRow{background:rgba(0,0,0,.30);}
-    #startOverlay .diffBtn.sel{background:rgba(255,93,143,.26);
+  :where(:root[data-theme="dark"]) .speedRow{border-top-color:rgba(255,123,166,.35);}
+  :where(:root[data-theme="dark"]) .tripDotsRow{border-top-color:rgba(62,198,167,.40);}
+  :where(:root[data-theme="dark"]) #startOverlay .speedRow .diffRow{background:rgba(0,0,0,.30);}
+  :where(:root[data-theme="dark"]) #startOverlay .diffBtn.sel{background:rgba(255,93,143,.26);
       color:#ffb3c9; box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
-    .lbTabs{background:rgba(0,0,0,.30);}
-    .nameInput{background:rgba(0,0,0,.28);
+  :where(:root[data-theme="dark"]) .lbTabs{background:rgba(0,0,0,.30);}
+  :where(:root[data-theme="dark"]) .nameInput{background:rgba(0,0,0,.28);
       border-color:rgba(255,123,166,.40);}
-    .tile{box-shadow:inset 0 -6px 14px rgba(0,0,0,.22),
+  :where(:root[data-theme="dark"]) .tile{box-shadow:inset 0 -6px 14px rgba(0,0,0,.22),
       inset 0 4px 10px rgba(255,255,255,.07);}
-    #timerBar,.speedBar,.tripTimerBar{background:rgba(255,255,255,.14);}
-    #tripOverlay{background:
+  :where(:root[data-theme="dark"]) #timerBar,
+  :where(:root[data-theme="dark"]) .speedBar,
+  :where(:root[data-theme="dark"]) .tripTimerBar{background:rgba(255,255,255,.14);}
+  :where(:root[data-theme="dark"]) #tripOverlay{background:
       radial-gradient(110% 80% at 88% 0%, rgba(255,179,64,.16), transparent 55%),
       radial-gradient(110% 85% at 8% 100%, rgba(62,198,167,.14), transparent 55%),
       linear-gradient(160deg, var(--bg2), var(--bg) 55%, var(--bg2));}
-    .lbRow{background:rgba(255,120,165,.08);}
-    #startOverlay .lbRow{background:transparent;}
-    #startOverlay .lbRow.me{background:rgba(255,179,64,.20);}
-    .ghostBtn{border-color:rgba(255,123,166,.40);}
-    .howtoBtn{border-color:rgba(143,205,245,.45);}
-    #startOverlay .howtoBtn .q{color:#8fcdf5;}
-  }
+  :where(:root[data-theme="dark"]) .lbRow{background:rgba(255,120,165,.08);}
+  :where(:root[data-theme="dark"]) #startOverlay .lbRow{background:transparent;}
+  :where(:root[data-theme="dark"]) #startOverlay .lbRow.me{background:rgba(255,179,64,.20);}
+  :where(:root[data-theme="dark"]) .ghostBtn{border-color:rgba(255,123,166,.40);}
+  :where(:root[data-theme="dark"]) .howtoBtn{border-color:rgba(143,205,245,.45);}
+  :where(:root[data-theme="dark"]) #startOverlay .howtoBtn .q{color:#8fcdf5;}
   @media (prefers-reduced-motion: reduce){
     #startOverlay .gameStart{transition:none;}
   }
@@ -1708,90 +1736,108 @@
      light washes that glowed on dark surfaces calm down, and
      quiet tracks and dots get just enough light to be seen.
      This block sits last so it wins over earlier rules. */
-  @media (prefers-color-scheme: dark){
-    /* Text accents in their night shades, everywhere they appear */
-    .nameHint,.lbTitle,.statsGrid .num,.tripTitle,.tripPrompt,
-    #tripStagePill,#tripScorePill b,.lbTripStages,
-    .lbTripDetail .heart{color:#ff8fab;}
-    #tripTimerNum,.parentLine b{color:#8fcdf5;}
-    #timerWrap.low #timerNum,#tripTimerNum.low{color:#ff7b7b;}
-    #syncNote.warn,#tripSyncNote.warn{color:#ffb340;}
-    .balanceWind.show{color:#8fcdf5;}
-    /* The joke bubble: light pink words on a calmer sun wash */
-    .tripJoke{color:#ffb3c9; background:rgba(255,179,64,.16);
+  /* Text accents in their night shades, everywhere they appear */
+  :where(:root[data-theme="dark"]) .nameHint,
+  :where(:root[data-theme="dark"]) .lbTitle,
+  :where(:root[data-theme="dark"]) .statsGrid .num,
+  :where(:root[data-theme="dark"]) .tripTitle,
+  :where(:root[data-theme="dark"]) .tripPrompt,
+  :where(:root[data-theme="dark"]) #tripStagePill,
+  :where(:root[data-theme="dark"]) #tripScorePill b,
+  :where(:root[data-theme="dark"]) .lbTripStages,
+  :where(:root[data-theme="dark"]) .lbTripDetail .heart{color:#ff8fab;}
+  :where(:root[data-theme="dark"]) #tripTimerNum,
+  :where(:root[data-theme="dark"]) .parentLine b{color:#8fcdf5;}
+  :where(:root[data-theme="dark"]) #timerWrap.low #timerNum,
+  :where(:root[data-theme="dark"]) #tripTimerNum.low{color:#ff7b7b;}
+  :where(:root[data-theme="dark"]) #syncNote.warn,
+  :where(:root[data-theme="dark"]) #tripSyncNote.warn{color:#ffb340;}
+  :where(:root[data-theme="dark"]) .balanceWind.show{color:#8fcdf5;}
+  /* The joke bubble: light pink words on a calmer sun wash */
+  :where(:root[data-theme="dark"]) .tripJoke{color:#ffb3c9; background:rgba(255,179,64,.16);
       border-color:rgba(255,179,64,.45);}
-    .tripJoke::after{border-inline-end-color:rgba(255,179,64,.45);
+  :where(:root[data-theme="dark"]) .tripJoke::after{border-inline-end-color:rgba(255,179,64,.45);
       border-bottom-color:rgba(255,179,64,.45);}
-    /* Medal rows: a tint, not a slab, so names stay readable */
-    .lbRow.r1{background:rgba(255,209,102,.18);}
-    .lbRow.r2{background:rgba(180,195,212,.16);}
-    .lbRow.r3{background:rgba(222,152,102,.17);}
-    .lbRow.me{background:rgba(255,179,64,.20);}
-    .lbRank{background:rgba(255,120,165,.20);}
-    /* On the mat: floating score, ripples and the taunt bubble
+  /* Medal rows: a tint, not a slab, so names stay readable */
+  :where(:root[data-theme="dark"]) .lbRow.r1{background:rgba(255,209,102,.18);}
+  :where(:root[data-theme="dark"]) .lbRow.r2{background:rgba(180,195,212,.16);}
+  :where(:root[data-theme="dark"]) .lbRow.r3{background:rgba(222,152,102,.17);}
+  :where(:root[data-theme="dark"]) .lbRow.me{background:rgba(255,179,64,.20);}
+  :where(:root[data-theme="dark"]) .lbRank{background:rgba(255,120,165,.20);}
+  /* On the mat: floating score, ripples and the taunt bubble
        were tuned for pale tiles and sank into the dark ones */
-    .floatScore{color:#ff8fab;
+  :where(:root[data-theme="dark"]) .floatScore{color:#ff8fab;
       text-shadow:0 2px 0 rgba(36,18,36,.85), 0 4px 14px rgba(255,93,143,.45);}
-    .floatScore.gold{color:#ffb340;}
-    .ripple{border-color:rgba(255,143,171,.75);}
-    .tapLockRing{border-color:rgba(255,143,171,.65);
+  :where(:root[data-theme="dark"]) .floatScore.gold{color:#ffb340;}
+  :where(:root[data-theme="dark"]) .ripple{border-color:rgba(255,143,171,.75);}
+  :where(:root[data-theme="dark"]) .tapLockRing{border-color:rgba(255,143,171,.65);
       background:rgba(255,255,255,.06);}
-    .bubble.taunt{box-shadow:0 8px 22px rgba(0,0,0,.5),
+  :where(:root[data-theme="dark"]) .bubble.taunt{box-shadow:0 8px 22px rgba(0,0,0,.5),
       inset 0 0 0 1.5px rgba(255,143,171,.45);}
-    #naya .groundShadow{
+  :where(:root[data-theme="dark"]) #naya .groundShadow{
       background:radial-gradient(closest-side, rgba(0,0,0,.5), transparent 72%);}
-    /* Photo rings soften a touch against the night */
-    .card .heroFace,.tripHero,#naya .face,.tripCellBtn .cellFace,
-    .whackCritter .cellFace,.reactNaya,.diaperNaya img,
-    .balanceNaya img,.jumpNaya img,.mazeNaya img,.sleepFace{
+  /* Photo rings soften a touch against the night */
+  :where(:root[data-theme="dark"]) .card .heroFace,
+  :where(:root[data-theme="dark"]) .tripHero,
+  :where(:root[data-theme="dark"]) #naya .face,
+  :where(:root[data-theme="dark"]) .tripCellBtn .cellFace,
+  :where(:root[data-theme="dark"]) .whackCritter .cellFace,
+  :where(:root[data-theme="dark"]) .reactNaya,
+  :where(:root[data-theme="dark"]) .diaperNaya img,
+  :where(:root[data-theme="dark"]) .balanceNaya img,
+  :where(:root[data-theme="dark"]) .jumpNaya img,
+  :where(:root[data-theme="dark"]) .mazeNaya img,
+  :where(:root[data-theme="dark"]) .sleepFace{
       border-color:rgba(255,233,241,.92);}
-    /* Quiet tracks, dots and spent lives: visible, not glowing */
-    .tripDot{background:rgba(255,255,255,.14);}
-    .tripLives .lifeHeart.lost{opacity:.38;}
-    .escapeBar,.bottleFillBar{background:rgba(255,255,255,.14);}
-    .diaperStepDot{background:rgba(255,255,255,.10);}
-    .reactMark{background:rgba(255,255,255,.12); color:var(--ink-soft);}
-    .reactMark.ok{background:var(--mint); color:#fff;}
-    .reactMark.no{background:#ff6b6b; color:#fff;}
-    .clapDots span{background:rgba(255,255,255,.08);}
-    .howtoTrip .miniDot{opacity:.85;}
-    .howtoTrip{border-top-color:rgba(255,123,166,.28);}
-    #startOverlay .lbPanel{border-top-color:rgba(255,123,166,.28);}
-    .popupClose{background:rgba(255,120,165,.18); color:#ffb3c9;}
-    /* Trip arenas: the white daylight wash becomes moonlight */
-    .tripArena{background:
+  /* Quiet tracks, dots and spent lives: visible, not glowing */
+  :where(:root[data-theme="dark"]) .tripDot{background:rgba(255,255,255,.14);}
+  :where(:root[data-theme="dark"]) .tripLives .lifeHeart.lost{opacity:.38;}
+  :where(:root[data-theme="dark"]) .escapeBar,
+  :where(:root[data-theme="dark"]) .bottleFillBar{background:rgba(255,255,255,.14);}
+  :where(:root[data-theme="dark"]) .diaperStepDot{background:rgba(255,255,255,.10);}
+  :where(:root[data-theme="dark"]) .reactMark{background:rgba(255,255,255,.12); color:var(--ink-soft);}
+  :where(:root[data-theme="dark"]) .reactMark.ok{background:var(--mint); color:#fff;}
+  :where(:root[data-theme="dark"]) .reactMark.no{background:#ff6b6b; color:#fff;}
+  :where(:root[data-theme="dark"]) .clapDots span{background:rgba(255,255,255,.08);}
+  :where(:root[data-theme="dark"]) .howtoTrip .miniDot{opacity:.85;}
+  :where(:root[data-theme="dark"]) .howtoTrip{border-top-color:rgba(255,123,166,.28);}
+  :where(:root[data-theme="dark"]) #startOverlay .lbPanel{border-top-color:rgba(255,123,166,.28);}
+  :where(:root[data-theme="dark"]) .popupClose{background:rgba(255,120,165,.18); color:#ffb3c9;}
+  /* Trip arenas: the white daylight wash becomes moonlight */
+  :where(:root[data-theme="dark"]) .tripArena{background:
       radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.13), transparent 60%),
       linear-gradient(180deg, var(--tile2), var(--tile0));}
-    .towerArena{background:
+  :where(:root[data-theme="dark"]) .towerArena{background:
       radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.13), transparent 60%),
       linear-gradient(180deg, var(--tile2), var(--tile1));}
-    .diaperScene,.clapScene,.balanceStage{
+  :where(:root[data-theme="dark"]) .diaperScene,
+  :where(:root[data-theme="dark"]) .clapScene,
+  :where(:root[data-theme="dark"]) .balanceStage{
       box-shadow:inset 0 -7px 14px rgba(0,0,0,.22),
         inset 0 4px 10px rgba(255,255,255,.08);}
-    .diaperScene{background:
+  :where(:root[data-theme="dark"]) .diaperScene{background:
       radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.13), transparent 62%),
       linear-gradient(170deg, var(--tile3), var(--tile0));}
-    .clapScene{background:
+  :where(:root[data-theme="dark"]) .clapScene{background:
       radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.13), transparent 62%),
       linear-gradient(170deg, var(--tile0), var(--tile3));}
-    .balanceStage{background:
+  :where(:root[data-theme="dark"]) .balanceStage{background:
       radial-gradient(75% 90% at 50% 0%, rgba(255,255,255,.13), transparent 62%),
       linear-gradient(180deg, var(--tile3), var(--tile0));}
-    .arenaHint{color:#e8c3d4; text-shadow:0 1px 6px rgba(0,0,0,.55);}
-    .tripCellBtn{box-shadow:inset 0 -5px 12px rgba(0,0,0,.20),
+  :where(:root[data-theme="dark"]) .arenaHint{color:#e8c3d4; text-shadow:0 1px 6px rgba(0,0,0,.55);}
+  :where(:root[data-theme="dark"]) .tripCellBtn{box-shadow:inset 0 -5px 12px rgba(0,0,0,.20),
       inset 0 3px 8px rgba(255,255,255,.09);}
-    .whackHole{box-shadow:inset 0 -7px 14px rgba(0,0,0,.24),
+  :where(:root[data-theme="dark"]) .whackHole{box-shadow:inset 0 -7px 14px rgba(0,0,0,.24),
       inset 0 4px 10px rgba(255,255,255,.10);}
-    .reactTrack{box-shadow:inset 0 -7px 14px rgba(0,0,0,.22),
+  :where(:root[data-theme="dark"]) .reactTrack{box-shadow:inset 0 -7px 14px rgba(0,0,0,.22),
       inset 0 4px 10px rgba(255,255,255,.09);}
-    .mazeBoard{box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),
+  :where(:root[data-theme="dark"]) .mazeBoard{box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),
       inset 0 -8px 18px rgba(0,0,0,.28), 0 14px 32px rgba(0,0,0,.4);}
-    /* The bottle meter was a pastel slab; at night it is tiles */
-    .bottleMeter{background:linear-gradient(90deg,var(--tile0),var(--tile3),var(--tile2));
+  /* The bottle meter was a pastel slab; at night it is tiles */
+  :where(:root[data-theme="dark"]) .bottleMeter{background:linear-gradient(90deg,var(--tile0),var(--tile3),var(--tile2));
       box-shadow:inset 0 3px 8px rgba(0,0,0,.35);}
-    .jumpCloud{background:rgba(255,255,255,.32);}
-    .jumpGround{box-shadow:inset 0 5px 0 rgba(255,255,255,.18);}
-  }
+  :where(:root[data-theme="dark"]) .jumpCloud{background:rgba(255,255,255,.32);}
+  :where(:root[data-theme="dark"]) .jumpGround{box-shadow:inset 0 5px 0 rgba(255,255,255,.18);}
 
   /* ---------- Trip end, short and simple (v3.31) ----------
      One short line under the title, the four numbers in a single
@@ -1813,10 +1859,8 @@
   #tripSyncNote:empty{display:none;}
   #tripSyncNote.ok{font-size:18px;}
   .tripEndLb{margin-top:16px;}
-  @media (prefers-color-scheme: dark){
-    .tripEndStat{background:rgba(255,120,165,.09);}
-    .tripEndStat b{color:#ff8fab;}
-  }
+  :where(:root[data-theme="dark"]) .tripEndStat{background:rgba(255,120,165,.09);}
+  :where(:root[data-theme="dark"]) .tripEndStat b{color:#ff8fab;}
   @media (max-width:380px){
     .tripEndStat b{font-size:17px;}
   }
@@ -1829,8 +1873,7 @@
      background with a pink edge, mat tiles in saturated night
      versions of their daylight colours, and the two game cards
      unmistakably pink against mint. Same palette, real night. */
-  @media (prefers-color-scheme: dark){
-    :root{
+  :root[data-theme="dark"]{
       --bg:#1b0f26;
       --bg2:#2e1538;
       --ink:#fff0f6;
@@ -1845,55 +1888,63 @@
       --rug:rgba(255,255,255,.10);
       --shadow:0 14px 36px rgba(0,0,0,.55);
     }
-    body{background:
+  :where(:root[data-theme="dark"]) body{background:
       radial-gradient(115% 75% at 88% 0%, rgba(255,93,143,.30), transparent 55%),
       radial-gradient(110% 80% at 6% 100%, rgba(62,198,167,.24), transparent 55%),
       radial-gradient(80% 55% at 50% 115%, rgba(255,179,64,.13), transparent 60%),
       linear-gradient(165deg, #241233 0%, var(--bg) 48%, #140a1e 100%);}
-    #tripOverlay{background:
+  :where(:root[data-theme="dark"]) #tripOverlay{background:
       radial-gradient(110% 75% at 88% 0%, rgba(255,179,64,.30), transparent 55%),
       radial-gradient(110% 85% at 6% 100%, rgba(62,198,167,.32), transparent 55%),
       radial-gradient(85% 60% at 50% 0%, rgba(255,93,143,.18), transparent 60%),
       linear-gradient(165deg, #251239 0%, var(--bg) 50%, #12091d 100%);}
-    .overlay{background:
+  :where(:root[data-theme="dark"]) .overlay{background:
       radial-gradient(95% 90% at 50% 28%, rgba(112,44,96,.55), rgba(20,9,28,.88));}
-    .card,#tripStage{
+  :where(:root[data-theme="dark"]) .card,
+  :where(:root[data-theme="dark"]) #tripStage{
       background:linear-gradient(170deg, rgba(98,54,94,.97), rgba(72,38,72,.97));
       border-color:rgba(255,143,171,.38);
       box-shadow:0 28px 64px rgba(0,0,0,.60),
         inset 0 1px 0 rgba(255,255,255,.16),
         0 0 0 1px rgba(255,93,143,.10);}
-    /* HUD sits one step below the cards, still clear of the night */
-    .stat,#timerWrap,.iconBtn,.tripPill,.tripLives,#tripQuitBtn,#versionBadge{
+  /* HUD sits one step below the cards, still clear of the night */
+  :where(:root[data-theme="dark"]) .stat,
+  :where(:root[data-theme="dark"]) #timerWrap,
+  :where(:root[data-theme="dark"]) .iconBtn,
+  :where(:root[data-theme="dark"]) .tripPill,
+  :where(:root[data-theme="dark"]) .tripLives,
+  :where(:root[data-theme="dark"]) #tripQuitBtn,
+  :where(:root[data-theme="dark"]) #versionBadge{
       background:rgba(56,32,62,.92);
       border-color:rgba(255,143,171,.28);}
-    #mat{box-shadow:0 18px 44px rgba(0,0,0,.55),
+  :where(:root[data-theme="dark"]) #mat{box-shadow:0 18px 44px rgba(0,0,0,.55),
       inset 0 0 0 3px rgba(255,143,171,.30);}
-    .classicCard{background:linear-gradient(160deg,
+  :where(:root[data-theme="dark"]) .classicCard{background:linear-gradient(160deg,
         rgba(255,93,143,.30), rgba(255,93,143,.14));
       border-color:rgba(255,123,166,.65);}
-    .tripCard{background:linear-gradient(160deg,
+  :where(:root[data-theme="dark"]) .tripCard{background:linear-gradient(160deg,
         rgba(62,198,167,.30), rgba(62,198,167,.13));
       border-color:rgba(95,227,192,.62);}
-    .bigBtn{background:linear-gradient(135deg,#ff85ae,#f0447c);
+  :where(:root[data-theme="dark"]) .bigBtn{background:linear-gradient(135deg,#ff85ae,#f0447c);
       box-shadow:0 16px 36px rgba(240,68,124,.55),
         inset 0 -4px 0 rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);}
-    .ghostBtn{background:rgba(255,255,255,.05);
+  :where(:root[data-theme="dark"]) .ghostBtn{background:rgba(255,255,255,.05);
       border-color:rgba(255,143,171,.55);}
-    .nameInput{background:rgba(24,12,30,.55);
+  :where(:root[data-theme="dark"]) .nameInput{background:rgba(24,12,30,.55);
       border-color:rgba(255,143,171,.50);}
-    .tripEndStat{background:rgba(255,120,165,.15);
+  :where(:root[data-theme="dark"]) .tripEndStat{background:rgba(255,120,165,.15);
       box-shadow:inset 0 0 0 1.5px rgba(255,143,171,.28);}
-    .lbRow{background:rgba(255,255,255,.06);}
-    .tripDot{background:rgba(255,255,255,.18);}
-    .tripTimerBar,#timerBar,.speedBar{background:rgba(255,255,255,.16);}
-  }
+  :where(:root[data-theme="dark"]) .lbRow{background:rgba(255,255,255,.06);}
+  :where(:root[data-theme="dark"]) .tripDot{background:rgba(255,255,255,.18);}
+  :where(:root[data-theme="dark"]) .tripTimerBar,
+  :where(:root[data-theme="dark"]) #timerBar,
+  :where(:root[data-theme="dark"]) .speedBar{background:rgba(255,255,255,.16);}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.32</span></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.33</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2110,7 +2161,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.32</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.33</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2290,9 +2341,53 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.32";
+  var GAME_VERSION = "3.33";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
+
+  /* ---------- Theme toggle ----------
+     The head script already set data-theme from the saved choice
+     or the device. The button at the top flips it either way: a
+     dark mode phone can play the light game and a light phone can
+     play at night. The choice is remembered on this device, like
+     the name and the personal best. Until a choice is made, a
+     device theme change is followed live. */
+  var themeBtn = document.getElementById("themeBtn");
+  var themeBtnText = document.getElementById("themeBtnText");
+  var themeMoonIcon = document.getElementById("themeMoonIcon");
+  var themeSunIcon = document.getElementById("themeSunIcon");
+  var themeChosen = false;
+  try {
+    themeChosen = !!localStorage.getItem("catchNayaTheme");
+  } catch (e) {}
+  function applyTheme(theme, save){
+    document.documentElement.dataset.theme = theme;
+    var dark = theme === "dark";
+    /* the button names the mode it switches to */
+    themeBtnText.textContent = dark ? "בהיר" : "כהה";
+    themeMoonIcon.style.display = dark ? "none" : "";
+    themeSunIcon.style.display = dark ? "" : "none";
+    themeBtn.setAttribute("aria-label",
+      dark ? "לעבור למצב בהיר" : "לעבור למצב כהה");
+    var chrome = dark ? "#1b0f26" : "#fff3f6";
+    document.getElementById("themeColorLight").content = chrome;
+    document.getElementById("themeColorDark").content = chrome;
+    if (save) {
+      themeChosen = true;
+      try { localStorage.setItem("catchNayaTheme", theme); } catch (e) {}
+    }
+  }
+  applyTheme(document.documentElement.dataset.theme || "light", false);
+  themeBtn.addEventListener("click", function(){
+    applyTheme(document.documentElement.dataset.theme === "dark"
+      ? "light" : "dark", true);
+  });
+  var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  if (systemDark.addEventListener) {
+    systemDark.addEventListener("change", function(e){
+      if (!themeChosen) applyTheme(e.matches ? "dark" : "light", false);
+    });
+  }
 
   /* ---------- Leaderboard (private sheet, like Sofia) ----------
      The sheet itself is private and its id never appears in the game.
@@ -3942,6 +4037,52 @@
     }
     return a;
   }
+  /* Falling items are drawn from a shuffled bag with a fixed
+     makeup, not rolled one by one. Independent rolls clump: a
+     run of mice, then a run of nothing but toys, which reads as
+     broken randomness even when the odds are honest. The bag
+     keeps the same overall mix in every block of spawns, the
+     order inside the block is shuffled, and a refill is rejected
+     if it would stretch a good or bad streak past its cap,
+     counting the tail of the previous bag. The first spawn of a
+     stage is always a good one, so the player settles in before
+     the first hazard. draw(true) pulls the next good item to the
+     front of the bag for the supply guarantee, which keeps the
+     block makeup intact instead of inventing an extra toy. */
+  function spawnBag(kinds, goodKind, capGood, capBad){
+    var bag = [], tail = [];
+    function refill(first){
+      for (var attempt = 0; attempt < 200; attempt++) {
+        var b = shuffleArr(kinds);
+        if (first && b[0] !== goodKind) continue;
+        var seq = tail.concat(b), run = 1, ok = true;
+        for (var i = 1; i < seq.length; i++) {
+          run = (seq[i] === goodKind) === (seq[i - 1] === goodKind)
+            ? run + 1 : 1;
+          if (run > (seq[i] === goodKind ? capGood : capBad)) {
+            ok = false; break;
+          }
+        }
+        if (ok) { bag = b; return; }
+      }
+      bag = shuffleArr(kinds); /* practically unreachable */
+    }
+    refill(true);
+    return function(mustGood){
+      if (!bag.length) refill(false);
+      if (mustGood && bag[0] !== goodKind) {
+        var idx = bag.indexOf(goodKind);
+        if (idx < 0) { refill(false); idx = bag.indexOf(goodKind); }
+        if (idx > 0) {
+          var t = bag[0]; bag[0] = bag[idx]; bag[idx] = t;
+        }
+      }
+      var kind = bag.shift();
+      tail.push(kind);
+      if (tail.length > Math.max(capGood, capBad)) tail.shift();
+      return kind;
+    };
+  }
   function heartSvg(cls){
     return '<svg class="' + cls + '" viewBox="0 0 100 100" aria-hidden="true">' +
       '<path d="M50 88 C18 62 6 44 6 29 C6 14 17 5 30 5 C40 5 47 11 50 18 ' +
@@ -4784,23 +4925,29 @@
     });
     var fallSpeed = 0.30 + d * 0.028; /* arena heights per second */
     var spawnMs = Math.max(620, 1080 - d * 52);
+    /* Every block of 10 spawns holds exactly 7 toys, 2 mice and
+       1 dirty diaper in shuffled order, never more than 2 hazards
+       or 4 toys in a row. The old per spawn rolls (hazards up to
+       about 56% at level 8) clumped into mouse runs, and at that
+       share the target was not even reachable inside the clock,
+       so the supply guarantee had to force a toy only tail. At
+       7 toys in 10 the target is reachable at every level with
+       no forcing, and the difficulty still climbs through fall
+       speed, spawn rate and the target itself. */
+    var drawKind = spawnBag(
+      ["toy", "toy", "toy", "toy", "toy", "toy", "toy",
+       "mouse", "mouse", "diaper"], "toy", 4, 2);
     function spawn(){
       if (!arena.isConnected) return;
-      /* supply guarantee: if every spawn that can still land
-         before the clock ends has to be a toy, this one is a toy,
-         so a mouse and diaper streak can never starve the target */
+      /* supply guarantee, kept as a safety net: if every spawn
+         that can still land before the clock ends has to be a
+         toy, the next toy is pulled to the front of the bag */
       var liveToys = items.filter(function(it){ return !it.hazard; }).length;
       var spawnsLeftAfter = Math.floor(Math.max(0,
         (timer.left() - 0.92 / fallSpeed) * 1000) / spawnMs);
       var mustBeToy = (target - caught - liveToys) > spawnsLeftAfter;
-      /* mice rain down too: roughly a third of spawns at level 1,
-         nearly half at level 8, and dirty diapers fall on top of
-         that (the supply guarantee above still forces toys when
-         the target needs them) */
-      var isMouse = !mustBeToy && Math.random() < 0.28 + d * 0.022;
-      var isDiaper = !mustBeToy && !isMouse &&
-        Math.random() < 0.13 + d * 0.008;
-      var hazard = isMouse ? "mouse" : isDiaper ? "diaper" : null;
+      var kind = drawKind(mustBeToy);
+      var hazard = kind === "toy" ? null : kind;
       var el = document.createElement("div");
       el.className = "fallItem";
       el.innerHTML = toySvg(hazard === "mouse" ? "mouse"
@@ -6029,15 +6176,23 @@
     });
     var fallSpeed = 0.32 + d * 0.03;
     var spawnMs = Math.max(620, 1060 - d * 50);
+    /* Same shuffled bag as the toy basket: every 10 spawns hold
+       exactly 8 pacifiers and 2 socks, socks never fall twice in
+       a row, and pacifiers never run longer than 6 without a
+       sock, so the mix stays even instead of clumping. */
+    var drawKind = spawnBag(
+      ["pac", "pac", "pac", "pac", "pac", "pac", "pac", "pac",
+       "sock", "sock"], "pac", 6, 1);
     function spawn(){
       if (!arena.isConnected) return;
-      /* supply guarantee, same as the toy basket: a sock streak
-         can never make the target unreachable before the clock */
+      /* supply guarantee, same as the toy basket: the next
+         pacifier is pulled to the front of the bag if the clock
+         leaves no room for a sock */
       var livePac = items.filter(function(it){ return !it.sock; }).length;
       var spawnsLeftAfter = Math.floor(Math.max(0,
         (timer.left() - 0.92 / fallSpeed) * 1000) / spawnMs);
       var mustBePac = (target - caught - livePac) > spawnsLeftAfter;
-      var isSock = !mustBePac && Math.random() < 0.16 + d * 0.012;
+      var isSock = drawKind(mustBePac) === "sock";
       var el = document.createElement("div");
       el.className = "fallItem";
       el.innerHTML = toySvg(isSock ? "sock" : "pacifier");
@@ -6119,14 +6274,24 @@
     });
   }
 
-  /* ----- stage: Naya jumps over the toys ----- */
+  /* ----- stage: Naya jumps over the toys -----
+     Rebalanced after real play showed most attempts failing here
+     at every level. The old numbers asked for 7 to 14 perfect
+     jumps in a row, one hit and out, with a timing window of
+     roughly 240 to 340ms per toy on a phone and taps swallowed
+     while airborne, so even level 1 was close to a coin flip.
+     Now: 6 to 9 toys, a longer and higher jump, lower toys, a
+     more forgiving hitbox and a buffered tap before landing.
+     The window a tap can land in is about 450 to 520ms at level
+     1 narrowing to about 390 to 460ms at level 8 on a phone
+     width arena, the toys still arrive faster and closer
+     together as the level rises, and one hit still ends it. */
   function playJump(d){
-    var need = 6 + d, passed = 0, hits = 0;
-    /* faster toys than before: about 0.46 arena widths a second
-       at level 1 up to 0.74 at level 8, so a toy crosses from
-       the edge to Naya in roughly 2 seconds down to 1.2 */
-    var speed = 0.42 + d * 0.04; /* arena widths per second */
-    var jumpY = 0, vy = 0, airborne = false;
+    var need = 5 + Math.ceil(d / 2), passed = 0, spawned = 0;
+    /* toys cross from the edge to Naya in about 2.1 seconds at
+       level 1 down to 1.4 at level 8 */
+    var speed = 0.40 + d * 0.033; /* arena widths per second */
+    var jumpY = 0, vy = 0, airborne = false, bufferedAt = 0;
     var obstacles = [];
     setTripGoal("קפצו מעל הצעצועים: 0 מתוך " + need);
     tripStageEl.innerHTML =
@@ -6142,11 +6307,20 @@
       '<button class="bigBtn tripBigBtn" id="jumpBtn" type="button">לקפוץ!</button>';
     var arena = document.getElementById("jumpArena");
     var nayaEl3 = document.getElementById("jumpNaya");
+    /* Short arenas (landscape phones) scale the jump, the toys
+       and the hitbox margin by the same factor, so the timing is
+       identical and she never flies out of the top of the arena.
+       Scaling the launch speed and gravity together keeps the
+       air time and shrinks only the height. */
+    var jumpScale = Math.min(1, Math.max(0.55,
+      (arena.clientHeight || 360) / 360));
+    var launchVy = (740 + d * 7) * jumpScale;
+    var gravity = (1430 + d * 58) * jumpScale;
     /* the clock is sized to the run itself: the last toy needed
-       spawns, crosses the arena and passes, plus a breath. No
-       dead seconds after the run is already decided, and never
-       less time than the toys need to arrive */
-    var spawnMs = Math.max(1060, 1500 - d * 55);
+       spawns at the slowest jitter, crosses the arena and passes,
+       plus a breath. No dead seconds after the run is decided,
+       and never less time than the toys need to arrive */
+    var spawnMs = 1800 - d * 72;
     var timer = startTripTimer(
       (need - 1) * spawnMs * 1.2 / 1000 + 0.98 / speed + 0.9, function(){
       stageFail("נאיה התעייפה מהקפיצות. עברתם " + passed +
@@ -6154,24 +6328,21 @@
     });
     var toys = ["ball", "block", "duck", "car", "bear"];
     function spawn(){
-      if (!arena.isConnected) return;
+      if (!arena.isConnected || spawned >= need) return;
+      spawned++;
       var el = document.createElement("div");
       el.className = "jumpObstacle";
       el.innerHTML = toySvg(toys[Math.floor(Math.random() * toys.length)]);
       /* stretch the drawing to the obstacle's real height, anchored
-         to the ground: before, a taller box only made the same-size
-         toy float higher with empty space under it, so the hitbox
-         and the picture disagreed */
+         to the ground, so the hitbox and the picture agree */
       var svg = el.querySelector("svg");
       if (svg) svg.setAttribute("preserveAspectRatio", "none");
       /* most toys come in at the usual height, but about one in
-         three randomly stands noticeably taller, so the jump has
-         to be timed for the toy that is actually coming. Short
-         landscape arenas scale every toy down to fit the room */
-      var tall = Math.random() < 0.32;
-      var h = 48 + d * 3 + Math.random() * 10 +
-        (tall ? 13 + Math.random() * 11 : 0);
-      if (arena.clientHeight && arena.clientHeight < 230) h *= 0.78;
+         three stands noticeably taller, so the jump has to be
+         timed for the toy that is actually coming */
+      var tall = Math.random() < 0.30;
+      var h = (42 + d * 2 + Math.random() * 8 +
+        (tall ? 10 + Math.random() * 8 : 0)) * jumpScale;
       var ob = { el: el, x: 1.06, counted: false, h: h };
       el.style.height = ob.h + "px";
       el.style.left = (ob.x * 100) + "%";
@@ -6180,22 +6351,28 @@
     }
     spawn();
     /* toys arrive a bit irregularly, so the jump cannot be timed
-       by rhythm alone; the shortest gap still leaves room to land
-       and jump again */
+       by rhythm alone. Even the shortest gap leaves her grounded
+       for a beat between jumps, and only the toys needed to win
+       ever spawn */
     (function scheduleSpawn(){
-      tripAfter(spawnMs * (0.9 + Math.random() * 0.3), function(){
+      if (spawned >= need) return;
+      tripAfter(spawnMs * (0.94 + Math.random() * 0.26), function(){
         spawn();
         scheduleSpawn();
       });
     })();
     function jump(){
-      if (!trip || trip.finished || airborne) return;
+      if (!trip || trip.finished) return;
       ensureAudio();
+      if (airborne) {
+        /* a tap just before landing is remembered and jumps the
+           moment she touches down, instead of being swallowed */
+        bufferedAt = performance.now();
+        return;
+      }
       airborne = true;
-      /* a slightly bigger jump than before, so the randomly taller
-         toys can be cleared with a well timed tap instead of a
-         perfect one */
-      vy = 775 + d * 10;
+      bufferedAt = 0;
+      vy = launchVy;
       sndPop();
     }
     arena.addEventListener("pointerdown", function(e){
@@ -6205,44 +6382,55 @@
       .addEventListener("pointerdown", function(e){
         e.preventDefault(); jump();
       });
+    function onKey(e){
+      if ((e.code === "Space" || e.code === "ArrowUp") &&
+          arena.isConnected) {
+        e.preventDefault();
+        if (!e.repeat) jump();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    tripCleanups.push(function(){
+      document.removeEventListener("keydown", onKey);
+    });
     var lastTick = performance.now();
-    tripEvery(30, function(){
+    tripEvery(16, function(){
       var now = performance.now();
       var dt = Math.min(0.08, (now - lastTick) / 1000);
       lastTick = now;
       if (airborne) {
-        /* heavier gravity that grows with the level: about
-           0.89s in the air at level 1 down to 0.78s at level 8,
-           instead of a floaty full second, so the jump has to
-           be timed and the timing window stays tight */
-        vy -= (1700 + d * 60) * dt;
-        jumpY += vy * dt;
-        if (jumpY <= 0) { jumpY = 0; vy = 0; airborne = false; }
+        /* about a full second in the air at level 1 down to 0.84
+           at level 8, peaking near 188px down to 167px before
+           arena scaling. The step is integrated exactly, so the
+           jump she makes is the jump the numbers describe */
+        jumpY += vy * dt - 0.5 * gravity * dt * dt;
+        vy -= gravity * dt;
+        if (jumpY <= 0) {
+          jumpY = 0; vy = 0; airborne = false;
+          if (bufferedAt && now - bufferedAt <= 280) jump();
+          bufferedAt = 0;
+        }
       }
       nayaEl3.style.transform = "translateY(" + (-jumpY) + "px) rotate(" +
-        (airborne ? Math.max(-10, Math.min(12, -vy * 0.018)) : 0) + "deg)";
+        (airborne ? Math.max(-8, Math.min(9, -vy * 0.012)) : 0) + "deg)";
       /* collision is measured on the rectangles actually drawn on
-         screen (her body against the toy), not on guessed offsets:
-         the old fixed numbers disagreed with the picture, so she
-         could be failed while still visibly above the toy, before
-         ever landing on it */
+         screen (her body against the toy), not on guessed offsets */
       var bodyRect = nayaEl3.querySelector(".jumpBody")
         .getBoundingClientRect();
       obstacles = obstacles.filter(function(ob){
         ob.x -= speed * dt;
         ob.el.style.left = (ob.x * 100) + "%";
         var obRect = ob.el.getBoundingClientRect();
-        /* a slightly forgiving hitbox: the toy's drawn top sits a
-           little below its box top and its sides curve away, so
-           those margins are shaved off. She fails only once her
-           body really reaches the toy */
+        /* a forgiving hitbox: the toy's drawn top sits below its
+           box top and its sides curve away, so those margins are
+           shaved off. She fails only once her body really reaches
+           the toy, never on a graze */
         if (!ob.counted &&
-            obRect.left + 7 < bodyRect.right - 4 &&
-            obRect.right - 7 > bodyRect.left + 4 &&
-            obRect.top + 12 < bodyRect.bottom &&
+            obRect.left + 11 < bodyRect.right - 7 &&
+            obRect.right - 11 > bodyRect.left + 7 &&
+            obRect.top + 17 * jumpScale < bodyRect.bottom &&
             obRect.bottom > bodyRect.top) {
           ob.counted = true;
-          hits++;
           sndMiss();
           if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
           arena.classList.remove("tripShake");
@@ -6430,7 +6618,7 @@
       }, play: playSimon },
     { id: "catch", icon: "basket", title: "סל הצעצועים",
       desc: function(d){
-        return "צעצועים נופלים מהמדף, וגם <b>המון עכברים וחיתולים מלוכלכים</b>. תפסו <b>" + (6 + d) +
+        return "צעצועים נופלים מהמדף, וגם <b>עכברים וחיתולים מלוכלכים</b>. תפסו <b>" + (6 + d) +
           " צעצועים</b> בסל הקטן. צעצוע אחד שנופל לרצפה, עכבר או חיתול " +
           "בסל ומפסידים מיד!";
       }, play: playCatchToys },
@@ -6478,7 +6666,8 @@
       }, play: playPacifiers },
     { id: "jump", icon: "star", title: "נאיה קופצת",
       desc: function(d){
-        return "נאיה רצה וקופצת! לחצו כדי לקפוץ מעל <b>" + (6 + d) +
+        return "נאיה רצה וקופצת! לחצו כדי לקפוץ מעל <b>" +
+          (5 + Math.ceil(d / 2)) +
           " צעצועים</b> שמגיעים מהר ולא בקצב קבוע. " +
           "היתקלות אחת ומפסידים את השלב!";
       }, play: playJump },
