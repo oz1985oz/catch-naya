@@ -101,7 +101,18 @@
 
   /* ---------- HUD ---------- */
   #versionBar{display:flex; align-items:center; gap:8px; margin-bottom:-4px;
-    position:relative; z-index:45;}
+    position:relative; z-index:45; flex-wrap:wrap;}
+  /* Offline / pending-sync status, shown only while it matters:
+     no connection, or finished results still waiting to be sent. */
+  #syncBadge{
+    font-size:12.5px; font-weight:900; border-radius:99px;
+    padding:2px 12px; box-shadow:var(--shadow);
+    background:#fff3d6; color:#9a5b00; border:1.5px solid #ffd98a;
+  }
+  #syncBadge[hidden]{display:none;}
+  :where(:root[data-theme="dark"]) #syncBadge{
+    background:rgba(255,179,64,.18); color:#ffd166;
+    border-color:rgba(255,209,102,.45);}
   #themeBtn{
     display:inline-flex; align-items:center; gap:6px; cursor:pointer;
     font-family:inherit; font-size:13.5px; font-weight:900;
@@ -2105,7 +2116,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.38</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.39</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2323,7 +2334,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.38</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.39</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2399,6 +2410,7 @@
             <li><span class="dot" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>אותה נקודה ננעלת לחצי שנייה</li>
             <li><span class="dot heartDot"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88 C18 62 6 44 6 29 C6 14 17 5 30 5 C40 5 47 11 50 18 C53 11 60 5 70 5 C83 5 94 14 94 29 C94 44 82 62 50 88Z" fill="#ff5d8f" stroke="#fff" stroke-width="5"/><ellipse cx="32" cy="26" rx="9" ry="6" fill="rgba(255,255,255,.65)" transform="rotate(-24 32 26)"/></svg></span>לב על השטיח מוסיף שלוש שניות</li>
             <li><span class="dot" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M14.5 6H20v5.5"/></svg></span>כל תפיסה מאיצה אותה ומגדילה ניקוד</li>
+            <li><span class="dot" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.3" fill="currentColor" stroke="none"/></svg></span>אפשר לשחק גם בלי חיבור. התוצאות נשמרות במכשיר ונשלחות אוטומטית כשהחיבור חוזר</li>
           </ul>
           <div class="howtoTrip">
             <h3>בוא נצא לטיול</h3>
@@ -2503,7 +2515,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.38";
+  var GAME_VERSION = "3.39";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -2749,6 +2761,9 @@
       leaderboardJsonp(query, onOk, onErr);
     });
   }
+  function isOfflineNow(){
+    return typeof navigator !== "undefined" && navigator.onLine === false;
+  }
   function lbNameKey(name){
     return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
   }
@@ -2988,6 +3003,17 @@
       return;
     }
     lbNotConnected = false;
+    if (isOfflineNow()) {
+      /* Offline: keep showing the last board saved on this device
+         (plus any results still waiting to be sent) instead of
+         spinning on a request that cannot land. The online event
+         reloads the board and flushes the queue when it returns. */
+      lbError = !serverLbRows;
+      rebuildLbRows();
+      renderLeaderboard();
+      updateSyncBadge();
+      return;
+    }
     lbError = false;
     renderLeaderboard();
     var seq = ++lbLoadSeq;
@@ -2996,12 +3022,14 @@
       var rows = normalizeLbRows(data && data.rows);
       if (rows === null) { lbError = true; renderLeaderboard(); return; }
       lbLoadAttempt = 0;
-      lbRows = rows;
-      renderLeaderboard();
-      seedBestFromLeaderboard();
+      setServerRows(rows, false);
+      /* A board that just loaded proves the connection is back:
+         send anything still waiting from offline play. */
+      flushSyncQueue(false);
     }, function(){
       if (seq !== lbLoadSeq) return;
       lbError = true;
+      rebuildLbRows(); /* cached board + queued results stay visible */
       renderLeaderboard();
       /* One quiet retry so a transient failure heals on its own. */
       if (lbLoadAttempt < 2) {
@@ -3011,7 +3039,10 @@
     });
   }
   document.querySelectorAll("[data-lb-refresh]").forEach(function(btn){
-    btn.addEventListener("click", loadLeaderboard);
+    btn.addEventListener("click", function(){
+      loadLeaderboard();
+      flushSyncQueue(true);
+    });
   });
   document.querySelectorAll("[data-lb-tab]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -3074,84 +3105,359 @@
     note.textContent = text;
     note.className = cls || "";
   }
-  function sendScore(payload, attempt){
+  /* ---------- Offline play + pending-sync queue (v3.39) ----------
+     The game itself needs no connection once the page is open: both
+     modes run locally, the name and personal best already live in
+     localStorage, and the last leaderboard seen is now cached there
+     too, so the records still show offline. What used to be lost
+     offline was the result itself: a finished round or trip was
+     sent at once, retried a few times in memory, and then dropped
+     if the connection never came back before the page closed.
+
+     Now every finished result is written to a persistent queue in
+     localStorage FIRST, and only removed once the endpoint confirms
+     it landed. The queue flushes immediately when online (the old
+     behaviour), and again on the online event, when the tab becomes
+     visible or regains focus, on a slow timer, and whenever the
+     board loads successfully. Closing the page offline loses
+     nothing: the next visit, whenever it gets a connection, sends
+     everything that is still waiting.
+
+     Reconciliation, so syncing fixes the board instead of blindly
+     appending: a trip result is checked against a FRESH board read
+     before it is sent. If the server already holds a record for
+     that name that is as good or better (including this very
+     result, if an earlier send landed but its answer was lost, or
+     a record set on another device), the queued copy is dropped
+     without sending. If the server record is missing or lower
+     (for example it was deleted from the sheet), the result is
+     sent and restores it. This also fixes the old trap where a
+     trip was never sent at all because a stale local record said
+     it was not a new best. Classic rounds are always sent, one row
+     per finished round, exactly as before, because the sheet
+     counts finished games; each carries a client id (cid) so the
+     endpoint can dedupe a resend if it ever learns to. */
+  var SYNC_QUEUE_KEY = "catchNayaPendingSyncV1";
+  var BOARD_CACHE_KEY = "catchNayaBoardCacheV1";
+  var syncQueue = loadSyncQueue();
+  var serverLbRows = null; /* last rows the server sent, or the cache */
+  var syncFlushing = false;
+  var syncRetryTimer = null;
+  var syncRetryDelay = 5000;
+  var lastClassicQueueId = null;
+  function loadSyncQueue(){
+    try {
+      var q = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "[]");
+      if (!Array.isArray(q)) return [];
+      return q.filter(function(item){
+        return item && (item.kind === "classic" || item.kind === "trip") &&
+          item.name && isFinite(parseInt(item.score, 10));
+      }).slice(0, 500);
+    } catch (e) { return []; }
+  }
+  function persistSyncQueue(){
+    try {
+      localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue));
+    } catch (e) { /* storage blocked: the queue still lives in memory */ }
+  }
+  function newSyncId(){
+    return Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2, 10);
+  }
+  function syncItemRaw(item){
+    return { name: item.name, score: item.score, catches: item.catches,
+      speed: item.speed, final_speed: item.finalSpeed };
+  }
+  /* lbRows is what every board view renders: the last server rows
+     (or their cached copy offline) with still-queued results merged
+     in, so a result set offline is visible on the board at once and
+     seeds the personal best. Views dedupe to one record per name,
+     so a queued result below an existing record changes nothing. */
+  function rebuildLbRows(){
+    var raw = [];
+    if (serverLbRows) serverLbRows.forEach(function(r){
+      raw.push({ name: r.name, score: r.score, catches: r.catches,
+        speed: r.speed, final_speed: r.finalSpeed });
+    });
+    syncQueue.forEach(function(item){ raw.push(syncItemRaw(item)); });
+    lbRows = (serverLbRows === null && !syncQueue.length)
+      ? null : normalizeLbRows(raw);
+  }
+  function setServerRows(rows, fromCache){
+    serverLbRows = rows;
+    if (!fromCache) {
+      try {
+        localStorage.setItem(BOARD_CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          rows: rows.map(function(r){
+            return { name: r.name, score: r.score, catches: r.catches,
+              speed: r.speed, final_speed: r.finalSpeed };
+          })
+        }));
+      } catch (e) {}
+    }
+    rebuildLbRows();
+    renderLeaderboard();
+    seedBestFromLeaderboard();
+  }
+  function updateSyncBadge(){
+    var badge = document.getElementById("syncBadge");
+    if (!badge) return;
+    var n = syncQueue.length;
+    if (!n && !isOfflineNow()) { badge.hidden = true; return; }
+    badge.hidden = false;
+    badge.textContent = n
+      ? (isOfflineNow() ? "אופליין · ממתינות לשליחה: " + n
+                        : "מסנכרן תוצאות: " + n)
+      : "אופליין · אפשר לשחק";
+    badge.title = n
+      ? "תוצאות שסיימתם נשמרו במכשיר ויישלחו אוטומטית כשהחיבור יחזור"
+      : "אין חיבור כרגע. אפשר לשחק כרגיל, והתוצאות יישלחו כשהחיבור יחזור";
+  }
+  function enqueueSync(item){
+    item.id = item.id || newSyncId();
+    item.queuedAt = item.queuedAt || Date.now();
+    item.attempts = item.attempts || 0;
+    item.version = item.version || GAME_VERSION;
+    var already = syncQueue.some(function(q){ return q.id === item.id; });
+    if (!already) syncQueue.push(item);
+    persistSyncQueue();
+    rebuildLbRows();
+    renderLeaderboard();
+    updateSyncBadge();
+    flushSyncQueue(false);
+    return item;
+  }
+  function dequeueSync(item){
+    syncQueue = syncQueue.filter(function(q){ return q.id !== item.id; });
+    persistSyncQueue();
+    rebuildLbRows();
+    renderLeaderboard();
+    updateSyncBadge();
+  }
+  function scheduleSyncRetry(){
+    clearTimeout(syncRetryTimer);
+    syncRetryTimer = setTimeout(function(){
+      flushSyncQueue(false);
+    }, syncRetryDelay);
+    syncRetryDelay = Math.min(60000, syncRetryDelay * 2);
+  }
+  function flushSyncQueue(manual){
+    if (manual) { syncRetryDelay = 5000; clearTimeout(syncRetryTimer); }
+    if (syncFlushing || !syncQueue.length || !LEADERBOARD_ENDPOINT) {
+      updateSyncBadge();
+      return;
+    }
+    if (isOfflineNow()) {
+      notifySyncQueued(syncQueue[0]);
+      updateSyncBadge();
+      return;
+    }
+    syncFlushing = true;
+    updateSyncBadge();
+    syncProcessNext();
+  }
+  function syncProcessNext(){
+    var item = syncQueue[0];
+    if (!item) {
+      syncFlushing = false;
+      syncRetryDelay = 5000;
+      updateSyncBadge();
+      return;
+    }
+    if (isOfflineNow()) {
+      syncFlushing = false;
+      notifySyncQueued(item);
+      updateSyncBadge();
+      return;
+    }
+    if (item.kind === "trip") reconcileTripItem(item);
+    else sendSyncItem(item);
+  }
+  function tripBestInRows(rows, name){
+    var key = lbNameKey(name), found = null;
+    (rows || []).forEach(function(r){
+      if (r.isTrip && r.tripValid && lbNameKey(r.name) === key &&
+          (!found || r.score > found.score)) found = r;
+    });
+    return found;
+  }
+  /* Before a queued trip result is sent, read the board fresh and
+     compare with what the server actually holds for that name now,
+     not with whatever this device last saw. Only a result that
+     improves (or restores) the server record is sent; anything
+     already covered there is dropped from the queue as done. */
+  function reconcileTripItem(item){
+    leaderboardRequest("action=list", function(data){
+      var rows = normalizeLbRows(data && data.rows);
+      if (rows === null) { syncSendFailed(item); return; }
+      setServerRows(rows, false);
+      var existing = tripBestInRows(rows, item.name);
+      item.hadRecord = !!existing;
+      /* A tie with an older record that has no points stored is
+         sent anyway, so that record gains its points. */
+      item.tieUpdate = !!(existing && existing.score === item.score &&
+        existing.tripPoints == null);
+      persistSyncQueue();
+      if (existing && existing.score >= item.score && !item.tieUpdate) {
+        dequeueSync(item);
+        notifyTripSynced(item, true);
+        syncProcessNext();
+        return;
+      }
+      sendSyncItem(item);
+    }, function(){ syncSendFailed(item); });
+  }
+  function sendSyncItem(item){
+    item.attempts = (item.attempts || 0) + 1;
+    persistSyncQueue();
     leaderboardRequest(
       "action=add" +
-      "&name=" + encodeURIComponent(payload.name) +
-      "&score=" + encodeURIComponent(payload.score) +
-      "&catches=" + encodeURIComponent(payload.catches) +
-      "&speed=" + encodeURIComponent(payload.speed) +
-      "&final_speed=" + encodeURIComponent(payload.finalSpeed) +
-      "&version=" + encodeURIComponent(GAME_VERSION),
+      "&name=" + encodeURIComponent(item.name) +
+      "&score=" + encodeURIComponent(item.score) +
+      "&catches=" + encodeURIComponent(item.catches) +
+      "&speed=" + encodeURIComponent(item.speed) +
+      "&final_speed=" + encodeURIComponent(item.finalSpeed) +
+      "&version=" + encodeURIComponent(item.version || GAME_VERSION) +
+      "&cid=" + encodeURIComponent(item.id),
       function(data){
-        /* The endpoint returns the fresh rows with the add response;
-           fall back to a list reload if it ever stops doing so. */
         var rows = normalizeLbRows(data && data.rows);
-        if (rows !== null) { lbRows = rows; lbError = false; renderLeaderboard(); seedBestFromLeaderboard(); }
-        else setTimeout(loadLeaderboard, 800);
-        var mine = null;
-        if (rows !== null) {
-          /* Rows are sorted highest first, so the first match is this
-             name's record across all speeds. */
-          rows.forEach(function(r){
-            if (!mine && !r.isTrip && lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
-          });
+        dequeueSync(item);
+        if (rows !== null) setServerRows(rows, false);
+        else {
+          rebuildLbRows();
+          renderLeaderboard();
+          setTimeout(loadLeaderboard, 800);
         }
-        /* A name's record is its highest score, together with the speed
-           THAT score was set at. A round that does not beat the record
-           therefore leaves the record's speed untouched (a 3029 turbo
-           round under a 3137 "מהירה" record keeps מהירה as the record
-           speed, while the turbo score itself ranks in the turbo tab)
-           — say it plainly on the end screen so it does not look like
-           a failed update. Also take down a "new record" banner that
-           was judged before the board record was known (empty
-           localStorage, board not loaded yet). A tie with an older row
-           is not a new record either: the raw rows hold both, the
-           record row alone cannot tell them apart. */
-        var tiedOlder = false;
-        if (data && Array.isArray(data.rows)) {
-          var equalRows = 0;
-          data.rows.forEach(function(r){
-            if (r && String(r.speed || "").trim() !== TRIP_MARKER &&
-                lbNameKey(r.name) === lbNameKey(payload.name) &&
-                (parseInt(r.score, 10) || 0) === payload.score) equalRows++;
-          });
-          tiedOlder = equalRows > 1;
-        }
-        var recordStands = mine && (mine.score > payload.score ||
-          (mine.score === payload.score && (tiedOlder ||
-            (mine.speed && payload.speed && mine.speed !== payload.speed))));
-        if (recordStands) {
-          rememberBest(payload.name, mine.score);
-          if (lbNameKey(payload.name) === lbNameKey(playerName)) {
-            best = Math.max(best, mine.score);
-            bestNum.textContent = best;
-            if (state === "over") {
-              document.getElementById("endBest").textContent = best;
-              document.getElementById("newBest").classList.remove("show");
-            }
-          }
-          setSyncNote("נשמר! השיא שלך נשאר " + mine.score + ".", "ok");
-        } else if (mine && mine.score === payload.score && payload.speed) {
-          /* This round IS the board record now, speed included. */
-          setSyncNote("שיא חדש! " + mine.score, "ok");
-        } else {
-          setSyncNote("נשמר! הניקוד שלך: " + payload.score + ".", "ok");
-        }
+        if (item.kind === "trip") notifyTripSynced(item, false);
+        else notifyClassicSynced(item, data, rows);
+        syncProcessNext();
       },
-      function(){
-        if (attempt < 3) {
-          setSyncNote("שליחת הניקוד ללידרבורד נכשלה — מנסה שוב אוטומטית…", "warn");
-          setTimeout(function(){ sendScore(payload, attempt + 1); }, 2500);
-          return;
-        }
-        scoreSubmitted = false;
-        if (!pendingScore) pendingScore = payload;
-        setSyncNote("שליחת הניקוד ללידרבורד נכשלה. נגיעה בשם תנסה שוב אוטומטית.", "warn");
-        document.getElementById("endNameWrap").style.display = "";
-      }
+      function(){ syncSendFailed(item); }
     );
   }
+  function syncSendFailed(item){
+    syncFlushing = false;
+    notifySyncQueued(item);
+    updateSyncBadge();
+    scheduleSyncRetry();
+  }
+  /* The result is safe on the device; say so on whichever end
+     screen it belongs to, if that screen is still the current one. */
+  function notifySyncQueued(item){
+    if (!item) return;
+    if (item.kind === "classic") {
+      if (item.id === lastClassicQueueId && state === "over") {
+        setSyncNote(isOfflineNow()
+          ? "אין חיבור כרגע. התוצאה נשמרה במכשיר ותישלח אוטומטית כשהחיבור יחזור."
+          : "התוצאה נשמרה במכשיר ותישלח אוטומטית ברגע שאפשר.", "warn");
+      }
+    } else if (typeof trip !== "undefined" && trip && trip.result &&
+               trip.result.queueId === item.id) {
+      trip.result.queued = true;
+      trip.result.sending = false;
+      trip.result.sendFailed = true;
+      setTripSyncNote(trip.result, isOfflineNow()
+        ? "נשמר במכשיר. יישלח כשהחיבור יחזור"
+        : "נשמר במכשיר. יישלח אוטומטית", "warn");
+    }
+  }
+  function notifyTripSynced(item, recordStands){
+    if (typeof trip === "undefined" || !trip || !trip.result ||
+        trip.result.queueId !== item.id) return;
+    var result = trip.result;
+    result.queued = false;
+    result.sending = false;
+    result.sendFailed = false;
+    result.submitted = true;
+    var rank = tripRankFor(item.name);
+    setTripSyncNote(result,
+      (recordStands ? "השיא שלכם נשאר"
+        : item.tieUpdate ? "השיא עודכן!"
+        : item.hadRecord ? "שיא חדש!" : "נכנסתם לשיאים!") +
+      (rank ? (recordStands ? ". מקום " : " מקום ") + rank : ""),
+      "ok");
+  }
+  function notifyClassicSynced(payload, data, rows){
+    var mine = null;
+    if (rows !== null) {
+      /* Rows are sorted highest first, so the first match is this
+         name's record across all speeds. */
+      rows.forEach(function(r){
+        if (!mine && !r.isTrip && lbNameKey(r.name) === lbNameKey(payload.name)) mine = r;
+      });
+    }
+    /* A name's record is its highest score, together with the speed
+       THAT score was set at. A round that does not beat the record
+       therefore leaves the record's speed untouched — say it plainly
+       on the end screen so it does not look like a failed update.
+       Also take down a "new record" banner that was judged before
+       the board record was known. A tie with an older row is not a
+       new record either: the raw rows hold both. */
+    var tiedOlder = false;
+    if (data && Array.isArray(data.rows)) {
+      var equalRows = 0;
+      data.rows.forEach(function(r){
+        if (r && String(r.speed || "").trim() !== TRIP_MARKER &&
+            lbNameKey(r.name) === lbNameKey(payload.name) &&
+            (parseInt(r.score, 10) || 0) === payload.score) equalRows++;
+      });
+      tiedOlder = equalRows > 1;
+    }
+    var recordStands = mine && (mine.score > payload.score ||
+      (mine.score === payload.score && (tiedOlder ||
+        (mine.speed && payload.speed && mine.speed !== payload.speed))));
+    var isCurrent = payload.id === lastClassicQueueId && state === "over";
+    if (recordStands) {
+      rememberBest(payload.name, mine.score);
+      if (lbNameKey(payload.name) === lbNameKey(playerName)) {
+        best = Math.max(best, mine.score);
+        bestNum.textContent = best;
+        if (state === "over") {
+          document.getElementById("endBest").textContent = best;
+          document.getElementById("newBest").classList.remove("show");
+        }
+      }
+      if (isCurrent)
+        setSyncNote("נשמר! השיא שלך נשאר " + mine.score + ".", "ok");
+    } else if (mine && mine.score === payload.score && payload.speed) {
+      if (isCurrent) setSyncNote("שיא חדש! " + mine.score, "ok");
+    } else if (isCurrent) {
+      setSyncNote("נשמר! הניקוד שלך: " + payload.score + ".", "ok");
+    }
+  }
+  /* Sync triggers: the connection coming back, returning to the
+     tab, and a slow timer for the cases where the browser never
+     fires an online event (captive portals, flaky signal). */
+  window.addEventListener("online", function(){
+    updateSyncBadge();
+    flushSyncQueue(true);
+    loadLeaderboard();
+  });
+  window.addEventListener("offline", function(){
+    updateSyncBadge();
+    if (syncQueue.length) notifySyncQueued(syncQueue[0]);
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) flushSyncQueue(false);
+  });
+  window.addEventListener("focus", function(){ flushSyncQueue(false); });
+  setInterval(function(){
+    if (syncQueue.length) flushSyncQueue(false);
+    updateSyncBadge();
+  }, 30000);
+  /* Start from the last board this device saw, so the records and
+     the personal best are right even with no connection, and show
+     any results still waiting from an earlier offline session. */
+  (function restoreBoardCache(){
+    try {
+      var cached = JSON.parse(localStorage.getItem(BOARD_CACHE_KEY) || "null");
+      var rows = cached ? normalizeLbRows(cached.rows) : null;
+      if (rows !== null) { setServerRows(rows, true); return; }
+    } catch (e) {}
+    if (syncQueue.length) { rebuildLbRows(); renderLeaderboard(); }
+  })();
+  updateSyncBadge();
   /* No ask, no confirm button: a name entered for a finished round
      goes to the leaderboard automatically. */
   function submitScore(){
@@ -3181,13 +3487,21 @@
     var payload = pendingScore;
     pendingScore = null;
     payload.name = name;
+    payload.kind = "classic";
+    payload.id = newSyncId();
+    lastClassicQueueId = payload.id;
     lastSubmitted = { name: name, score: payload.score };
     /* Land on the tab for the speed just played, so the new score is
        seen ranked among its own speed's records. */
     if (payload.speed) { lbTab = payload.speed; renderLeaderboard(); }
     document.getElementById("endNameWrap").style.display = "none";
-    setSyncNote("שולח את הניקוד של " + name + " ללידרבורד…", "");
-    sendScore(payload, 1);
+    setSyncNote(isOfflineNow()
+      ? "אין חיבור כרגע. התוצאה נשמרה במכשיר ותישלח אוטומטית כשהחיבור יחזור."
+      : "שולח את הניקוד של " + name + " ללידרבורד…",
+      isOfflineNow() ? "warn" : "");
+    /* Queued on the device first, sent at once when online, and
+       kept until the endpoint confirms it landed. */
+    enqueueSync(payload);
     return true;
   }
   function scheduleAutoSubmit(){
@@ -3682,6 +3996,7 @@
     /* A name typed for the finished round sends it automatically,
        even if the next round starts right away. */
     flushAutoSubmit();
+    flushSyncQueue(false);
     pendingScore = null;
     scoreSubmitted = false;
     roundNameKey = lbNameKey(playerName);
@@ -4415,13 +4730,11 @@
     });
   }
   /* ---------- Trip records submission ----------
-     One automatic send per finished trip, under the entered name.
-     Only a result that beats the name's existing trip record is
-     sent: the board shows one record per name anyway, and this
-     keeps the shared sheet (whose list read is capped) from filling
-     with trip rows that could crowd out classic records. A local
-     optimistic row shows the result in the top 10 at once; the add
-     response (or a reload) then replaces it with the server rows. */
+     One automatic send per finished trip, under the entered name,
+     through the offline queue above: the result is saved on the
+     device first, shown in the top 10 at once, and sent when a
+     connection allows, after checking the fresh server record so
+     only a result that improves or restores it is actually added. */
   function setTripSyncNote(result, text, cls){
     result.noteText = text;
     result.noteCls = cls || "";
@@ -4438,81 +4751,43 @@
      right above it already shows stages, lives, time and points,
      so the note only says what happened to the record. */
   function submitTripResult(result){
-    if (result.submitted || result.sending) return;
-    var existing = tripBestFor(result.name);
-    /* A tie with an older record that has no points stored is sent
-       anyway, so that record gains its points; the packed catches
-       then puts the new row first among the tied scores. */
-    result.tieUpdate = !!(existing && existing.score === result.rankScore &&
-      existing.tripPoints == null);
-    if (existing && existing.score >= result.rankScore && !result.tieUpdate) {
-      result.submitted = true;
-      result.sendFailed = false;
-      var rank = tripRankFor(result.name);
-      setTripSyncNote(result,
-        "השיא שלכם נשאר" + (rank ? ". מקום " + rank : ""),
-        "ok");
-      renderLeaderboard();
+    if (result.submitted) return;
+    if (result.queueId && syncQueue.some(function(q){
+          return q.id === result.queueId;
+        })) {
+      flushSyncQueue(true);
       return;
     }
+    /* Every finished trip is queued, even one that does not beat
+       the record this device last saw: that record may be stale,
+       set on another device, or deleted from the sheet. The flush
+       reconciles against a fresh board read and only actually
+       sends when the server record needs it (see
+       reconcileTripItem), so the sheet does not fill with trip
+       rows that change nothing, and no result is silently dropped
+       because of an out-of-date local record. The queued row also
+       shows in the trip board at once, online or offline. */
+    var existing = tripBestFor(result.name);
     result.hadRecord = !!existing;
-    result.sending = true;
-    result.sendFailed = false;
-    setTripSyncNote(result, "שולחים לשיאים…", "");
-    /* Optimistic row, replaced by the server rows on success and
-       removed if the send finally fails. */
-    var packedCatches = result.done * 10000 + Math.min(9999, result.points);
-    var optimistic = {
-      name: result.name, score: result.rankScore, catches: packedCatches,
+    result.tieUpdate = !!(existing && existing.score === result.rankScore &&
+      existing.tripPoints == null);
+    result.queued = true;
+    result.sending = !isOfflineNow();
+    result.sendFailed = isOfflineNow();
+    setTripSyncNote(result, isOfflineNow()
+      ? "נשמר במכשיר. יישלח כשהחיבור יחזור"
+      : "שולחים לשיאים…", isOfflineNow() ? "warn" : "");
+    var item = {
+      id: newSyncId(), kind: "trip", name: result.name,
+      score: result.rankScore,
+      catches: result.done * 10000 + Math.min(9999, result.points),
       speed: TRIP_MARKER, finalSpeed: result.seconds.toFixed(1),
-      isTrip: true, tripDone: result.done, tripLives: result.livesLeft,
-      tripSeconds: result.seconds, tripPoints: result.points, tripValid: true
+      done: result.done, livesLeft: result.livesLeft,
+      seconds: result.seconds, points: result.points,
+      hadRecord: result.hadRecord, tieUpdate: result.tieUpdate
     };
-    if (Array.isArray(lbRows)) { lbRows.push(optimistic); renderLeaderboard(); }
-    function dropOptimistic(){
-      if (Array.isArray(lbRows)) {
-        var i = lbRows.indexOf(optimistic);
-        if (i >= 0) lbRows.splice(i, 1);
-      }
-    }
-    (function send(attempt){
-      leaderboardRequest(
-        "action=add" +
-        "&name=" + encodeURIComponent(result.name) +
-        "&score=" + encodeURIComponent(result.rankScore) +
-        "&catches=" + encodeURIComponent(packedCatches) +
-        "&speed=" + encodeURIComponent(TRIP_MARKER) +
-        "&final_speed=" + encodeURIComponent(result.seconds.toFixed(1)) +
-        "&version=" + encodeURIComponent(GAME_VERSION),
-        function(data){
-          result.sending = false;
-          result.submitted = true;
-          result.sendFailed = false;
-          var rows = normalizeLbRows(data && data.rows);
-          if (rows !== null) { lbRows = rows; lbError = false; }
-          else { dropOptimistic(); setTimeout(loadLeaderboard, 800); }
-          renderLeaderboard();
-          var rank = tripRankFor(result.name);
-          setTripSyncNote(result,
-            (result.tieUpdate ? "השיא עודכן!"
-              : result.hadRecord ? "שיא חדש!" : "נכנסתם לשיאים!") +
-            (rank ? " מקום " + rank : ""),
-            "ok");
-        },
-        function(){
-          if (attempt < 3) {
-            setTripSyncNote(result, "מנסים שוב…", "warn");
-            setTimeout(function(){ send(attempt + 1); }, 2500);
-            return;
-          }
-          result.sending = false;
-          result.sendFailed = true;
-          dropOptimistic();
-          renderLeaderboard();
-          setTripSyncNote(result, "השליחה נכשלה", "warn");
-        }
-      );
-    })(1);
+    result.queueId = item.id;
+    enqueueSync(item);
   }
   /* Finishing the whole trip earns fireworks over the summary:
      rockets rise and burst in the game colours for a few seconds.
@@ -4651,7 +4926,7 @@
       '<div class="tripEndStat"><b>' + trip.score +
       "</b><span>נקודות</span></div></div>" +
       '<p id="tripSyncNote" role="status"></p>' +
-      '<button class="ghostBtn" id="tripRetrySendBtn" type="button">נסו שוב</button>' +
+      '<button class="ghostBtn" id="tripRetrySendBtn" type="button">נסו לשלוח עכשיו</button>' +
       '<button class="bigBtn tripBigBtn" id="tripAgainBtn" type="button">יוצאים לטיול שוב</button>' +
       '<button class="ghostBtn tripGhostBtn" id="tripMenuBtn" type="button">חזרה לתפריט</button>' +
       '<section class="lbPanel tripEndLb" aria-label="שיאי טיול">' +
@@ -4676,9 +4951,15 @@
       lbOverlay.classList.remove("hidden");
     });
     document.getElementById("tripLbRefreshBtn")
-      .addEventListener("click", loadLeaderboard);
+      .addEventListener("click", function(){
+        loadLeaderboard();
+        flushSyncQueue(true);
+      });
     document.getElementById("tripRetrySendBtn").addEventListener("click", function(){
       result.sendFailed = false;
+      setTripSyncNote(result, isOfflineNow()
+        ? "נשמר במכשיר. יישלח כשהחיבור יחזור"
+        : "שולחים לשיאים…", isOfflineNow() ? "warn" : "");
       submitTripResult(result);
     });
     setTripSyncNote(result, result.noteText, result.noteCls);
@@ -4779,6 +5060,7 @@
     cancelParentSound();
     if (!requireName()) return;
     ensureAudio();
+    flushSyncQueue(false);
     clearTripTimers();
     trip = {
       stage: 0, done: 0, lives: 3, score: 0, finished: false,
@@ -7045,7 +7327,10 @@
      The game ships as one HTML file (GitHub Pages), so there is no
      separate manifest.json, icon file or service worker to point at:
      a service worker script must be a same origin URL and cannot be
-     inlined, which means no offline cache. What a single file can do:
+     inlined, which means no offline cache for a cold start. Once
+     the page is open it plays fully offline, and finished results
+     queue on the device and sync when a connection returns (see
+     the pending-sync queue above). What a single file can do:
      iOS reads the apple touch icon and standalone metas in <head> and
      installs to the home screen from the share menu. For browsers
      that read a web app manifest, one is built here at runtime from
@@ -7181,6 +7466,10 @@
     else hero.addEventListener("load", buildManifest);
   })();
 
+  /* Anything still queued from an earlier offline session goes
+     out now if there is a connection. */
+  flushSyncQueue(false);
+
   /* expose a tiny hook so the page can be smoke tested */
   window.__nayaGame = {
     start: startGame,
@@ -7193,6 +7482,7 @@
     held: function(){ return heldCount(); },
     catchArmed: function(){ return catchArmed; },
     version: function(){ return GAME_VERSION; },
+    pendingSync: function(){ return syncQueue.length; },
     tapLockUntil: function(){ return tapLock.until; },
     startTrip: startTrip,
     drawTripOrder: function(){
