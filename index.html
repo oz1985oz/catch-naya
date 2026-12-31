@@ -2177,7 +2177,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.47</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.48</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2395,7 +2395,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.47</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.48</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2575,7 +2575,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.47";
+  var GAME_VERSION = "3.48";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -5520,18 +5520,23 @@
   }
   /* Which stages a minigame may appear in (v3.37): a game can
      carry stages: [first, last], both included; no stages means
-     any of the 8. The 8 games are drawn first, exactly as
-     before, so a restricted game shows up just as often and only
-     its placement is limited. Restricted games are seated first,
-     narrowest window first, each on a random free stage inside
-     its window, so they land evenly across the window instead of
-     piling onto its last stage; the rest fill the gaps shuffled.
-     A seating that collides is retried, and a drawn set that
-     cannot be seated at all (possible once more games get
-     windows) is redrawn. */
+     any of the 8. Restricted games are seated first, each on a
+     random free stage inside its window, so they land evenly
+     across the window instead of piling onto its last stage; the
+     rest fill the gaps shuffled. A seating that collides is
+     retried, and a drawn set that cannot be seated at all
+     (possible once more games get windows) is redrawn.
+     Since v3.48 a game can also carry always: true (the tower,
+     stages 4 to 8): it is in every trip, and it is seated before
+     the other restricted games so its stage is a uniform random
+     pick across its whole window, not squeezed into whatever
+     stages the narrower windows left free. The remaining
+     restricted games then seat narrowest window first: jump
+     1 to 3, clap and whack 3 to 6. */
   function placeTripStages(games){
     var restricted = games.filter(function(g){ return g.stages; })
       .sort(function(a, b){
+        if (!!a.always !== !!b.always) return a.always ? -1 : 1;
         return (a.stages[1] - a.stages[0]) - (b.stages[1] - b.stages[0]);
       });
     var rest = games.filter(function(g){ return !g.stages; });
@@ -5553,15 +5558,36 @@
     }
     return null;
   }
+  /* The 8 games of a trip, no repeats: every always game (the
+     tower) plus a random draw of the rest to fill the trip.
+     Games sharing a pickGroup never appear together (v3.48:
+     collecting pacifiers and collecting toys are both basket
+     games, so a trip gets at most one of them); the draw skips
+     the second game of a group and keeps filling from the
+     shuffled rest, so the trip still gets its full 8. */
+  function drawTripGames(){
+    var always = TRIP_GAMES.filter(function(g){ return g.always; });
+    var rest = shuffleArr(
+      TRIP_GAMES.filter(function(g){ return !g.always; }));
+    var picked = [], seenGroups = {};
+    for (var i = 0; i < rest.length &&
+         picked.length < 8 - always.length; i++) {
+      var g = rest[i];
+      if (g.pickGroup && seenGroups[g.pickGroup]) continue;
+      if (g.pickGroup) seenGroups[g.pickGroup] = true;
+      picked.push(g);
+    }
+    return always.concat(picked);
+  }
   function drawTripOrder(){
     for (var attempt = 0; attempt < 60; attempt++) {
-      var order = placeTripStages(shuffleArr(TRIP_GAMES).slice(0, 8));
+      var order = placeTripStages(drawTripGames());
       if (order) return order;
     }
     /* Unreachable with the current windows; keeps a trip
        startable no matter how windows are divided later. */
-    return placeTripStages(shuffleArr(TRIP_GAMES).slice(0, 8)) ||
-      shuffleArr(TRIP_GAMES).slice(0, 8);
+    return placeTripStages(drawTripGames()) ||
+      shuffleArr(drawTripGames());
   }
   function startTrip(){
     stopTripFireworks();
@@ -7843,6 +7869,7 @@
                   : "שתי טעויות ומפסידים.");
       }, play: playSimon },
     { id: "catch", icon: "basket", title: "סל הצעצועים",
+      pickGroup: "basket",
       desc: function(d){
         return "צעצועים נופלים מהמדף, וגם <b>עכברים וחיתולים מלוכלכים</b>. תפסו <b>" + (6 + d) +
           " צעצועים</b> בסל הקטן. צעצוע אחד שנופל לרצפה, עכבר או חיתול " +
@@ -7880,11 +7907,13 @@
           " מחיאות</b>. הקשיבו וחזרו עליו בדיוק באותו קצב. טעות ראשונה מוסיפה זמן לניסיון שני, ושתי טעויות ומפסידים!";
       }, play: playClap },
     { id: "tower", icon: "block", title: "בונים מגדל",
+      stages: [4, 8], always: true,
       desc: function(d){
         return "הקובייה זזה מצד לצד. הפילו <b>" + (4 + Math.ceil(d / 2)) +
           " קוביות</b> בדיוק על המגדל. כל קובייה צרה יותר, ושתי החטאות והמגדל נופל!";
       }, play: playTower },
     { id: "pacifiers", icon: "pacifier", title: "מוצצים נופלים",
+      pickGroup: "basket",
       desc: function(d){
         return "תפסו <b>" + (6 + d) + " מוצצים</b> בסל שזז ימינה ושמאלה, " +
           "והסל <b>קטן אחרי כל מוצץ</b>. מוצץ שנופל לרצפה או גרב " +
