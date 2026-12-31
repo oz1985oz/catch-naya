@@ -2122,12 +2122,62 @@
   :where(:root[data-theme="dark"]) .lbTab[data-lb-mode="trip"].sel{
       background:linear-gradient(135deg,#35a8dd,#25b58d);
       box-shadow:0 6px 16px rgba(37,181,141,.45);}
+
+  /* ---------- Trip finale (v3.47) ----------
+     Completing stage 8 gets its own closing moment instead of
+     the ordinary stage screen: one of four variants, picked at
+     random, each with its own short line and its own effect in
+     the trip colours. The fireworks still wait on the summary. */
+  .tripFinale{position:relative;}
+  .tripFinaleBadge{display:inline-block; padding:6px 18px; border-radius:99px;
+    background:var(--trip-grad); color:#fff; font-weight:900; font-size:15px;
+    box-shadow:var(--trip-shadow);
+    animation:tripPop .45s cubic-bezier(.2,1.7,.4,1);}
+  .tripFinale .tripHero{display:block; width:132px; height:132px;
+    margin:14px auto 0;}
+  .tripFinaleFx{position:absolute; inset:0; pointer-events:none;}
+  /* Falling stars */
+  .finStar{position:absolute; top:-14px; width:22px; height:22px; opacity:0;
+    animation:finFall var(--dur) ease-in var(--delay) forwards;}
+  @keyframes finFall{0%{transform:translate(0,-10px) rotate(0); opacity:0}
+    12%{opacity:1}
+    100%{transform:translate(var(--sway),320px) rotate(260deg); opacity:0}}
+  /* The eight route dots lighting in turn */
+  .finRoute{display:flex; justify-content:center; gap:9px;
+    margin:2px auto 16px;}
+  .finRoute span{width:17px; height:17px; border-radius:50%;
+    background:rgba(31,148,120,.18);
+    animation:finDot .5s cubic-bezier(.2,1.7,.4,1) var(--delay) both;}
+  @keyframes finDot{from{transform:scale(.4)}
+    to{transform:scale(1.15); background:var(--c); box-shadow:0 0 12px var(--c)}}
+  /* Balloons rising */
+  .finBalloon{position:absolute; bottom:-10px; width:34px; height:48px;
+    opacity:0; animation:finRise var(--dur) ease-out var(--delay) forwards;}
+  @keyframes finRise{0%{transform:translate(0,20px); opacity:0}
+    15%{opacity:1}
+    100%{transform:translate(var(--sway),-350px); opacity:0}}
+  /* Hearts bursting out from the photo */
+  .finHeart{position:absolute; left:50%; top:128px; width:24px; height:24px;
+    opacity:0; animation:finBurst 1.7s ease-out var(--delay) forwards;}
+  @keyframes finBurst{0%{transform:translate(-50%,-50%) scale(.3); opacity:0}
+    18%{opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx)),
+      calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot)); opacity:0}}
+  @media (max-height:540px){
+    .tripFinale .tripHero{width:78px; height:78px; margin-top:8px;}
+    .finHeart{top:82px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .finStar,.finBalloon,.finHeart{display:none;}
+    .finRoute span{animation:none; background:var(--c);}
+    .tripFinaleBadge{animation:none;}
+  }
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.46</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.47</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2345,7 +2395,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.46</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.47</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2525,7 +2575,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.46";
+  var GAME_VERSION = "3.47";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -4919,8 +4969,9 @@
   var TRIP_TOYS = ["ball", "duck", "bear", "block", "rattle", "star", "car", "bottle"];
 
   function renderTripHead(){
-    document.getElementById("tripStagePill").textContent =
-      "שלב " + (trip.stage + 1) + " מתוך 8";
+    document.getElementById("tripStagePill").textContent = trip.ended
+      ? "סוף הטיול"
+      : "שלב " + (trip.stage + 1) + " מתוך 8";
     document.getElementById("tripScore").textContent = trip.score;
     var lives = "";
     for (var i = 0; i < 3; i++)
@@ -4932,7 +4983,8 @@
     var dots = "";
     for (var d = 0; d < 8; d++)
       dots += '<span class="tripDot' +
-        (d < trip.done ? " done" : d === trip.stage ? " now" : "") + '"></span>';
+        (d < trip.done ? " done"
+          : d === trip.stage && !trip.ended ? " now" : "") + '"></span>';
     document.getElementById("tripProgress").innerHTML = dots;
   }
   function setTripGoal(text){ tripGoalEl.textContent = text || ""; }
@@ -4976,6 +5028,118 @@
   function tripPoints(d, timer){
     return 100 + d * 25 + (timer ? Math.round(timer.left()) * 2 : 0);
   }
+  /* ---------- Trip finale (v3.47) ----------
+     Finishing stage 8 is the end of the whole trip, so it gets
+     a closing moment of its own instead of the ordinary stage
+     screen, whose voice clips talk about carrying on to another
+     stage. One of four variants is picked at random, never the
+     same one twice in a row, each with its own short line and
+     its own effect in the trip colours. The tripWin voice plays
+     here, so the summary that follows keeps only its fireworks. */
+  var FINALE_COLORS = ["#2b8fc7", "#1f9478", "#3ec6a7",
+    "#7be0c3", "#4aa8e0", "#25b58d"];
+  var TRIP_FINALES = [
+    { kind: "stars", badge: "סוף הטיול",
+      title: "הגעתם הביתה בשלום!",
+      desc: "שמונה שלבים מאחוריכם ונאיה עדיין צוחקת." },
+    { kind: "route", badge: "שמונה מתוך שמונה",
+      title: "השביל הושלם!",
+      desc: "כל תחנה בטיול נצבעה בירוק." },
+    { kind: "balloons", badge: "סוף הטיול",
+      title: "נאיה עפה מאושר!",
+      desc: "טיול שלם הסתיים בחיוך ענק." },
+    { kind: "hearts", badge: "שמונה מתוך שמונה",
+      title: "איזה סיום מתוק!",
+      desc: "שמונה שלבים והלב מלא לגמרי." }
+  ];
+  var lastFinale = -1;
+  function pickFinale(){
+    var i = Math.floor(Math.random() * TRIP_FINALES.length);
+    if (i === lastFinale) i = (i + 1) % TRIP_FINALES.length;
+    lastFinale = i;
+    return TRIP_FINALES[i];
+  }
+  function finStarSvg(color){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M50 6 L62 38 L96 39 L69 60 L79 93 L50 74 L21 93 ' +
+      'L31 60 L4 39 L38 38Z" fill="' + color + '"/></svg>';
+  }
+  function finBalloonSvg(color){
+    return '<svg viewBox="0 0 60 84" aria-hidden="true">' +
+      '<ellipse cx="30" cy="26" rx="24" ry="26" fill="' + color + '"/>' +
+      '<ellipse cx="21" cy="17" rx="7" ry="10" fill="#fff" opacity=".45"/>' +
+      '<path d="M26 52 L34 52 L30 59Z" fill="' + color + '"/>' +
+      '<path d="M30 59 Q24 68 30 74 Q36 80 30 84" fill="none" ' +
+      'stroke="' + color + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  }
+  function finHeartSvg(color){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M50 88 C18 62 6 44 6 29 C6 14 17 5 30 5 C40 5 47 11 ' +
+      '50 18 C53 11 60 5 70 5 C83 5 94 14 94 29 C94 44 82 62 50 88Z" ' +
+      'fill="' + color + '"/></svg>';
+  }
+  /* The effect layer for a variant. The route dots sit in the
+     flow under the line; the rest float over the whole screen. */
+  function finaleFxHtml(kind){
+    var html = "", i, color;
+    if (kind === "route") {
+      html = '<div class="finRoute" aria-hidden="true">';
+      for (i = 0; i < 8; i++)
+        html += '<span style="--c:' +
+          FINALE_COLORS[i % FINALE_COLORS.length] +
+          '; --delay:' + (i * 0.16).toFixed(2) + 's"></span>';
+      return { overlay: "", inline: html + "</div>" };
+    }
+    html = '<div class="tripFinaleFx" aria-hidden="true">';
+    if (kind === "stars") {
+      for (i = 0; i < 16; i++) {
+        color = FINALE_COLORS[i % FINALE_COLORS.length];
+        html += '<span class="finStar" style="left:' +
+          (2 + i * 6 + Math.random() * 3).toFixed(1) + "%" +
+          "; --delay:" + (i * 0.13).toFixed(2) + "s" +
+          "; --dur:" + (2.1 + Math.random() * 0.9).toFixed(2) + "s" +
+          "; --sway:" + Math.round(-34 + Math.random() * 68) + 'px">' +
+          finStarSvg(color) + "</span>";
+      }
+    } else if (kind === "balloons") {
+      for (i = 0; i < 9; i++) {
+        color = FINALE_COLORS[i % FINALE_COLORS.length];
+        html += '<span class="finBalloon" style="left:' +
+          (3 + i * 11 + Math.random() * 4).toFixed(1) + "%" +
+          "; --delay:" + (i * 0.22).toFixed(2) + "s" +
+          "; --dur:" + (3 + Math.random() * 1.2).toFixed(2) + "s" +
+          "; --sway:" + Math.round(-40 + Math.random() * 80) + 'px">' +
+          finBalloonSvg(color) + "</span>";
+      }
+    } else { /* hearts */
+      for (i = 0; i < 12; i++) {
+        color = FINALE_COLORS[i % FINALE_COLORS.length];
+        var angle = (i / 12) * Math.PI * 2 + Math.random() * 0.3;
+        var dist = 95 + Math.random() * 75;
+        html += '<span class="finHeart" style="--delay:' +
+          (i * 0.07).toFixed(2) + "s" +
+          "; --dx:" + Math.round(Math.cos(angle) * dist) + "px" +
+          "; --dy:" + Math.round(Math.sin(angle) * dist - 36) + "px" +
+          "; --rot:" + Math.round(-36 + Math.random() * 72) + 'deg">' +
+          finHeartSvg(color) + "</span>";
+      }
+    }
+    return { overlay: html + "</div>", inline: "" };
+  }
+  /* A failure that spends the last strike ends the trip, so the
+     stage message loses its retry sentences ("מנסים שוב",
+     "בפעם הבאה", starting over) and closes on the trip instead.
+     What actually happened stays. */
+  function tripEndFailMsg(msg){
+    var clean = msg.replace(/ ומפסידים את השלב/g, "");
+    var parts = clean.match(/[^.!?]+[.!?]+/g) || [clean];
+    var keep = parts.filter(function(sentence){
+      return !/מנסים שוב|בפעם הבאה|מחדש|מההתחלה/.test(sentence);
+    });
+    var text = keep.join(" ").replace(/\s+/g, " ").trim();
+    return text ? text + " נאיה מחכה לטיול הבא."
+      : "נאיה מחכה לטיול הבא.";
+  }
   function stageSucceed(points, msg){
     if (!trip || trip.finished) return;
     trip.finished = true;
@@ -4983,23 +5147,48 @@
     clearTripTimers();
     trip.score += points;
     trip.done = trip.stage + 1;
+    var last = trip.stage >= 7;
+    if (last) trip.ended = true;
     renderTripHead();
-    playVoice("stageWin");
-    sndApplause(1.1, trip.stage >= 7);
+    if (last) {
+      trip.endVoicePlayed = true;
+      playVoice("tripWin");
+    } else {
+      playVoice("stageWin");
+    }
+    sndApplause(1.1, last);
     var cheer = parentShout("win", true);
     if (navigator.vibrate) navigator.vibrate(40);
-    var last = trip.stage >= 7;
-    tripStageEl.innerHTML =
-      '<div class="tripCenter">' +
-      '<img class="tripHero" src="' + FACE_CAUGHT + '" alt="נאיה צוחקת" draggable="false" />' +
-      '<h2 class="tripTitle">' + (last ? "סיימתם את הטיול!" : "כל הכבוד!") + "</h2>" +
-      '<p class="tripDesc">' + msg + "</p>" +
-      parentLineHtml("win", cheer) +
-      '<div class="tripMetaRow"><span class="tripMeta">הרווחתם <b>+' + points +
-      ' נקודות</b></span><span class="tripMeta">סה״כ <b>' + trip.score +
-      "</b></span></div>" +
-      '<button class="bigBtn tripBigBtn" id="tripNextBtn" type="button">' +
-      (last ? "לסיכום הטיול" : "לשלב הבא") + "</button></div>";
+    if (last) {
+      var finale = pickFinale();
+      var fx = finaleFxHtml(finale.kind);
+      tripStageEl.innerHTML =
+        '<div class="tripCenter tripFinale">' + fx.overlay +
+        '<span class="tripFinaleBadge">' + finale.badge + "</span>" +
+        '<img class="tripHero" src="' + FACE_CAUGHT + '" alt="נאיה צוחקת" draggable="false" />' +
+        '<h2 class="tripTitle">' + finale.title + "</h2>" +
+        '<p class="tripDesc">' + finale.desc + "</p>" +
+        fx.inline +
+        parentLineHtml("win", cheer) +
+        '<div class="tripMetaRow"><span class="tripMeta">הרווחתם <b>+' +
+        points + ' נקודות</b></span><span class="tripMeta">סה״כ <b>' +
+        trip.score + '</b></span><span class="tripMeta">נשארו <b>' +
+        Math.max(0, trip.lives) + " פסילות</b></span></div>" +
+        '<button class="bigBtn tripBigBtn" id="tripNextBtn" type="button">' +
+        "לסיכום הטיול</button></div>";
+    } else {
+      tripStageEl.innerHTML =
+        '<div class="tripCenter">' +
+        '<img class="tripHero" src="' + FACE_CAUGHT + '" alt="נאיה צוחקת" draggable="false" />' +
+        '<h2 class="tripTitle">כל הכבוד!</h2>' +
+        '<p class="tripDesc">' + msg + "</p>" +
+        parentLineHtml("win", cheer) +
+        '<div class="tripMetaRow"><span class="tripMeta">הרווחתם <b>+' + points +
+        ' נקודות</b></span><span class="tripMeta">סה״כ <b>' + trip.score +
+        "</b></span></div>" +
+        '<button class="bigBtn tripBigBtn" id="tripNextBtn" type="button">' +
+        "לשלב הבא</button></div>";
+    }
     setTripGoal("");
     setTripTimer(0, 0);
     document.getElementById("tripNextBtn").addEventListener("click", function(){
@@ -5014,19 +5203,23 @@
     trip.attemptActive = false;
     clearTripTimers();
     trip.lives--;
+    var out = trip.lives <= 0;
+    if (out) trip.ended = true;
     renderTripHead();
     playVoice("stageFail");
     var shout = parentShout("fail", true);
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
-    var out = trip.lives <= 0;
     tripStageEl.innerHTML =
       '<div class="tripCenter">' +
       '<img class="tripHero" src="' + FACE_BEFORE + '" alt="נאיה" draggable="false" />' +
-      '<h2 class="tripTitle">' + (out ? "אוי, נגמרו הפסילות" : "אופס! פסילה אחת") + "</h2>" +
-      '<p class="tripDesc">' + msg + "</p>" +
+      '<h2 class="tripTitle">' + (out ? "הטיול נעצר כאן" : "אופס! פסילה אחת") + "</h2>" +
+      '<p class="tripDesc">' + (out ? tripEndFailMsg(msg) : msg) + "</p>" +
       parentLineHtml("fail", shout) +
-      '<div class="tripMetaRow"><span class="tripMeta">נשארו <b>' +
-      Math.max(0, trip.lives) + " פסילות</b></span>" +
+      '<div class="tripMetaRow">' + (out
+        ? '<span class="tripMeta">סיימתם <b>' + trip.done +
+          ' שלבים</b></span>'
+        : '<span class="tripMeta">נשארו <b>' +
+          Math.max(0, trip.lives) + " פסילות</b></span>") +
       '<span class="tripMeta">הגעתם לשלב <b>' + (trip.stage + 1) +
       " מתוך 8</b></span></div>" +
       '<button class="bigBtn tripBigBtn" id="tripRetryBtn" type="button">' +
@@ -5191,6 +5384,7 @@
   function showTripEnd(won){
     clearTripTimers();
     trip.attemptActive = false;
+    trip.ended = true;
     renderTripHead();
     setTripGoal("");
     setTripTimer(0, 0);
