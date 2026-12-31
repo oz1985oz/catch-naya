@@ -2177,7 +2177,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.50</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.51</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2395,7 +2395,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.50</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.51</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2477,7 +2477,7 @@
             <ul>
               <li><span class="miniDot"></span>שמונה שלבים קצרים בסדר משתנה</li>
               <li><span class="miniDot"></span>שלוש פסילות לכל הטיול</li>
-              <li><span class="miniDot"></span>טעות אחת או שתיים מפסידות שלב</li>
+              <li><span class="miniDot"></span>טעות אחת או שתיים ומפסידים את השלב</li>
               <li><span class="miniDot"></span>בסוף התוצאה נכנסת לשיאי הטיול</li>
             </ul>
           </div>
@@ -2575,7 +2575,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.50";
+  var GAME_VERSION = "3.51";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3030,7 +3030,7 @@
       var mode = cfg[2];
       list.textContent = "";
       if (lbRows === null) {
-        empty.textContent = lbNotConnected ? "הלידרבורד יחובר בקרוב — התוצאות יופיעו כאן."
+        empty.textContent = lbNotConnected ? "הלידרבורד יחובר בקרוב. התוצאות יופיעו כאן."
           : lbError ? (cfg[0] === "lbListStart" ? "השיאים לא נטענו כרגע."
             : "לא הצלחנו לטעון את הלידרבורד כרגע. נסו רענון.")
           : "טוען לידרבורד…";
@@ -3041,10 +3041,10 @@
         : lbViewRows(cfg[0] === "lbListFull" ? lbTab : "all", cfg[3]);
       if (!view.length) {
         empty.textContent = mode === "trip"
-          ? "עדיין אין שיאי טיול — צאו לטיול והיו הראשונים!"
+          ? "עדיין אין שיאי טיול. צאו לטיול והיו הראשונים!"
           : (cfg[0] === "lbListFull" && lbTab !== "all")
-            ? "עדיין אין שיאים ב" + lbTab + " — היו הראשונים!"
-            : "עדיין אין תוצאות בלידרבורד — היו הראשונים!";
+            ? "עדיין אין שיאים ב" + lbTab + ". היו הראשונים!"
+            : "עדיין אין תוצאות בלידרבורד. היו הראשונים!";
         empty.style.display = "";
         return;
       }
@@ -3084,8 +3084,8 @@
           var pt = document.createElement("span");
           pt.className = "lbTripPoints" + (r.tripPoints == null ? " none" : "");
           pt.textContent = r.tripPoints == null ? "—" : r.tripPoints;
-          li.title = r.name + ": " + r.tripDone + " מתוך 8 שלבים, נשארו " +
-            r.tripLives + " פסילות, זמן " + fmtTripTime(r.tripSeconds) +
+          li.title = r.name + ": " + r.tripDone + " מתוך 8 שלבים, " +
+            livesText(r.tripLives) + ", זמן " + fmtTripTime(r.tripSeconds) +
             (r.tripPoints == null ? "" : ", " + r.tripPoints + " נקודות");
           li.appendChild(st); li.appendChild(dt); li.appendChild(pt);
         } else {
@@ -4513,7 +4513,7 @@
     if (newLevel > level) {
       level = newLevel;
       updateNayaSize();
-      showBanner("שלב " + level + "!", LEVEL_LINES[(level - 2) % LEVEL_LINES.length]);
+      showBanner("המהירות עולה!", LEVEL_LINES[(level - 2) % LEVEL_LINES.length]);
       if (!cheered) sndLevel();
       burst(pos.x, pos.y, 46);
     }
@@ -4982,6 +4982,10 @@
   }
   var TRIP_TOYS = ["ball", "duck", "bear", "block", "rattle", "star", "car", "bottle"];
 
+  /* One life left reads singular, never "נשארו 1 פסילות". */
+  function livesText(n){
+    return n === 1 ? "נשארה פסילה אחת" : "נשארו " + n + " פסילות";
+  }
   function renderTripHead(){
     document.getElementById("tripStagePill").textContent = trip.ended
       ? "סוף הטיול"
@@ -4993,7 +4997,7 @@
     lives += '<span class="livesCap">פסילות שנשארו</span>';
     var livesEl = document.getElementById("tripLives");
     livesEl.innerHTML = lives;
-    livesEl.setAttribute("aria-label", "נשארו " + trip.lives + " פסילות");
+    livesEl.setAttribute("aria-label", livesText(trip.lives));
     var dots = "";
     for (var d = 0; d < 8; d++)
       dots += '<span class="tripDot' +
@@ -5189,8 +5193,8 @@
         parentLineHtml("win", cheer) +
         '<div class="tripMetaRow"><span class="tripMeta">הרווחתם <b>+' +
         points + ' נקודות</b></span><span class="tripMeta">סה״כ <b>' +
-        trip.score + '</b></span><span class="tripMeta">נשארו <b>' +
-        Math.max(0, trip.lives) + " פסילות</b></span></div>" +
+        trip.score + '</b></span><span class="tripMeta"><b>' +
+        livesText(Math.max(0, trip.lives)) + "</b></span></div>" +
         '<button class="bigBtn tripBigBtn" id="tripNextBtn" type="button">' +
         "לסיכום הטיול</button></div>";
     } else {
@@ -5245,10 +5249,11 @@
       '<p class="tripDesc">' + (out ? tripEndFailMsg(msg) : msg) + "</p>" +
       parentLineHtml("fail", shout) +
       '<div class="tripMetaRow">' + (out
-        ? '<span class="tripMeta">סיימתם <b>' + trip.done +
-          ' שלבים</b></span>'
-        : '<span class="tripMeta">נשארו <b>' +
-          Math.max(0, trip.lives) + " פסילות</b></span>") +
+        ? '<span class="tripMeta">סיימתם <b>' +
+          (trip.done === 1 ? "שלב אחד" : trip.done + " שלבים") +
+          "</b></span>"
+        : '<span class="tripMeta"><b>' +
+          livesText(Math.max(0, trip.lives)) + "</b></span>") +
       '<span class="tripMeta">הגעתם לשלב <b>' + (trip.stage + 1) +
       " מתוך 8</b></span></div>" +
       '<button class="bigBtn tripBigBtn" id="tripRetryBtn" type="button">' +
@@ -5457,7 +5462,7 @@
       '<div class="tripEndStat"><b>' + trip.done +
       "/8</b><span>שלבים</span></div>" +
       '<div class="tripEndStat"><b>' + result.livesLeft +
-      "</b><span>פסילות</span></div>" +
+      "</b><span>פסילות שנשארו</span></div>" +
       '<div class="tripEndStat"><b>' + fmtTripTime(result.seconds) +
       "</b><span>זמן</span></div>" +
       '<div class="tripEndStat"><b>' + trip.score +
@@ -5524,9 +5529,8 @@
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/></svg>' +
         "</button></div>" : "") +
       '<div class="tripMetaRow"><span class="tripMeta">שלב <b>' + d +
-      ' מתוך 8</b></span><span class="tripMeta">רמה <b>' + d +
-      ' מתוך 8</b></span><span class="tripMeta">נשארו <b>' + trip.lives +
-      " פסילות</b></span></div>" +
+      ' מתוך 8</b></span><span class="tripMeta"><b>' +
+      livesText(trip.lives) + "</b></span></div>" +
       '<button class="bigBtn tripBigBtn" id="tripStartStageBtn" type="button">מתחילים!</button></div>';
     var speakBtn = document.getElementById("tripSpeakBtn");
     if (speakBtn) speakBtn.addEventListener("click", function(){
@@ -6251,9 +6255,10 @@
     ];
     var at = 0, wrongs = 0;
     var diaperSec = d <= 2 ? 6.5 : d <= 5 ? 7 : 7.5;
-    setTripGoal("החליפו חיתול ב־" + diaperSec + " שניות לפני שנאיה בורחת!");
+    setTripGoal("יש לכם " + diaperSec + " שניות להחליף חיתול לפני שנאיה בורחת!");
     var timer = startTripTimer(diaperSec, function(){
-      stageFail("עברו " + diaperSec + " שניות ונאיה ברחה בזחילה עם חצי חיתול. תופסים אותה ומנסים שוב.");
+      stageFail("עברו " + diaperSec + " שניות ונאיה ברחה בזחילה עם חצי חיתול. " +
+      "תופסים אותה ומנסים שוב.");
     });
     function bodySvg(){
       var diaperFill = at === 0 ? "#f3e2c7"
