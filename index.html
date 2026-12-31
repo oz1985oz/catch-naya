@@ -2177,7 +2177,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.49</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.50</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2395,7 +2395,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.49</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.50</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2575,7 +2575,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.49";
+  var GAME_VERSION = "3.50";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3803,13 +3803,27 @@
     tripLose: ["trip-lose-nigmar", "dad-trip-lose-hafsaka",
       "trip-lose-ayefa", "dad-trip-lose-machar",
       "trip-lose-bapaam", "dad-trip-lose-nitzcha"],
+    /* The classic game is over when these play, so its end
+       screen borrows only the stage clips that say nothing
+       about carrying on: no "ממשיכים", no "עוד שלב", no
+       "לא נורא ממשיכים", and no strike talk either, since
+       the classic game has no strikes. The clips themselves
+       are already preloaded through stageWin and stageFail. */
+    classicWin: ["stage-win-yes", "dad-stage-win-gee",
+      "stage-win-kol-hakavod", "dad-stage-win-kacha",
+      "stage-win-merutza", "dad-stage-win-bli-drama",
+      "dad-stage-win-alufa"],
+    classicLose: ["stage-fail-oy-lo", "dad-stage-fail-kimat",
+      "stage-fail-kimat", "dad-stage-fail-barcha",
+      "stage-fail-barcha", "dad-stage-fail-aba-po"],
     record: ["record-shi-chadash", "dad-record-shi-aba",
       "record-mi-yachol", "dad-record-beshio"]
   };
   var VOICE_MOOD = {
     catchStart: "happy", tripStart: "happy", caught: "toot",
     stageWin: "happy", stageFail: "sad",
-    tripWin: "big", tripLose: "sad", record: "big"
+    tripWin: "big", tripLose: "sad", record: "big",
+    classicWin: "happy", classicLose: "sad"
   };
   var voiceCache = {}, lastVoiceName = {}, lastVoiceWho = {},
       voiceAudio = null,
@@ -4403,8 +4417,8 @@
     var priorBest = Math.max(best, knownBestFor(playerName));
     var isBest = score > priorBest && score > 0;
     if (isBest) { playVoice("record"); sndApplause(1.2, true); parentShout("win", true); }
-    else if (catches >= 8) { playVoice("stageWin"); sndApplause(1.0, true); parentShout("win", true); }
-    else { playVoice("stageFail"); parentShout("fail", true); }
+    else if (catches >= 8) { playVoice("classicWin"); sndApplause(1.0, true); parentShout("win", true); }
+    else { playVoice("classicLose"); parentShout("fail", true); }
     best = Math.max(priorBest, score);
     rememberBest(playerName, best);
     document.getElementById("newBest").classList.toggle("show", isBest);
@@ -5127,18 +5141,21 @@
     return { overlay: html + "</div>", inline: "" };
   }
   /* A failure that spends the last strike ends the trip, so the
-     stage message loses its retry sentences ("מנסים שוב",
-     "בפעם הבאה", starting over) and closes on the trip instead.
-     What actually happened stays. */
+     stage message loses every sentence that talks about
+     carrying on inside this trip ("מנסים שוב", "ממשיכים",
+     "עוד שלב", "בפעם הבאה", starting over, wanting to keep
+     playing) and closes on the loss instead. What actually
+     happened stays. */
   function tripEndFailMsg(msg){
     var clean = msg.replace(/ ומפסידים את השלב/g, "");
     var parts = clean.match(/[^.!?]+[.!?]+/g) || [clean];
     var keep = parts.filter(function(sentence){
-      return !/מנסים שוב|בפעם הבאה|מחדש|מההתחלה/.test(sentence);
+      return !/מנסים שוב|ממשיכים|עוד שלב|לשלב הבא|בפעם הבאה|מחדש|מההתחלה|רוצה לשחק/.test(sentence);
     });
     var text = keep.join(" ").replace(/\s+/g, " ").trim();
-    return text ? text + " נאיה מחכה לטיול הבא."
-      : "נאיה מחכה לטיול הבא.";
+    var closing = "זו הייתה הפסילה האחרונה והטיול נגמר כאן. " +
+      "נאיה מחכה לטיול הבא.";
+    return text ? text + " " + closing : closing;
   }
   function stageSucceed(points, msg){
     if (!trip || trip.finished) return;
@@ -5206,7 +5223,19 @@
     var out = trip.lives <= 0;
     if (out) trip.ended = true;
     renderTripHead();
-    playVoice("stageFail");
+    /* The last strike ends the trip, so it gets a trip-lose
+       clip (Danit and dad both have them), never a stage-fail
+       clip that says "לא נורא, ממשיכים" when there is no
+       continuing. Like the winning finale, the voice plays
+       here and the summary that follows stays quiet. A
+       regular strike still continues, so it keeps the
+       stage-fail clips. */
+    if (out) {
+      trip.endVoicePlayed = true;
+      playVoice("tripLose");
+    } else {
+      playVoice("stageFail");
+    }
     var shout = parentShout("fail", true);
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     tripStageEl.innerHTML =
