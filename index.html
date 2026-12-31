@@ -2127,7 +2127,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.45</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.46</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2345,7 +2345,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.45</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.46</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2525,7 +2525,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.45";
+  var GAME_VERSION = "3.46";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -3712,37 +3712,61 @@
     }
   }
   /* ---------- recorded voice clips with brass accompaniment ----------
-     One folder of short clips per moment; a random clip plays
-     each time, never the same one twice in a row for that
-     moment. The instrument sting is synthesized here so the
+     One folder of short clips per moment, in two voices: Danit
+     and, since v3.46, a funny dad with lines of his own (the
+     dad- clips). Within each moment the voices take turns, so
+     neither one is heard twice in a row, and a random clip of
+     that voice plays, never the same clip twice in a row for
+     that moment. The instrument sting is synthesized here so the
      voice files stay clean: a trumpet arpeggio into a soft
      piano chord for happy moments, a descending trombone for
      sad ones, always quieter than the voice itself. If a clip
      cannot load (offline before it was ever fetched), the old
      blip plays instead so the moment is never silent. */
+  /* Danit and dad clips interleaved, so preloading fetches
+     both voices early in every moment, not one voice first. */
   var VOICE_CLIPS = {
-    catchStart: ["catch-start-yaalla", "catch-start-ani-ba",
-      "catch-start-mi-tofes", "catch-start-rutsu"],
-    tripStart: ["trip-start-bo-netze", "trip-start-yotsim",
-      "trip-start-muchana", "trip-start-shmone"],
-    caught: ["caught-tafasti", "caught-hine-hi", "caught-od-pam"],
-    stageWin: ["stage-win-yes", "stage-win-kol-hakavod",
-      "stage-win-mamshichim", "stage-win-merutza", "stage-win-od-shlav"],
-    stageFail: ["stage-fail-oy-lo", "stage-fail-psila",
-      "stage-fail-kimat", "stage-fail-barcha", "stage-fail-lo-nora"],
-    tripWin: ["trip-win-siyamnu", "trip-win-alufim",
-      "trip-win-kol-hashmone"],
-    tripLose: ["trip-lose-nigmar", "trip-lose-ayefa",
-      "trip-lose-bapaam"],
-    record: ["record-shi-chadash", "record-mi-yachol"]
+    catchStart: ["catch-start-yaalla", "dad-catch-start-peula",
+      "catch-start-ani-ba", "dad-catch-start-aba-ba",
+      "catch-start-mi-tofes", "dad-catch-start-boreach",
+      "catch-start-rutsu", "dad-catch-start-tafsu"],
+    tripStart: ["trip-start-bo-netze", "dad-trip-start-lokeach",
+      "trip-start-yotsim", "dad-trip-start-chagorot",
+      "trip-start-muchana", "dad-trip-start-ktan",
+      "trip-start-shmone", "dad-trip-start-muchan"],
+    caught: ["caught-tafasti", "dad-caught-tafas",
+      "caught-hine-hi", "dad-caught-nesicha",
+      "caught-od-pam", "dad-caught-od-achat"],
+    stageWin: ["stage-win-yes", "dad-stage-win-gee",
+      "stage-win-kol-hakavod", "dad-stage-win-kacha",
+      "stage-win-mamshichim", "dad-stage-win-bli-drama",
+      "stage-win-merutza", "dad-stage-win-alufa",
+      "stage-win-od-shlav", "dad-stage-win-mamshichim"],
+    stageFail: ["stage-fail-oy-lo", "dad-stage-fail-kimat",
+      "stage-fail-psila", "dad-stage-fail-barcha",
+      "stage-fail-kimat", "dad-stage-fail-aba-po",
+      "stage-fail-barcha", "dad-stage-fail-psila",
+      "stage-fail-lo-nora"],
+    tripWin: ["trip-win-siyamnu", "dad-trip-win-nitzchu",
+      "trip-win-alufim", "dad-trip-win-kol-hashmone",
+      "trip-win-kol-hashmone", "dad-trip-win-mushlam"],
+    tripLose: ["trip-lose-nigmar", "dad-trip-lose-hafsaka",
+      "trip-lose-ayefa", "dad-trip-lose-machar",
+      "trip-lose-bapaam", "dad-trip-lose-nitzcha"],
+    record: ["record-shi-chadash", "dad-record-shi-aba",
+      "record-mi-yachol", "dad-record-beshio"]
   };
   var VOICE_MOOD = {
     catchStart: "happy", tripStart: "happy", caught: "toot",
     stageWin: "happy", stageFail: "sad",
     tripWin: "big", tripLose: "sad", record: "big"
   };
-  var voiceCache = {}, lastVoiceName = {}, voiceAudio = null,
+  var voiceCache = {}, lastVoiceName = {}, lastVoiceWho = {},
+      voiceAudio = null,
       voiceTimer = 0, voiceSeq = 0, voicesPreloaded = false;
+  function voiceWho(name){
+    return name.indexOf("dad-") === 0 ? "dad" : "danit";
+  }
   function voiceClipEl(name){
     var src = "assets/voices/" + name + ".mp3";
     if (!voiceCache[src]) {
@@ -3861,10 +3885,23 @@
     /* A catch cheer never talks over a bigger moment. */
     if (kind === "caught" && (voicePlaying() || voiceTimer)) return false;
     ensureAudio();
-    var name = names[Math.floor(Math.random() * names.length)];
-    if (name === lastVoiceName[kind] && names.length > 1)
-      name = names[(names.indexOf(name) + 1) % names.length];
+    /* The two voices take turns within each moment: after
+       Danit comes dad and after dad comes Danit, so a run of
+       one voice never happens. The first clip of a moment is
+       either voice. Within that voice the clip is random,
+       never the same one twice in a row. */
+    var pool = names;
+    if (lastVoiceWho[kind]) {
+      var other = names.filter(function(n){
+        return voiceWho(n) !== lastVoiceWho[kind];
+      });
+      if (other.length) pool = other;
+    }
+    var name = pool[Math.floor(Math.random() * pool.length)];
+    if (name === lastVoiceName[kind] && pool.length > 1)
+      name = pool[(pool.indexOf(name) + 1) % pool.length];
     lastVoiceName[kind] = name;
+    lastVoiceWho[kind] = voiceWho(name);
     cancelSpeech();
     var seq = voiceSeq;
     /* Claim the clip before the sting, not after it: fetching
