@@ -2177,7 +2177,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.48</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.49</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2395,7 +2395,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.48</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.49</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2575,7 +2575,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.48";
+  var GAME_VERSION = "3.49";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -5527,10 +5527,11 @@
      retried, and a drawn set that cannot be seated at all
      (possible once more games get windows) is redrawn.
      Since v3.48 a game can also carry always: true (the tower,
-     stages 4 to 8): it is in every trip, and it is seated before
-     the other restricted games so its stage is a uniform random
-     pick across its whole window, not squeezed into whatever
-     stages the narrower windows left free. The remaining
+     and since v3.49 the bubbles too, both stages 4 to 8): they
+     are in every trip, and they are seated before the other
+     restricted games so their stages are uniform random picks
+     across the whole window, not squeezed into whatever stages
+     the narrower windows left free. The remaining
      restricted games then seat narrowest window first: jump
      1 to 3, clap and whack 3 to 6. */
   function placeTripStages(games){
@@ -5559,7 +5560,7 @@
     return null;
   }
   /* The 8 games of a trip, no repeats: every always game (the
-     tower) plus a random draw of the rest to fill the trip.
+     tower and the bubbles) plus a random draw of the rest.
      Games sharing a pickGroup never appear together (v3.48:
      collecting pacifiers and collecting toys are both basket
      games, so a trip gets at most one of them); the draw skips
@@ -5983,6 +5984,8 @@
     var prompt = document.getElementById("simonPrompt");
     var padEls = Array.prototype.slice.call(
       tripStageEl.querySelectorAll(".simonPad"));
+    var stepMs = Math.max(430, 700 - d * 34);
+    var playbackSec = (650 + len * stepMs + 120) / 1000;
     var timer = startTripTimer(16 - d * 0.75, function(){
       stageFail("המנגינה של הצעצועים התבלבלה. נאיה מזמזמת ומנסים שוב.");
     });
@@ -5998,7 +6001,6 @@
       inputAt = 0;
       padEls.forEach(function(p){ p.disabled = true; });
       prompt.innerHTML = "הקשיבו לצעצועים<small>רצף של " + len + " צלילים</small>";
-      var stepMs = Math.max(430, 700 - d * 34);
       seq.forEach(function(idx, i){
         tripAfter(650 + i * stepMs, function(){ lightPad(idx, stepMs * 0.62); });
       });
@@ -6037,7 +6039,16 @@
              pause cannot burn the second mistake */
           listening = false;
           padEls.forEach(function(p){ p.disabled = true; });
-          prompt.innerHTML = "אופס, צליל לא נכון<small>מקשיבים לרצף עוד פעם, נשארה טעות אחת</small>";
+          /* the retry must always really fit: the pause, a full
+             replay, a fair 0.65s per note back and the success
+             beat. Top the clock up to exactly that when what is
+             left falls short, and only then, so a mistake made
+             with time to spare earns no extra seconds */
+          var retrySec = 0.9 + playbackSec + len * 0.65 + 0.4;
+          var toppedUp = timer.left() < retrySec;
+          if (toppedUp) timer.extend(retrySec - timer.left());
+          prompt.innerHTML = "אופס, צליל לא נכון<small>מקשיבים לרצף עוד פעם, נשארה טעות אחת" +
+            (toppedUp ? " וקיבלתם זמן נוסף" : "") + "</small>";
           setTripGoal("טעות אחת · מקשיבים שוב");
           tripAfter(900, playback);
         }
@@ -6935,18 +6946,26 @@
   }
 
   /* ----- stage: pink bubbles, colored decoys, rotating hearts -----
-     Supply is guaranteed, never left to the random roll: at least
-     minPink pink bubbles are live on screen at every moment until
-     the target is met. A pink that is popped or floats away is
-     replaced immediately, and a backstop check refills the floor
-     several times a second, so the clock can only beat a player
-     who was too slow or too careless, never one who simply was
-     not given enough bubbles to pop. The random stream on top of
-     the floor still brings the colored decoys and the rotating
-     hearts, and the timer and target stay as tight as before. */
+     Always seated in stages 4 to 8 (v3.49), so d is 4 to 8 here.
+     The stage is shorter than it was (9 hearts in 9.5 seconds at
+     stage 4, 13 in 10.5 at stage 8), and the regular pink
+     bubbles alone can no longer finish it: only pinkBudget pink
+     bubbles ever spawn, spinNeed short of the target, so even a
+     player who pops every single pink still has to pop 3 to 4
+     rotating balloons in the moment their heart shows. Supply
+     of rotating balloons is guaranteed in return, never left to
+     the random roll: at least minSpin are live at every moment,
+     replaced the moment one is popped, mistaken or floats away,
+     with their heart windows staggered half a cycle apart. A
+     pink that escapes is simply replaced by more rotating
+     balloons to pop, so no state is impossible; the clock can
+     only beat a player who was too slow or too careless. */
   function playPinkBubbles(d){
-    var target = 7 + d, popped = 0, mistakes = 0;
-    var livePink = 0, minPink = d >= 4 ? 3 : 2;
+    var target = 5 + d, popped = 0, mistakes = 0;
+    var spinNeed = d >= 7 ? 4 : 3;
+    var pinkBudget = target - spinNeed, pinkSpawned = 0;
+    var livePink = 0, minPink = 2;
+    var liveSpin = 0, minSpin = 2, spinSpawned = 0;
     var decoyColors = [
       { cls: "bubbleBlue", label: "בועה כחולה" },
       { cls: "bubbleGreen", label: "בועה ירוקה" },
@@ -6960,9 +6979,9 @@
       " · צבע אחר אחד ומפסידים!");
     tripStageEl.innerHTML =
       '<div class="tripArena" id="pinkArena">' +
-      '<div class="arenaHint">ורוד כן, צבע אחר לא, במסתובבת רק כשהלב מופיע!</div></div>';
+      '<div class="arenaHint">ורוד לא יספיק לבד, במסתובבת רק כשהלב מופיע!</div></div>';
     var arena = document.getElementById("pinkArena");
-    var timer = startTripTimer(11 + d * 0.35, function(){
+    var timer = startTripTimer(8.5 + d * 0.25, function(){
       stageFail("הבועות ברחו. פוצצתם " + popped +
         " מתוך " + target + ".");
     });
@@ -6992,23 +7011,31 @@
     });
     var riseMs = Math.max(2600, 4300 - d * 190);
     /* the heart on a rotating balloon shows only briefly, and the
-       window shrinks every level: about half a second at level 1,
-       about a third of a second at level 8 */
+       window shrinks every level: about 440ms at stage 4, about
+       a third of a second at stage 8 */
     var heartCycleMs = Math.max(1150, 1750 - d * 70);
     var heartOnMs = Math.max(300, 560 - d * 30);
-    /* refill the guaranteed pink floor right away; called the
-       moment a pink is popped or escapes, and again on a short
-       interval as a backstop */
+    /* refill both floors right away, pink only while its budget
+       lasts; called the moment a bubble is popped or escapes,
+       and again on a short interval as a backstop. Replacements
+       start a little way up their rise, so the floor is really
+       on screen and tappable, not still climbing in from below */
     function ensureSupply(){
       if (!trip || trip.finished || !arena.isConnected) return;
-      while (popped < target && livePink < minPink) spawn("pink");
+      while (popped < target && livePink < minPink &&
+             pinkSpawned < pinkBudget) spawn("pink", 0.06);
+      while (popped < target && liveSpin < minSpin)
+        spawn("spin", 0.06);
     }
     function spawn(forcedKind, startProgress, leftPct){
       if (!arena.isConnected) return;
-      var roll = Math.random();
+      /* the random stream never brings pink: pink comes only
+         from the budgeted floor above, so it cannot add up to
+         the whole target no matter how lucky the rolls are */
       var kind = forcedKind ||
-        (roll < 0.30 ? "pink" : roll < 0.52 ? "spin" : "decoy");
-      if (kind === "pink") livePink++;
+        (Math.random() < 0.30 ? "spin" : "decoy");
+      if (kind === "pink") { livePink++; pinkSpawned++; }
+      if (kind === "spin") { liveSpin++; spinSpawned++; }
       var decoy = decoyColors[Math.floor(Math.random() * decoyColors.length)];
       var size = Math.max(52, 86 - d * 4) + Math.random() * 18 +
         (kind === "spin" ? 10 : 0);
@@ -7035,15 +7062,22 @@
          of everyone watching bubbles climb in from below */
       var born = performance.now() - startP * riseMs;
       var lastBubbleTick = performance.now();
-      var pinkSettled = false;
-      function settlePink(){
-        if (kind === "pink" && !pinkSettled) {
-          pinkSettled = true;
-          livePink--;
+      var supplySettled = false;
+      function settleSupply(){
+        if (kind !== "decoy" && !supplySettled) {
+          supplySettled = true;
+          if (kind === "pink") livePink--; else liveSpin--;
         }
       }
       var wobble = Math.random() * Math.PI * 2;
-      var heartPhase = Math.random() * heartCycleMs;
+      /* consecutive rotating balloons show their hearts half a
+         cycle apart (plus a little jitter), so with the floor
+         of two live there is a heart to aim at most of the time
+         instead of both windows landing together */
+      var heartPhase = kind === "spin"
+        ? ((spinSpawned - 1) % 2) * heartCycleMs / 2 +
+          (Math.random() * 100 - 50)
+        : 0;
       b._heartOn = false;
       var iv = tripEvery(40, function(){
         var nowBubble = performance.now();
@@ -7055,21 +7089,21 @@
         }
         lastBubbleTick = nowBubble;
         var p = (nowBubble - born) / riseMs;
-        if (kind === "pink" && p >= 0.82 && !pinkSettled) {
+        if (kind !== "decoy" && p >= 0.82 && !supplySettled) {
           /* nearly out of reach at the top: stop counting it as
-             supply now, so the replacement pink is already on its
-             way up instead of the floor dipping while it escapes */
-          settlePink(); ensureSupply();
+             supply now, so its replacement is already on its way
+             up instead of the floor dipping while it escapes */
+          settleSupply(); ensureSupply();
         }
         if (p >= 1) {
           clearInterval(iv); b.remove();
-          settlePink(); ensureSupply();
+          settleSupply(); ensureSupply();
           return;
         }
         b.style.top = (108 - p * 122) + "%";
         b.style.left = (baseLeft + Math.sin(wobble + p * 7) * 2.4) + "%";
         if (kind === "spin") {
-          var on = ((nowBubble - born + heartPhase) % heartCycleMs) < heartOnMs;
+          var on = ((nowBubble + heartPhase) % heartCycleMs) < heartOnMs;
           if (on !== b._heartOn) {
             b._heartOn = on;
             b.classList.toggle("heartOn", on);
@@ -7082,7 +7116,7 @@
         ensureAudio();
         b.classList.add("popped");
         clearInterval(iv);
-        settlePink();
+        settleSupply();
         tripAfter(180, function(){ b.remove(); });
         if (kind === "pink" || (kind === "spin" && b._heartOn)) {
           popped++;
@@ -7096,6 +7130,7 @@
           else ensureSupply();
         } else if (kind === "spin") {
           bubbleMistake("פוצצתם מסתובבת בלי לב!");
+          ensureSupply();
         } else {
           sndMiss();
           arena.classList.remove("tripShake");
@@ -7108,18 +7143,18 @@
     /* open with the arena already populated at staggered heights,
        so none of the short clock is spent waiting for the first
        bubbles to climb in */
-    var slots = shuffleArr([16, 38, 62, 86]);
+    var slots = shuffleArr([14, 32, 50, 68, 86]);
     function slotLeft(i){
       return Math.max(8, Math.min(92,
         slots[i] + (Math.random() * 10 - 5)));
     }
     spawn("pink", 0.46, slotLeft(0));
     spawn("pink", 0.24, slotLeft(1));
-    if (minPink > 2) spawn("pink", 0.05);
-    spawn("spin", 0.13, slotLeft(2));
-    spawn("decoy", 0, slotLeft(3));
+    spawn("spin", 0.36, slotLeft(2));
+    spawn("spin", 0.13, slotLeft(3));
+    spawn("decoy", 0, slotLeft(4));
     ensureSupply();
-    tripEvery(Math.max(380, 640 - d * 32), function(){ spawn(); });
+    tripEvery(Math.max(520, 760 - d * 30), function(){ spawn(); });
     tripEvery(150, ensureSupply);
   }
 
@@ -7866,7 +7901,9 @@
         return "הצעצועים מנגנים רצף של <b>" + (3 + Math.ceil(d / 2)) +
           " צלילים</b>. הקשיבו וחזרו עליו בדיוק. " +
           (d >= 8 ? "<b>טעות אחת ומפסידים!</b>"
-                  : "שתי טעויות ומפסידים.");
+                  : "טעות ראשונה מוסיפה זמן אם צריך, כדי " +
+                    "שניסיון חוזר מלא תמיד יספיק, ושתי טעויות " +
+                    "ומפסידים.");
       }, play: playSimon },
     { id: "catch", icon: "basket", title: "סל הצעצועים",
       pickGroup: "basket",
@@ -7895,11 +7932,15 @@
           "שתי החטאות והחלב נשפך!";
       }, play: playBottle },
     { id: "bubbles", icon: "heart", title: "בועות צבעוניות",
+      stages: [4, 8], always: true,
       desc: function(d){
-        return "פוצצו <b>" + (7 + d) + " לבבות</b> ב<b>" +
-          Math.ceil(11 + d * 0.35) + " שניות</b> בלבד: בועות ורודות, " +
-          "ובלונים מסתובבים רק בדיוק כשהלב מופיע עליהם. בועה בצבע " +
-          "אחר אחת ומפסידים מיד, ושתי טעויות אחרות גם מפסידות!";
+        return "פוצצו <b>" + (5 + d) + " לבבות</b> ב<b>" +
+          (8.5 + d * 0.25).toFixed(2).replace(/\.?0+$/, "") +
+          " שניות</b> בלבד. הוורודות <b>לא יספיקו לבדן</b>: " +
+          "תצטרכו גם לפחות <b>" + (d >= 7 ? 4 : 3) +
+          " בלונים מסתובבים</b>, ורק בדיוק כשהלב מופיע עליהם. " +
+          "בועה בצבע אחר אחת ומפסידים מיד, ושתי טעויות אחרות " +
+          "גם מפסידות!";
       }, play: playPinkBubbles },
     { id: "clap", icon: "hand", title: "מחיאות כפיים", stages: [3, 6],
       desc: function(d){
