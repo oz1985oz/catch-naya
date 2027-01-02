@@ -1253,7 +1253,7 @@
     border-color:rgba(224,138,0,.85);}
   .tripBubble .spinRing{position:absolute; inset:5px; border-radius:50%;
     border:3.5px dashed rgba(224,138,0,.8); pointer-events:none;
-    animation:bubbleSpinRot 1.05s linear infinite;}
+    animation:bubbleSpinRot 1.6s linear infinite;}
   @keyframes bubbleSpinRot{to{transform:rotate(360deg)}}
   .tripBubble .spinHeart{width:58%; height:58%; display:flex;
     align-items:center; justify-content:center; pointer-events:none;
@@ -2194,7 +2194,7 @@
 <body>
 <div id="app">
 
-  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.52</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
+  <div id="versionBar"><span id="versionBadge">גרסה <span id="versionNum" dir="ltr">3.53</span></span><button id="themeBtn" type="button" aria-label="לעבור למצב כהה"><svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><svg id="themeSunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="themeBtnText">כהה</span></button><span id="syncBadge" role="status" hidden></span><button id="shareBtn" type="button" aria-label="שיתוף המשחק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span id="shareBtnText">שיתוף</span></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>הוספה למסך הבית</button></div>
 
   <header id="hud">
     <div class="stat" id="scoreStat">
@@ -2412,7 +2412,7 @@
         <p id="verdict"></p>
         <div class="endMetaRow">
           <div id="endStartSpeedWrap">מהירות התחלה: <b id="endStartSpeed">מהירה</b></div>
-          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.52</b></div>
+          <div id="endVersionWrap">גרסה: <b id="endVersion" dir="ltr">3.53</b></div>
         </div>
         <div class="statsGrid">
           <div class="cell"><div class="num" id="endScore">0</div><div class="cap">נקודות</div></div>
@@ -2601,7 +2601,7 @@
     turbo: { speed: 290, label: "טורבו" }
   };
   var diff = "fast";
-  var GAME_VERSION = "3.52";
+  var GAME_VERSION = "3.53";
   document.getElementById("versionNum").textContent = GAME_VERSION;
   document.getElementById("endVersion").textContent = GAME_VERSION;
 
@@ -7011,7 +7011,7 @@
      stage 4, 13 in 10.5 at stage 8), and the regular pink
      bubbles alone can no longer finish it: only pinkBudget pink
      bubbles ever spawn, spinNeed short of the target, so even a
-     player who pops every single pink still has to pop 3 to 4
+     player who pops every single pink still has to pop 2 to 3
      rotating balloons in the moment their heart shows. Supply
      of rotating balloons is guaranteed in return, never left to
      the random roll: at least minSpin are live at every moment,
@@ -7022,7 +7022,7 @@
      only beat a player who was too slow or too careless. */
   function playPinkBubbles(d){
     var target = 5 + d, popped = 0, mistakes = 0;
-    var spinNeed = d >= 7 ? 4 : 3;
+    var spinNeed = d >= 7 ? 3 : 2;
     var pinkBudget = target - spinNeed, pinkSpawned = 0;
     var livePink = 0, minPink = 2;
     var liveSpin = 0, minSpin = 2, spinSpawned = 0;
@@ -7070,11 +7070,13 @@
       bubbleMistake("לחיצה ריקה!");
     });
     var riseMs = Math.max(2600, 4300 - d * 190);
-    /* the heart on a rotating balloon shows only briefly, and the
-       window shrinks every level: about 440ms at stage 4, about
-       a third of a second at stage 8 */
-    var heartCycleMs = Math.max(1150, 1750 - d * 70);
-    var heartOnMs = Math.max(300, 560 - d * 30);
+    /* the heart on a rotating balloon shows briefly, and the
+       window shrinks every level, but it stays humanly tappable
+       (v3.53, after Oz found the old 320 to 440ms window too
+       hard to hit on a moving bubble): about 620ms at stage 4,
+       about 480ms at stage 8 */
+    var heartCycleMs = Math.max(1300, 1850 - d * 65);
+    var heartOnMs = Math.max(460, 760 - d * 35);
     /* refill both floors right away, pink only while its budget
        lasts; called the moment a bubble is popped or escapes,
        and again on a short interval as a backstop. Replacements
@@ -7097,8 +7099,10 @@
       if (kind === "pink") { livePink++; pinkSpawned++; }
       if (kind === "spin") { liveSpin++; spinSpawned++; }
       var decoy = decoyColors[Math.floor(Math.random() * decoyColors.length)];
+      /* rotating balloons are the hard tap, so they get the
+         biggest target on the arena (v3.53) */
       var size = Math.max(52, 86 - d * 4) + Math.random() * 18 +
-        (kind === "spin" ? 10 : 0);
+        (kind === "spin" ? 18 : 0);
       var b = document.createElement("button");
       b.type = "button";
       b.className = "tripBubble " + (kind === "pink" ? "bubblePink"
@@ -7119,8 +7123,12 @@
       arena.appendChild(b);
       /* a staggered opening bubble is born partway up its rise,
          so the arena is playable from the first second instead
-         of everyone watching bubbles climb in from below */
-      var born = performance.now() - startP * riseMs;
+         of everyone watching bubbles climb in from below.
+         Rotating balloons climb a little slower than the rest
+         (v3.53): timing the heart is challenge enough without
+         chasing a fast target too */
+      var bubbleRiseMs = riseMs * (kind === "spin" ? 1.18 : 1);
+      var born = performance.now() - startP * bubbleRiseMs;
       var lastBubbleTick = performance.now();
       var supplySettled = false;
       function settleSupply(){
@@ -7148,7 +7156,7 @@
           heartPhase -= nowBubble - lastBubbleTick - 40;
         }
         lastBubbleTick = nowBubble;
-        var p = (nowBubble - born) / riseMs;
+        var p = (nowBubble - born) / bubbleRiseMs;
         if (kind !== "decoy" && p >= 0.82 && !supplySettled) {
           /* nearly out of reach at the top: stop counting it as
              supply now, so its replacement is already on its way
@@ -7997,8 +8005,8 @@
         return "פוצצו <b>" + (5 + d) + " לבבות</b> ב<b>" +
           (8.5 + d * 0.25).toFixed(2).replace(/\.?0+$/, "") +
           " שניות</b> בלבד. הוורודות <b>לא יספיקו לבדן</b>: " +
-          "תצטרכו גם לפחות <b>" + (d >= 7 ? 4 : 3) +
-          " בלונים מסתובבים</b>, ורק בדיוק כשהלב מופיע עליהם. " +
+          "תצטרכו גם לפחות <b>" + (d >= 7 ? 3 : 2) +
+          " בלונים מסתובבים</b>, ורק כשהלב מופיע עליהם. " +
           "בועה בצבע אחר אחת ומפסידים מיד, ושתי טעויות אחרות " +
           "גם מפסידות!";
       }, play: playPinkBubbles },
